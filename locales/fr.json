@@ -1805,6 +1805,9 @@
       "email": {
         "label": "Email"
       },
+      "email2": {
+        "label": "Second email"
+      },
       "website": {
         "label": "Site web"
       },

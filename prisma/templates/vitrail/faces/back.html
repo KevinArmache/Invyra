@@ -1,0 +1,34 @@
+<!-- Un vitrail ivoire sur la nuit bleue, sous une pluie de lumière. -->
+<svg class="vt-art" viewBox="0 0 91 61" aria-hidden="true">
+  <defs>
+    <radialGradient id="vt-back-night" cx="0.5" cy="0" r="1">
+      <stop offset="0" stop-color="#2a4192"/>
+      <stop offset="1" stop-color="#0e1838"/>
+    </radialGradient>
+  </defs>
+  <rect width="91" height="61" fill="url(#vt-back-night)"/>
+  <g stroke="#d9b464" stroke-width="0.2" stroke-opacity="0.16">
+    <path d="M45.5 2L-20 61M45.5 2L-6 61M45.5 2L8 61M45.5 2L22 61M45.5 2L69 61M45.5 2L83 61M45.5 2L97 61M45.5 2L111 61M45.5 2L-30 40M45.5 2L121 40"/>
+  </g>
+  <path d="M27.3 53.2V26a18.2 18.2 0 0 1 36.4 0v27.2z" fill="none" stroke="#c9a04e" stroke-width="0.35"/>
+  <path d="M28.5 52V26a17 17 0 0 1 34 0v26z" fill="#fbf7ee"/>
+  <path d="M29.7 50.8V26a15.8 15.8 0 0 1 31.6 0v24.8z" fill="none" stroke="#c9a04e" stroke-width="0.22"/>
+  <path d="M45.5 6.8l1 1-1 1-1-1z" fill="#c0303a"/>
+</svg>
+
+<div class="vt-back">
+  <div class="vt-mark">
+    <div class="vt-logo" data-if="LOGO_URL"><img src="{{LOGO_URL}}" alt="Logo"></div>
+    <!-- Sans logo : une croix rayonnante. -->
+    <svg class="vt-emblem" data-if="!LOGO_URL" viewBox="0 0 20 20" aria-hidden="true">
+      <g stroke="#c9a04e" stroke-width="0.35" stroke-linecap="round">
+        <path d="M10 7.5L10 0.8M10 7.5L14.6 2.6M10 7.5L17.4 5.4M10 7.5L18.6 9.6M10 7.5L5.4 2.6M10 7.5L2.6 5.4M10 7.5L1.4 9.6"/>
+      </g>
+      <path d="M10 3.6v14.6M6.4 7.5h7.2" stroke="#1c2f6b" stroke-width="1.5"/>
+      <path d="M10 6.7l.8.8-.8.8-.8-.8z" fill="#c0303a"/>
+    </svg>
+  </div>
+  <p class="vt-back-company" data-if="COMPANY">{{COMPANY}}</p>
+  <p class="vt-back-company" data-if="!COMPANY">{{FULL_NAME}}</p>
+  <p class="vt-back-tagline" data-if="TAGLINE">{{TAGLINE}}</p>
+</div>

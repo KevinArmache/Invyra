@@ -1,0 +1,196 @@
+/* Aurore : carte d'église verticale. Au recto, le soleil se lève derrière
+   une colline et sa croix ; au verso, la nuit s'éclaire vers l'aube. */
+.face {
+  --au-night: #10173f;
+  --au-ivory: #fffaf2;
+  --au-ink: #1b1f33;
+  --au-grey: #5f6478;
+  --au-crimson: #b3323c;
+  --au-amber: #f39a3b;
+  background: var(--au-ivory);
+  color: var(--au-ink);
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-variant-numeric: lining-nums;
+}
+.face--back { background: var(--au-night); color: #ffffff; }
+
+/* Dessins sur toute la face, fond perdu compris. */
+.au-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ── Recto ─────────────────────────────────────────────────────────── */
+/* L'église dans le ciel, au-dessus du soleil et de la croix. */
+.au-church {
+  position: absolute;
+  left: calc(var(--bleed) + var(--safe));
+  right: calc(var(--bleed) + var(--safe));
+  top: calc(var(--bleed) + var(--safe));
+  text-align: center;
+  color: #ffffff;
+}
+.au-company {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 7.2pt;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.au-tagline {
+  margin: 0.8mm 0 0;
+  font-size: 6.2pt;
+  line-height: 1.3;
+  color: rgb(255 255 255 / 0.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Le titulaire, sur la colline claire (elle monte jusqu'à 31 mm). */
+.au-text {
+  position: absolute;
+  left: calc(var(--bleed) + var(--safe));
+  right: calc(var(--bleed) + var(--safe));
+  top: calc(var(--bleed) + 35.5mm);
+  bottom: calc(var(--bleed) + var(--safe));
+  display: flex;
+  flex-direction: column;
+}
+.au-name {
+  flex: none;
+  margin: 0;
+  font-size: 11.5pt;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.005em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.au-title {
+  flex: none;
+  margin: 1.2mm 0 0;
+  font-size: 6.4pt;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--au-crimson);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.au-rule {
+  flex: none;
+  display: block;
+  width: 12mm;
+  height: 0.8mm;
+  margin: 2.4mm 0 3mm;
+  background: linear-gradient(90deg, var(--au-amber), var(--au-crimson));
+}
+
+.au-contacts {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+  /* Un groupe qui ne tient plus part dans une colonne hors du cadre : il
+     disparaît en entier, jamais coupé à mi-hauteur. */
+  overflow: hidden;
+  display: flex;
+  flex-flow: column wrap;
+  gap: 1.4mm 8mm;
+}
+.au-contacts li {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 2.8mm minmax(0, 1fr);
+  gap: 1.8mm;
+  align-items: start;
+  font-size: 6.6pt;
+  line-height: 1.3;
+}
+.au-contacts svg { width: 2.6mm; height: 2.6mm; margin-top: 0.15mm; color: var(--au-crimson); }
+.au-line { display: block; overflow-wrap: anywhere; }
+/* Emails et site : coupés où il faut pour remplir la ligne. */
+.au-link .au-line { word-break: break-all; }
+.au-address span {
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--au-grey);
+}
+
+/* ── Verso ─────────────────────────────────────────────────────────── */
+.au-back {
+  position: absolute;
+  inset: calc(var(--bleed) + var(--safe) + 0.5mm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.au-mark { flex: none; margin-top: 2mm; }
+.au-logo {
+  display: grid;
+  place-items: center;
+  width: 20mm;
+  height: 20mm;
+  padding: 2.6mm;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.au-logo img { width: 100%; height: 100%; object-fit: contain; }
+.au-emblem { display: block; width: 15mm; height: 15mm; }
+.au-back-company {
+  flex: none;
+  margin: 3mm 0 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 8pt;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.au-back-tagline {
+  flex: none;
+  margin: 1.2mm 0 0;
+  font-size: 6.3pt;
+  line-height: 1.35;
+  color: rgb(255 255 255 / 0.8);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+/* Le QR code et sa légende, centrés dans la place qui reste. */
+.au-qr { flex: none; width: 20mm; margin-top: auto; }
+.au-qr .inv-print-qr { border-radius: 2mm; padding: 1.6mm; }
+.au-scan {
+  flex: none;
+  max-width: 34mm;
+  margin: 1.6mm 0 auto;
+  font-size: 6.2pt;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.au-site {
+  flex: none;
+  margin: 1.8mm 0 0;
+  font-size: 6.6pt;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: #ffe3a8;
+}

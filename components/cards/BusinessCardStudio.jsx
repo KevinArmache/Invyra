@@ -34,7 +34,7 @@ function useSettled(value, delay = 220) {
 }
 
 /** Largeur des champs dans la grille du formulaire. */
-const WIDE_FIELDS = new Set(["name", "tagline", "email", "address"]);
+const WIDE_FIELDS = new Set(["name", "tagline", "email", "email2", "address"]);
 
 /**
  * Page d'un modèle de carte de visite : le client saisit ses informations

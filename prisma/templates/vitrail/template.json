@@ -1,0 +1,8 @@
+{
+  "name": "Vitrail",
+  "medium": "card",
+  "fonts": ["playfair", "inter"],
+  "paper": "matte",
+  "finishes": [],
+  "pieces": [{ "kind": "business-card", "format": "card-85x55" }]
+}

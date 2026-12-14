@@ -1,0 +1,180 @@
+/* Vitrail : carte d'église. Au recto, une fenêtre en arc bleu royal ; au
+   verso, un vitrail ivoire sur la nuit, avec le logo ou une croix. */
+.face {
+  --vt-ivory: #fbf7ee;
+  --vt-royal: #1c2f6b;
+  --vt-ink: #19213d;
+  --vt-grey: #5b6275;
+  --vt-crimson: #b3242f;
+  --vt-gold: #c49a45;
+  background: var(--vt-ivory);
+  color: var(--vt-ink);
+  font-family: "Inter", system-ui, sans-serif;
+  font-variant-numeric: lining-nums;
+}
+.face--back { background: #0e1838; }
+
+/* Dessins sur toute la face, fond perdu compris. */
+.vt-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ── Recto ─────────────────────────────────────────────────────────── */
+/* QR code dans la fenêtre (4 à 26 mm du bord gauche de la carte finie). */
+.vt-qr {
+  position: absolute;
+  left: calc(var(--bleed) + 6.5mm);
+  top: calc(var(--bleed) + 27.5mm);
+  width: 17mm;
+}
+.vt-qr .inv-print-qr { border-radius: 1.2mm; }
+.vt-qr p {
+  margin: 0.9mm 0 0;
+  font-size: 5.6pt;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #e2bb68;
+}
+
+.vt-text {
+  position: absolute;
+  left: calc(var(--bleed) + 30mm);
+  right: calc(var(--bleed) + var(--safe));
+  top: calc(var(--bleed) + var(--safe));
+  bottom: calc(var(--bleed) + var(--safe));
+  display: flex;
+  flex-direction: column;
+}
+.vt-name {
+  flex: none;
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 12.5pt;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--vt-royal);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.vt-title {
+  flex: none;
+  margin: 1.2mm 0 0;
+  font-size: 6.4pt;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vt-crimson);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.vt-rule { flex: none; width: 14mm; height: 2mm; margin: 1.6mm 0 1.8mm; }
+
+.vt-contacts {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* Un groupe qui ne tient plus part dans une colonne hors du cadre : il
+     disparaît en entier, jamais coupé à mi-hauteur. */
+  overflow: hidden;
+  display: flex;
+  flex-flow: column wrap;
+  gap: 1.1mm 8mm;
+}
+.vt-contacts li {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 2.8mm minmax(0, 1fr);
+  gap: 1.8mm;
+  align-items: start;
+  font-size: 6.6pt;
+  line-height: 1.28;
+}
+.vt-contacts svg { width: 2.6mm; height: 2.6mm; margin-top: 0.15mm; color: var(--vt-royal); }
+.vt-line { display: block; overflow-wrap: anywhere; }
+/* Emails et site : coupés où il faut pour remplir la ligne. */
+.vt-link .vt-line { word-break: break-all; }
+.vt-address span {
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--vt-grey);
+}
+
+/* L'église, en pied de carte sous un filet doré. */
+.vt-church {
+  flex: none;
+  margin-top: auto;
+  padding-top: 1.4mm;
+  border-top: 0.2mm solid rgb(196 154 69 / 0.7);
+}
+.vt-company,
+.vt-tagline {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vt-company {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 7pt;
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--vt-royal);
+}
+.vt-tagline { margin-top: 0.3mm; font-size: 6.2pt; line-height: 1.3; color: var(--vt-grey); }
+
+/* ── Verso ─────────────────────────────────────────────────────────── */
+/* Contenu du vitrail (25,5 à 59,5 mm de la carte finie, arc compris). */
+.vt-back {
+  position: absolute;
+  left: calc(var(--bleed) + 28.5mm);
+  width: 28mm;
+  top: calc(var(--bleed) + 9.5mm);
+  bottom: calc(var(--bleed) + 9mm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--vt-royal);
+}
+.vt-mark { flex: none; display: grid; place-items: center; }
+.vt-logo { width: 22mm; height: 13mm; display: grid; place-items: center; }
+.vt-logo img { width: 100%; height: 100%; object-fit: contain; }
+.vt-emblem { width: 12mm; height: 12mm; }
+.vt-back-company {
+  flex: none;
+  margin: 2.4mm 0 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 7.4pt;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.vt-back-tagline {
+  flex: none;
+  margin: 1.2mm 0 0;
+  font-size: 6.2pt;
+  line-height: 1.3;
+  color: var(--vt-grey);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}

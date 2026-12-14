@@ -1,0 +1,8 @@
+{
+  "name": "Aurore",
+  "medium": "card",
+  "fonts": ["cinzel", "montserrat"],
+  "paper": "matte",
+  "finishes": [],
+  "pieces": [{ "kind": "business-card", "format": "card-55x85" }]
+}

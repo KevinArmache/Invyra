@@ -1,0 +1,59 @@
+<!-- Fenêtre d'église en arc, montée depuis le bas de la carte. -->
+<svg class="vt-art" viewBox="0 0 91 61" aria-hidden="true">
+  <defs>
+    <linearGradient id="vt-front-glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b4596"/>
+      <stop offset="1" stop-color="#111c45"/>
+    </linearGradient>
+    <radialGradient id="vt-front-halo">
+      <stop offset="0" stop-color="#f0d38c" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#f0d38c" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="vt-front-window"><path d="M7 61V18a11 11 0 0 1 22 0v43z"/></clipPath>
+  </defs>
+  <path d="M7 61V18a11 11 0 0 1 22 0v43z" fill="url(#vt-front-glass)"/>
+  <g clip-path="url(#vt-front-window)" stroke="#d9b464" stroke-width="0.22" stroke-opacity="0.3">
+    <path d="M18 14.5L-12 61M18 14.5L-3 61M18 14.5L6 61M18 14.5L13 61M18 14.5L18 61M18 14.5L23 61M18 14.5L30 61M18 14.5L39 61M18 14.5L48 61"/>
+  </g>
+  <circle cx="18" cy="14.5" r="6.5" fill="url(#vt-front-halo)"/>
+  <path d="M8.6 61V18a9.4 9.4 0 0 1 18.8 0v43" fill="none" stroke="#c9a04e" stroke-width="0.25"/>
+  <path d="M18 10.2v9.4M15.2 13.3h5.6" stroke="#e2bb68" stroke-width="0.9"/>
+</svg>
+
+<div class="vt-qr" data-if="CARD_QR">
+  {{CARD_QR}}
+  <p>Mon contact</p>
+</div>
+
+<div class="vt-text">
+  <h1 class="vt-name">{{FULL_NAME}}</h1>
+  <p class="vt-title" data-if="JOB_TITLE">{{JOB_TITLE}}</p>
+  <svg class="vt-rule" viewBox="0 0 14 2" aria-hidden="true">
+    <path d="M0 1h5.6M8.4 1H14" stroke="#c49a45" stroke-width="0.3"/>
+    <path d="M7 0.2L7.8 1 7 1.8 6.2 1z" fill="#b3242f"/>
+  </svg>
+
+  <ul class="vt-contacts">
+    <li data-if="PHONE PHONE_ALT">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span><span class="vt-line" data-if="PHONE">{{PHONE}}</span><span class="vt-line" data-if="PHONE_ALT">{{PHONE_ALT}}</span></span>
+    </li>
+    <li class="vt-link" data-if="EMAIL EMAIL_ALT">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      <span><span class="vt-line" data-if="EMAIL">{{EMAIL}}</span><span class="vt-line" data-if="EMAIL_ALT">{{EMAIL_ALT}}</span></span>
+    </li>
+    <li class="vt-link" data-if="WEBSITE">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
+      <span><span class="vt-line">{{WEBSITE}}</span></span>
+    </li>
+    <li class="vt-address" data-if="ADDRESS">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>{{ADDRESS}}</span>
+    </li>
+  </ul>
+
+  <div class="vt-church" data-if="COMPANY TAGLINE">
+    <p class="vt-company" data-if="COMPANY">{{COMPANY}}</p>
+    <p class="vt-tagline" data-if="TAGLINE">{{TAGLINE}}</p>
+  </div>
+</div>

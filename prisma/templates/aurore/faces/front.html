@@ -1,0 +1,66 @@
+<!-- Le soleil se lève derrière une colline surmontée d'une croix. -->
+<svg class="au-art" viewBox="0 0 61 91" aria-hidden="true">
+  <defs>
+    <linearGradient id="au-front-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#10173f"/>
+      <stop offset="0.42" stop-color="#27368a"/>
+      <stop offset="0.74" stop-color="#b3323c"/>
+      <stop offset="1" stop-color="#f39a3b"/>
+    </linearGradient>
+    <radialGradient id="au-front-sun">
+      <stop offset="0" stop-color="#fff1c4"/>
+      <stop offset="0.6" stop-color="#ffd277"/>
+      <stop offset="1" stop-color="#f6a640"/>
+    </radialGradient>
+    <radialGradient id="au-front-glow">
+      <stop offset="0" stop-color="#ffd98a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="61" height="40" fill="url(#au-front-sky)"/>
+  <g fill="#ffffff">
+    <circle cx="6" cy="5" r="0.25" opacity="0.7"/>
+    <circle cx="14" cy="9.5" r="0.2" opacity="0.5"/>
+    <circle cx="50" cy="4" r="0.3" opacity="0.7"/>
+    <circle cx="56" cy="11" r="0.2" opacity="0.5"/>
+    <circle cx="44" cy="15" r="0.22" opacity="0.45"/>
+    <circle cx="9" cy="17" r="0.2" opacity="0.4"/>
+  </g>
+  <circle cx="22" cy="30" r="15" fill="url(#au-front-glow)"/>
+  <g stroke="#ffe2a0" stroke-width="0.22" stroke-opacity="0.35">
+    <path d="M22 30L-4 14M22 30L0 6M22 30L8 1M22 30L18 -1M22 30L28 -1M22 30L37 2M22 30L46 8M22 30L52 16"/>
+  </g>
+  <circle cx="22" cy="30" r="7.5" fill="url(#au-front-sun)"/>
+  <path d="M0 37C10 33.5 24 29.6 40 29.6C50 29.6 57 32 61 34V91H0z" fill="#fffaf2"/>
+  <path d="M40 29.9V20.6M37.3 23.4H42.7" stroke="#10173f" stroke-width="0.95"/>
+</svg>
+
+<header class="au-church">
+  <p class="au-company" data-if="COMPANY">{{COMPANY}}</p>
+  <p class="au-tagline" data-if="TAGLINE">{{TAGLINE}}</p>
+</header>
+
+<div class="au-text">
+  <h1 class="au-name">{{FULL_NAME}}</h1>
+  <p class="au-title" data-if="JOB_TITLE">{{JOB_TITLE}}</p>
+  <span class="au-rule" aria-hidden="true"></span>
+
+  <ul class="au-contacts">
+    <li data-if="PHONE PHONE_ALT">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span><span class="au-line" data-if="PHONE">{{PHONE}}</span><span class="au-line" data-if="PHONE_ALT">{{PHONE_ALT}}</span></span>
+    </li>
+    <li class="au-link" data-if="EMAIL EMAIL_ALT">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      <span><span class="au-line" data-if="EMAIL">{{EMAIL}}</span><span class="au-line" data-if="EMAIL_ALT">{{EMAIL_ALT}}</span></span>
+    </li>
+    <li class="au-link" data-if="WEBSITE">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
+      <span><span class="au-line">{{WEBSITE}}</span></span>
+    </li>
+    <li class="au-address" data-if="ADDRESS">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>{{ADDRESS}}</span>
+    </li>
+  </ul>
+</div>
