@@ -1,0 +1,8 @@
+{
+  "name": "Cénacle",
+  "medium": "card",
+  "fonts": ["dm-serif", "poppins"],
+  "paper": "matte",
+  "finishes": [],
+  "pieces": [{ "kind": "business-card", "format": "card-85x55" }]
+}

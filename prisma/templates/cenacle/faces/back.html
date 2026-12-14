@@ -1,0 +1,47 @@
+<!-- Ivoire et pourpre : l'église à gauche, le QR code dans la vague de feu. -->
+<svg class="cn-art" viewBox="0 0 91 61" aria-hidden="true">
+  <defs>
+    <radialGradient id="cn-back-glow" cx="30.5" cy="24" r="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f7b55a" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#f7b55a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cn-back-wave" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a11d2f"/>
+      <stop offset="1" stop-color="#5c0b18"/>
+    </linearGradient>
+  </defs>
+  <rect width="91" height="61" fill="#fbf5ec"/>
+  <circle cx="30.5" cy="24" r="20" fill="url(#cn-back-glow)"/>
+  <path d="M61.9 0C57.9 12 64.4 22 60.4 34C57.4 43 61.4 52 59.4 61" fill="none" stroke="#e0a548" stroke-width="0.45"/>
+  <path d="M63.5 0C59.5 12 66 22 62 34C59 43 63 52 61 61H91V0Z" fill="url(#cn-back-wave)"/>
+</svg>
+
+<div class="cn-back">
+  <div class="cn-mark">
+    <div class="cn-logo" data-if="LOGO_URL"><img src="{{LOGO_URL}}" alt="Logo"></div>
+    <!-- Sans logo : la flamme et sa croix. -->
+    <svg class="cn-emblem" data-if="!LOGO_URL" viewBox="0 0 20 28" aria-hidden="true">
+      <defs>
+        <linearGradient id="cn-back-fire" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#c2252f"/>
+          <stop offset="0.6" stop-color="#ee6a2c"/>
+          <stop offset="1" stop-color="#f7a83f"/>
+        </linearGradient>
+      </defs>
+      <path d="M10 0C12 5 19 9 19 17C19 23.5 15 28 10 28C5 28 1 23.5 1 17C1 12.5 4 10 5.5 6.5C6.5 9.5 7.5 11 9 11.5C8.6 7.5 9 3.5 10 0Z" fill="url(#cn-back-fire)"/>
+      <path d="M10 9C11.5 12.5 15.5 15 15.5 19.5C15.5 23.5 13 26 10 26C7 26 4.5 23.5 4.5 20C4.5 17 6.5 15.5 7.5 13.5C8 15 8.6 16 9.4 16.4C9.2 13.8 9.4 11.3 10 9Z" fill="#fff3d6"/>
+      <path d="M10 15.6v8.6M7.7 18.4h4.6" stroke="#9e1b2c" stroke-width="1.05"/>
+    </svg>
+  </div>
+  <p class="cn-back-company" data-if="COMPANY">{{COMPANY}}</p>
+  <p class="cn-back-company" data-if="!COMPANY">{{FULL_NAME}}</p>
+  <div class="cn-back-foot" data-if="TAGLINE">
+    <span class="cn-back-rule" aria-hidden="true"></span>
+    <p class="cn-back-tagline">{{TAGLINE}}</p>
+  </div>
+</div>
+
+<div class="cn-qr" data-if="CARD_QR">
+  {{CARD_QR}}
+  <p>Mon contact</p>
+</div>

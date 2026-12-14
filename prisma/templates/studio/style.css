@@ -156,15 +156,14 @@
   font-weight: 700;
 }
 .st-logo {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 24mm;
   height: 11mm;
   padding: 1.2mm;
   border-radius: 1.6mm;
   background: #ffffff;
 }
-.st-logo img { width: 100%; height: 100%; object-fit: contain; }
+.st-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .st-cta {
   margin: auto 0 0;
   font-size: 11pt;

@@ -149,8 +149,8 @@
   color: var(--vt-royal);
 }
 .vt-mark { flex: none; display: grid; place-items: center; }
-.vt-logo { width: 22mm; height: 13mm; display: grid; place-items: center; }
-.vt-logo img { width: 100%; height: 100%; object-fit: contain; }
+.vt-logo { width: 22mm; height: 13mm; display: block; }
+.vt-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .vt-emblem { width: 12mm; height: 12mm; }
 .vt-back-company {
   flex: none;

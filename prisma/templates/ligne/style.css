@@ -54,8 +54,8 @@
   font-weight: 600;
   letter-spacing: 0.04em;
 }
-.ln-logo { width: 16mm; height: 7mm; display: grid; place-items: center start; }
-.ln-logo img { width: 100%; height: 100%; object-fit: contain; object-position: left center; }
+.ln-logo { width: 16mm; height: 7mm; display: block; }
+.ln-logo img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: left center; }
 .ln-company {
   margin: 0;
   min-width: 0;
@@ -150,14 +150,13 @@
   letter-spacing: -0.03em;
 }
 .ln-plaque {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 28mm;
   height: 14mm;
   padding: 1.6mm;
   background: var(--ln-paper);
 }
-.ln-plaque img { width: 100%; height: 100%; object-fit: contain; }
+.ln-plaque img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .ln-back-text {
   position: absolute;
   left: 0;

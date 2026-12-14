@@ -112,15 +112,14 @@
   padding-left: 0.12em;
 }
 .sg-logo {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 24mm;
   height: 11mm;
   padding: 1.4mm;
   border-radius: 0.8mm;
   background: var(--sg-ivory);
 }
-.sg-logo img { width: 100%; height: 100%; object-fit: contain; }
+.sg-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .sg-medallion {
   position: relative;
   width: 31mm;

@@ -140,15 +140,14 @@
 }
 .au-mark { flex: none; margin-top: 2mm; }
 .au-logo {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 20mm;
   height: 20mm;
   padding: 2.6mm;
   border-radius: 50%;
   background: #ffffff;
 }
-.au-logo img { width: 100%; height: 100%; object-fit: contain; }
+.au-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .au-emblem { display: block; width: 15mm; height: 15mm; }
 .au-back-company {
   flex: none;

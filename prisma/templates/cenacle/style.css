@@ -1,0 +1,190 @@
+/* Cénacle : carte d'église. Au recto, une flamme de Pentecôte portant une
+   croix sur fond pourpre ; au verso, l'église sur ivoire et le QR code dans
+   une vague pourpre. */
+.face {
+  --cn-ivory: #fbf5ec;
+  --cn-crimson: #9e1b2c;
+  --cn-gold: #f2c46b;
+  --cn-peach: #ffd3a6;
+  --cn-cream: #fff6e6;
+  --cn-ink: #2a1418;
+  --cn-grey: #6e5c5e;
+  background: var(--cn-crimson);
+  color: var(--cn-cream);
+  font-family: "Poppins", system-ui, sans-serif;
+  font-variant-numeric: lining-nums;
+}
+.face--back { background: var(--cn-ivory); color: var(--cn-ink); }
+
+/* Dessins sur toute la face, fond perdu compris. */
+.cn-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ── Recto ─────────────────────────────────────────────────────────── */
+/* Texte à gauche (4 à 51 mm de la carte finie), la flamme à droite. */
+.cn-text {
+  position: absolute;
+  left: calc(var(--bleed) + var(--safe));
+  width: 47mm;
+  top: calc(var(--bleed) + var(--safe));
+  bottom: calc(var(--bleed) + var(--safe));
+  display: flex;
+  flex-direction: column;
+}
+.cn-church {
+  flex: none;
+  margin: 0 0 2mm;
+  font-size: 5.8pt;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cn-gold);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.cn-name {
+  flex: none;
+  margin: 0;
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: 13pt;
+  font-weight: 400;
+  line-height: 1.08;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.cn-title {
+  flex: none;
+  margin: 1.2mm 0 0;
+  font-size: 6.3pt;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cn-peach);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.cn-rule {
+  flex: none;
+  display: block;
+  width: 12mm;
+  height: 0.5mm;
+  margin: 2mm 0 2.2mm;
+  border-radius: 1mm;
+  background: linear-gradient(90deg, #ffd77a, #f26b2a);
+}
+
+.cn-contacts {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+  /* Un groupe qui ne tient plus part dans une colonne hors du cadre : il
+     disparaît en entier, jamais coupé à mi-hauteur. */
+  overflow: hidden;
+  display: flex;
+  flex-flow: column wrap;
+  gap: 1mm 8mm;
+}
+.cn-contacts li {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 2.8mm minmax(0, 1fr);
+  gap: 1.8mm;
+  align-items: start;
+  font-size: 6.5pt;
+  line-height: 1.3;
+}
+.cn-contacts svg { width: 2.6mm; height: 2.6mm; margin-top: 0.2mm; color: var(--cn-gold); }
+.cn-line { display: block; overflow-wrap: anywhere; }
+/* Emails et site : coupés où il faut pour remplir la ligne. */
+.cn-link .cn-line { word-break: break-all; }
+.cn-address span:last-child {
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: rgb(255 246 230 / 0.82);
+}
+
+/* ── Verso ─────────────────────────────────────────────────────────── */
+/* L'église à gauche (4 à 51 mm de la carte finie). */
+.cn-back {
+  position: absolute;
+  left: calc(var(--bleed) + var(--safe));
+  width: 47mm;
+  top: calc(var(--bleed) + var(--safe));
+  bottom: calc(var(--bleed) + var(--safe));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.cn-mark { flex: none; display: grid; place-items: center; }
+.cn-logo { width: 28mm; height: 15mm; display: block; }
+.cn-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.cn-emblem { width: 10mm; height: 14mm; }
+.cn-back-company {
+  flex: none;
+  margin: 2.6mm 0 0;
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: 8.4pt;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cn-crimson);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.cn-back-foot { flex: none; display: flex; flex-direction: column; align-items: center; }
+.cn-back-rule {
+  display: block;
+  width: 8mm;
+  height: 0.4mm;
+  margin: 1.8mm 0 1.4mm;
+  border-radius: 1mm;
+  background: linear-gradient(90deg, #f7a83f, #c2252f);
+}
+.cn-back-tagline {
+  margin: 0;
+  font-size: 6.2pt;
+  line-height: 1.3;
+  color: var(--cn-grey);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* QR code dans la vague (62,5 à 79,5 mm de la carte finie). */
+.cn-qr {
+  position: absolute;
+  left: calc(var(--bleed) + 62.5mm);
+  width: 17mm;
+  top: calc(var(--bleed) + 17.2mm);
+}
+.cn-qr .inv-print-qr { border-radius: 1.2mm; }
+.cn-qr p {
+  margin: 0.9mm 0 0;
+  font-size: 5.6pt;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--cn-gold);
+}
