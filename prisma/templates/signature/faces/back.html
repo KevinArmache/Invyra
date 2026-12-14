@@ -1,0 +1,31 @@
+<!-- Rayons d'un soleil Art déco, imprimés ton sur ton autour du médaillon. -->
+<svg class="sg-art" viewBox="0 0 61 91" aria-hidden="true">
+  <g stroke="#2e271c" stroke-width="0.3">
+    <path d="M30.5 46.5L30.5 -20M30.5 46.5L47.8 -18.1M30.5 46.5L63.9 -11.3M30.5 46.5L77.6 -0.6M30.5 46.5L88.2 13.1M30.5 46.5L94.9 29.2M30.5 46.5L97.2 46.5M30.5 46.5L94.9 63.8M30.5 46.5L88.2 79.9M30.5 46.5L77.6 93.6M30.5 46.5L63.9 104.3M30.5 46.5L47.8 111.1M30.5 46.5L30.5 113M30.5 46.5L13.2 111.1M30.5 46.5L-2.9 104.3M30.5 46.5L-16.6 93.6M30.5 46.5L-27.2 79.9M30.5 46.5L-33.9 63.8M30.5 46.5L-36.2 46.5M30.5 46.5L-33.9 29.2M30.5 46.5L-27.2 13.1M30.5 46.5L-16.6 -0.6M30.5 46.5L-2.9 -11.3M30.5 46.5L13.2 -18.1"/>
+  </g>
+  <circle cx="30.5" cy="46.5" r="16.6" fill="#121110"/>
+</svg>
+
+<div class="sg-content sg-back">
+  <div class="sg-mark">
+    <span class="sg-initials" data-if="!LOGO_URL" data-finish="foil-gold">{{INITIALS}}</span>
+    <div class="sg-logo" data-if="LOGO_URL"><img src="{{LOGO_URL}}" alt="Logo"></div>
+  </div>
+
+  <div class="sg-medallion">
+    <svg class="sg-medallion-ring" data-finish="foil-gold" viewBox="0 0 62 62" aria-hidden="true">
+      <g fill="none" stroke="currentColor">
+        <circle cx="31" cy="31" r="30.4" stroke-width="0.9"/>
+        <circle cx="31" cy="31" r="28" stroke-width="0.35"/>
+      </g>
+    </svg>
+    <div class="sg-qr" data-if="CARD_QR">{{CARD_QR}}</div>
+  </div>
+
+  <p class="sg-scan" data-if="CARD_QR">Enregistrez mon contact</p>
+
+  <div>
+    <p class="sg-back-company" data-if="COMPANY" data-finish="foil-gold">{{COMPANY}}</p>
+    <p class="sg-site" data-if="WEBSITE">{{WEBSITE}}</p>
+  </div>
+</div>

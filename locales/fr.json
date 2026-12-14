@@ -13,7 +13,8 @@
     "close_menu": "Fermer le menu",
     "main": "Navigation principale",
     "skip": "Aller au contenu",
-    "stationery": "Papeterie"
+    "stationery": "Papeterie",
+    "business_cards": "Cartes de visite"
   },
   "login": {
     "title": "Bon retour !",
@@ -661,7 +662,10 @@
         "medium_digital": "Invitations en ligne",
         "medium_print": "Papeterie",
         "no_print_templates": "Aucun modèle papier",
-        "no_print_templates_desc": "Ajoutez un modèle papier avec le script prisma/scripts/seed-code-template.mjs, ou dupliquez un modèle existant."
+        "no_print_templates_desc": "Ajoutez un modèle papier avec le script prisma/scripts/seed-code-template.mjs, ou dupliquez un modèle existant.",
+        "medium_card": "Cartes de visite",
+        "no_card_templates": "Aucune carte de visite",
+        "no_card_templates_desc": "Ajoutez une carte de visite avec le script prisma/scripts/seed-code-template.mjs (« medium »: « card »), ou dupliquez un modèle existant."
       },
       "editor": {
         "save_btn": "Enregistrer le modèle",
@@ -1280,7 +1284,9 @@
       "folded-a5": "Carte pliée A5",
       "folded-5x7": "Carte pliée 5×7",
       "folded-square": "Carte pliée carrée",
-      "folded-tent": "Carte pliée paysage"
+      "folded-tent": "Carte pliée paysage",
+      "card-85x55": "Carte de visite 85 × 55",
+      "card-55x85": "Carte de visite verticale"
     },
     "faces": {
       "front": "Recto",
@@ -1349,7 +1355,7 @@
   "landing": {
     "meta": {
       "title": "Invyra · Invitations numériques qui s'ouvrent comme une lettre",
-      "description": "Choisissez un modèle d'invitation numérique, envoyez-le par email ou WhatsApp, suivez les réponses et accueillez vos invités avec un billet à QR code.",
+      "description": "Invitations numériques à envoyer par email ou WhatsApp, avec suivi des réponses et billet à QR code. Aussi en papier, et des cartes de visite imprimées.",
       "og_alt": "Invyra, invitations numériques"
     },
     "hero": {
@@ -1367,8 +1373,8 @@
           "label": "ouvertures animées"
         },
         {
-          "value": 2,
-          "label": "formats : en ligne et papier"
+          "value": 3,
+          "label": "supports : en ligne, papier, carte de visite"
         },
         {
           "value": 0,
@@ -1563,7 +1569,9 @@
             "À partir de 100 cartes"
           ]
         }
-      }
+      },
+      "business_cards_note": "Cartes de visite : choisissez un modèle et personnalisez-le en ligne, le tarif vous est envoyé sur WhatsApp.",
+      "business_cards_link": "Voir les cartes"
     },
     "faq": {
       "eyebrow": "FAQ",
@@ -1608,6 +1616,10 @@
           "a": "Écrivez-nous sur WhatsApp avec votre nombre d'invitations : nous vous indiquons le montant et activons votre formule."
         },
         {
+          "q": "Faites-vous aussi des cartes de visite ?",
+          "a": "Oui. Dans la rubrique Cartes de visite, choisissez un modèle, saisissez vos informations et ajoutez votre logo : la carte se met à jour en direct. Envoyez la commande sur WhatsApp, nous vous transmettons le bon à tirer, puis nous imprimons."
+        },
+        {
           "q": "Puis-je préparer l'événement à plusieurs ?",
           "a": "Oui. Ajoutez un proche qui a un compte Invyra, comme éditeur (il modifie et envoie) ou comme lecteur (il suit les réponses)."
         },
@@ -1627,7 +1639,7 @@
     "footer": {
       "brand": "Invyra",
       "headline": "Des invitations numériques qui s'ouvrent comme une lettre.",
-      "description": "Choisissez un modèle, personnalisez-le sans code, envoyez-le par email ou WhatsApp, puis accueillez vos invités le jour J.",
+      "description": "Choisissez un modèle, personnalisez-le sans code, envoyez-le par email ou WhatsApp, puis accueillez vos invités le jour J. Nous imprimons aussi vos invitations papier et vos cartes de visite.",
       "rights": "Tous droits réservés.",
       "product": "Produit",
       "account": "Compte",
@@ -1644,7 +1656,8 @@
         "register": "Créer un compte",
         "dashboard": "Tableau de bord",
         "whatsapp": "WhatsApp",
-        "stationery": "Papeterie"
+        "stationery": "Papeterie",
+        "business_cards": "Cartes de visite"
       }
     },
     "stationery": {
@@ -1658,6 +1671,18 @@
         "QR code vers l'invitation en ligne"
       ],
       "view_all": "Voir toute la papeterie"
+    },
+    "business_cards": {
+      "eyebrow": "Cartes de visite",
+      "title": "Votre carte de visite, ",
+      "title_highlight": "imprimée par nos soins",
+      "subtitle": "Choisissez un modèle, tapez votre nom et vos contacts, ajoutez votre logo : la carte se met à jour sous vos yeux. Nous l'imprimons ensuite sur papier épais.",
+      "points": [
+        "Personnalisation en direct",
+        "QR code qui enregistre votre contact",
+        "Bon à tirer avant impression"
+      ],
+      "view_all": "Voir toutes les cartes de visite"
     }
   },
   "checkin": {
@@ -1735,5 +1760,120 @@
     "events_note": "Les e-mails liés à vos événements, comme les réponses de vos invités, ne sont pas concernés.",
     "settings_link": "Gérer mes préférences",
     "home": "Retour à l'accueil"
+  },
+  "business_cards": {
+    "meta_title": "Cartes de visite personnalisées",
+    "meta_description": "Cartes de visite à personnaliser en ligne : choisissez un modèle, ajoutez vos contacts et votre logo, voyez le résultat en direct. Impression sur papier épais à Kinshasa.",
+    "og_alt": "Cartes de visite Invyra, à personnaliser en ligne",
+    "template_meta_title": "{name} · Carte de visite",
+    "template_meta_description": "Personnalisez la carte de visite « {name} » : nom, fonction, téléphone, email et logo, avec aperçu recto verso en direct. Commande et bon à tirer sur WhatsApp.",
+    "breadcrumb": "Cartes de visite",
+    "eyebrow": "Cartes de visite",
+    "eyebrow_single": "Carte de visite",
+    "title": "Des cartes de visite ",
+    "title_highlight": "qui marquent les esprits",
+    "subtitle": "Choisissez un modèle et personnalisez-le en ligne : votre nom, vos contacts, votre logo. Nous préparons le fichier, vous validez le bon à tirer, nous imprimons.",
+    "count_one": "1 modèle de carte",
+    "count_other": "{count} modèles de cartes",
+    "empty_title": "Les cartes de visite arrivent",
+    "empty_desc": "Nos premiers modèles de cartes de visite sont en préparation. Revenez bientôt, ou écrivez-nous sur WhatsApp pour une carte sur mesure.",
+    "open_template": "Personnaliser la carte de visite",
+    "mockup_label": "Aperçu de la carte de visite {name}",
+    "intro": "Saisissez vos informations : la carte se met à jour en direct, recto et verso. Au dos, un QR code enregistre votre fiche contact dans le téléphone de qui le scanne.",
+    "details_label": "Vos informations",
+    "details_hint": "Laissez vide ce qui ne doit pas figurer sur la carte.",
+    "reset": "Revenir à l'exemple",
+    "fields": {
+      "name": {
+        "label": "Nom complet"
+      },
+      "title": {
+        "label": "Fonction"
+      },
+      "company": {
+        "label": "Entreprise"
+      },
+      "tagline": {
+        "label": "Activité ou slogan"
+      },
+      "phone": {
+        "label": "Téléphone"
+      },
+      "phone2": {
+        "label": "Second téléphone"
+      },
+      "email": {
+        "label": "Email"
+      },
+      "website": {
+        "label": "Site web"
+      },
+      "address": {
+        "label": "Adresse"
+      }
+    },
+    "image": {
+      "logo_label": "Votre logo",
+      "photo_label": "Votre photo",
+      "logo_add": "Ajouter mon logo",
+      "photo_add": "Ajouter ma photo",
+      "replace": "Changer",
+      "remove": "Retirer",
+      "hint": "L'image reste sur votre appareil. Envoyez-la-nous sur WhatsApp avec la commande, en bonne qualité.",
+      "error_type": "Choisissez une image (PNG, JPEG ou WebP).",
+      "error_read": "Cette image n'a pas pu être lue. Essayez un autre fichier."
+    },
+    "quantity_label": "Quantité",
+    "cards_unit": "cartes",
+    "price_label": "Prix pour {quantity} cartes",
+    "price_on_request": "Sur devis",
+    "price_on_request_note": "Le tarif dépend du papier, de la quantité et des finitions. Nous vous l'envoyons sur WhatsApp dès réception de votre demande.",
+    "price_note": "Impression et coupe comprises. Le bon à tirer vous est envoyé avant impression.",
+    "order_cta": "Commander sur WhatsApp",
+    "order_note": "Votre demande part sur WhatsApp avec toutes vos informations. Nous vous envoyons le bon à tirer en PDF : l'impression ne commence qu'après votre accord.",
+    "order": {
+      "intro": "Bonjour Invyra, je souhaite commander des cartes de visite.",
+      "model": "Modèle : {name} ({format})",
+      "paper": "Papier : {paper}",
+      "quantity": "Quantité : {quantity} cartes",
+      "price": "Prix affiché : {price}",
+      "price_ask": "Pouvez-vous m'indiquer le tarif ?",
+      "no_details": "Je vous envoie mes informations dans ce message.",
+      "logo_attached": "Je vous envoie mon logo dans ce message.",
+      "photo_attached": "Je vous envoie ma photo dans ce message.",
+      "both_attached": "Je vous envoie mon logo et ma photo dans ce message.",
+      "link": "Ma carte : {url}"
+    },
+    "admin_files_title": "Fichiers d'impression",
+    "admin_files_desc": "Réservé à l'équipe : avec les informations, le logo et la photo saisis ici.",
+    "editor_back": "Retour aux cartes de visite",
+    "steps": {
+      "eyebrow": "Commande",
+      "title": "Comment ça se passe",
+      "items": [
+        {
+          "title": "Choisissez un modèle",
+          "desc": "Parcourez les cartes et retenez le style qui va avec votre métier."
+        },
+        {
+          "title": "Personnalisez-la",
+          "desc": "Votre nom, vos contacts, votre logo ou votre photo : la carte change sous vos yeux."
+        },
+        {
+          "title": "Validez le bon à tirer",
+          "desc": "Nous vous envoyons le BAT en PDF sur WhatsApp. Rien n'est imprimé sans votre accord."
+        },
+        {
+          "title": "Impression et livraison",
+          "desc": "Vos cartes sont imprimées sur papier épais, coupées au format, puis livrées."
+        }
+      ]
+    },
+    "custom": {
+      "title": "Vous avez déjà une charte graphique ?",
+      "desc": "Envoyez-nous votre logo, vos couleurs ou votre ancienne carte : nous préparons une carte de visite sur mesure.",
+      "cta": "Demander une carte sur mesure",
+      "message": "Bonjour Invyra, je souhaite une carte de visite sur mesure."
+    }
   }
 }

@@ -1,0 +1,8 @@
+{
+  "name": "Studio",
+  "medium": "card",
+  "fonts": ["poppins"],
+  "paper": "matte",
+  "finishes": ["rounded-corners"],
+  "pieces": [{ "kind": "business-card", "format": "card-85x55" }]
+}

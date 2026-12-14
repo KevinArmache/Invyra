@@ -8,6 +8,7 @@ import {
   CopyPlus,
   ExternalLink,
   Eye,
+  IdCard,
   LayoutTemplate,
   Loader2,
   Mail,
@@ -45,6 +46,7 @@ import PrintTemplatePreview from "@/components/stationery/PrintTemplatePreview";
 import PaperFace from "@/components/stationery/PaperFace";
 import { mainPiece, normalizePrintConfig } from "@/lib/print/config";
 import { samplePrintEvent } from "@/lib/print/sample";
+import { SAMPLE_CARD_EVENT } from "@/lib/cards/sample";
 import { SAMPLE_GUEST_QR } from "@/lib/invitation/sample-qr";
 import {
   deleteTemplate,
@@ -88,13 +90,21 @@ const SAMPLE_EVENT = {
   contactPhone: "+243 81 000 0000",
 };
 
+/** Page publique d'un modèle papier : invitation ou carte de visite. */
+function paperPath(medium, id) {
+  return medium === "card" ? `/business-cards/${id}` : `/stationery/${id}`;
+}
+
 /**
- * Vignette d'un modèle papier : sa face principale, posée sur une table
- * sombre, à l'échelle de la carte.
+ * Vignette d'un modèle papier (invitation ou carte de visite) : sa face
+ * principale, posée sur une table sombre, à l'échelle de la carte.
  */
-function PrintThumbnail({ template }) {
+function PrintThumbnail({ template, medium }) {
   const config = useMemo(() => normalizePrintConfig(template.config), [template.config]);
-  const event = useMemo(() => samplePrintEvent(template.category), [template.category]);
+  const event = useMemo(
+    () => (medium === "card" ? SAMPLE_CARD_EVENT : samplePrintEvent(template.category)),
+    [medium, template.category],
+  );
   const { format } = mainPiece(config);
   if (!format) return null;
   const ratio = format.trim.height / format.trim.width;
@@ -126,8 +136,9 @@ function PrintThumbnail({ template }) {
  * @param {number} props.totalAll        modèles visibles, sans filtre
  * @param {Array}  props.categories      `[{ key, count }]` présentes
  * @param {string} props.activeCategory  "" = toutes
- * @param {"digital"|"print"} [props.medium]  invitations en ligne ou papier
- *   (onglets réservés aux admins, voir getTemplatesPage)
+ * @param {"digital"|"print"|"card"} [props.medium]  invitations en ligne,
+ *   papier, ou cartes de visite (onglets réservés aux admins, voir
+ *   getTemplatesPage)
  */
 export default function TemplatesBrowser({
   templates,
@@ -141,7 +152,9 @@ export default function TemplatesBrowser({
   currentUser,
   medium = "digital",
 }) {
-  const isPrint = medium === "print";
+  // Invitation papier ou carte de visite : même moteur (lib/print/).
+  const isPrint = medium === "print" || medium === "card";
+  const isCard = medium === "card";
   const { t, locale } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
@@ -153,7 +166,7 @@ export default function TemplatesBrowser({
   /** URL de la galerie avec ces filtres (page 1 par défaut). */
   function hrefFor({ category = activeCategory, q = initialQuery, page: target = 1 } = {}) {
     const params = new URLSearchParams();
-    if (isPrint) params.set("medium", "print");
+    if (isPrint) params.set("medium", medium);
     if (category) params.set("category", category);
     if (q.trim()) params.set("q", q.trim());
     if (target > 1) params.set("page", String(target));
@@ -228,7 +241,8 @@ export default function TemplatesBrowser({
     });
   }
 
-  // Onglets « Invitations en ligne » / « Papeterie », réservés aux admins.
+  // Onglets « Invitations en ligne » / « Papeterie » / « Cartes de visite »,
+  // réservés aux admins.
   const tabs =
     currentUser.role === "admin" ? (
       <nav
@@ -239,12 +253,13 @@ export default function TemplatesBrowser({
         {[
           ["digital", LayoutTemplate],
           ["print", Printer],
+          ["card", IdCard],
         ].map(([key, Icon]) => {
           const active = medium === key;
           return (
             <Link
               key={key}
-              href={key === "print" ? `${pathname}?medium=print` : pathname}
+              href={key === "digital" ? pathname : `${pathname}?medium=${key}`}
               aria-current={active ? "page" : undefined}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm transition-colors duration-300 ${
                 active ? "bg-gold/15 text-ink-50" : "text-ink-400 hover:text-ink-100"
@@ -264,10 +279,18 @@ export default function TemplatesBrowser({
       {tabs}
       <div className="surface animate-rise rounded-xl" style={{ "--rise-delay": "150ms" }}>
         <EmptyState
-          icon={isPrint ? Printer : LayoutTemplate}
-          title={t(isPrint ? "portal.templates.list.no_print_templates" : "portal.templates.list.no_templates")}
+          icon={isCard ? IdCard : isPrint ? Printer : LayoutTemplate}
+          title={t(
+            isCard
+              ? "portal.templates.list.no_card_templates"
+              : isPrint
+                ? "portal.templates.list.no_print_templates"
+                : "portal.templates.list.no_templates",
+          )}
           description={t(
-            isPrint
+            isCard
+              ? "portal.templates.list.no_card_templates_desc"
+              : isPrint
               ? "portal.templates.list.no_print_templates_desc"
               : currentUser.role === "admin"
               ? "portal.templates.list.no_templates_desc_admin"
@@ -362,7 +385,7 @@ export default function TemplatesBrowser({
                       et seulement quand la carte approche de l'écran. */}
                   <div className="relative aspect-3/4 overflow-hidden border-b border-border/60 bg-ink-900">
                     {isPrint ? (
-                      <PrintThumbnail template={template} />
+                      <PrintThumbnail template={template} medium={medium} />
                     ) : (
                       <div className="absolute inset-0 origin-top transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]">
                         <TemplateThumbnail
@@ -445,7 +468,7 @@ export default function TemplatesBrowser({
                         {shareable && (
                           <ShareTemplateButton
                             template={{ id: template.id, name: template.name }}
-                            path={isPrint ? `/stationery/${template.id}` : undefined}
+                            path={isPrint ? paperPath(medium, template.id) : undefined}
                             align="start"
                           />
                         )}
@@ -598,6 +621,7 @@ export default function TemplatesBrowser({
       {isPrint ? (
         <PrintTemplatePreview
           template={preview}
+          medium={medium}
           onOpenChange={(open) => !open && setPreview(null)}
           canShare={Boolean(preview && canShare(preview))}
         />

@@ -36,9 +36,9 @@ export default async function EditTemplatePage({ params }) {
 
   const session = await getSession();
 
-  // Invitation papier : son propre éditeur, réservé aux admins (voir
-  // updatePrintTemplate).
-  if (template.medium === "print") {
+  // Invitation papier ou carte de visite : leur propre éditeur, réservé aux
+  // admins (voir updatePrintTemplate).
+  if (template.medium === "print" || template.medium === "card") {
     const config = normalizePrintConfig(template.config);
     if (session?.role !== "admin" || !config) notFound();
     return (
@@ -47,6 +47,7 @@ export default async function EditTemplatePage({ params }) {
         initialStatus={template.status ?? "draft"}
         initialCategory={template.category}
         initialConfig={config}
+        medium={template.medium}
         onSave={updatePrintTemplate.bind(null, id)}
       />
     );

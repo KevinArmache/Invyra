@@ -1,0 +1,168 @@
+/* Obsidienne : carte noire, nom et monogramme en dorure or. */
+.face {
+  --ob-ink: #0c0b0a;
+  --ob-gold: #c9a24a;
+  --ob-text: #ece5d6;
+  --ob-muted: #a99d88;
+  background: var(--ob-ink);
+  color: var(--ob-text);
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-variant-numeric: lining-nums;
+}
+
+/* Lumière chaude en haut à gauche : le noir garde de la profondeur. */
+.ob-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 95% at 8% 0%, rgb(201 162 74 / 0.13), transparent 55%),
+    radial-gradient(80% 70% at 100% 100%, rgb(255 255 255 / 0.035), transparent 60%);
+}
+.ob-glow--back {
+  background: radial-gradient(70% 90% at 38% 45%, rgb(201 162 74 / 0.12), transparent 65%);
+}
+
+/* Initiales en filigrane, ton sur ton. */
+.ob-watermark {
+  position: absolute;
+  right: calc(var(--bleed) - 2mm);
+  bottom: calc(var(--bleed) - 7mm);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 64pt;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #171512;
+}
+
+/* ── Recto ─────────────────────────────────────────────────────────── */
+.ob-front {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ob-company {
+  margin: 0;
+  max-width: 62mm;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 6.5pt;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ob-gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ob-identity { margin-top: 1.5mm; }
+.ob-name {
+  margin: 0;
+  max-width: 66mm;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 13pt;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: 0.05em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.ob-title {
+  margin: 1.3mm 0 0;
+  max-width: 66mm;
+  font-size: 6.5pt;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  color: var(--ob-muted);
+}
+.ob-rule { display: block; width: 12mm; height: 0.35mm; margin-top: 2.4mm; }
+
+.ob-contacts { margin: 0; display: grid; gap: 0.9mm; max-width: 70mm; }
+.ob-contacts > div { display: grid; grid-template-columns: 3.2mm 1fr; align-items: baseline; }
+.ob-contacts dt {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 6.5pt;
+  font-weight: 600;
+}
+.ob-contacts dd {
+  margin: 0;
+  font-size: 6.6pt;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+.ob-contacts .ob-address dd {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.ob-alt:not(:first-child)::before { content: "·"; margin: 0 1.2mm; color: var(--ob-gold); }
+[hidden] + .ob-alt::before { content: none; }
+
+/* ── Verso ─────────────────────────────────────────────────────────── */
+.ob-back { display: flex; align-items: center; gap: 5mm; }
+.ob-emblem {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.ob-seal {
+  position: relative;
+  width: 21mm;
+  height: 21mm;
+  display: grid;
+  place-items: center;
+}
+.ob-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ob-initials {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 15pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding-left: 0.08em;
+}
+.ob-plaque {
+  display: grid;
+  place-items: center;
+  width: 30mm;
+  height: 17mm;
+  padding: 2mm;
+  border-radius: 1mm;
+  background: #f6f1e7;
+}
+.ob-plaque img { width: 100%; height: 100%; object-fit: contain; }
+.ob-back-company {
+  margin: 3mm 0 0;
+  max-width: 50mm;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 7pt;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+.ob-tagline {
+  margin: 1.2mm 0 0;
+  max-width: 50mm;
+  font-size: 6.5pt;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  color: var(--ob-muted);
+}
+.ob-qr { width: 16mm; flex: none; text-align: center; }
+.ob-qr-box { padding: 0.5mm; border: 0.25mm solid var(--ob-gold); }
+.ob-qr p {
+  margin: 1.6mm 0 0;
+  font-size: 6pt;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ob-muted);
+}

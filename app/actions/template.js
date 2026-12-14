@@ -51,7 +51,13 @@ function canManageReusableTemplate(session, template) {
  */
 const VISIBLE_TEMPLATES_WHERE = { eventId: null, medium: "digital" };
 
-const MEDIUMS = ["digital", "print"];
+const MEDIUMS = ["digital", "print", "card"];
+
+/**
+ * Supports rendus par le moteur papier (lib/print/) : les invitations
+ * papier et les cartes de visite (lib/cards/). Gérés par les admins seuls.
+ */
+const PAPER_MEDIUMS = ["print", "card"];
 
 /** Même règle que updateEvent : propriétaire, admin ou collaborateur éditeur. */
 async function assertCanEditEvent(eventId) {
@@ -132,8 +138,8 @@ export async function getTemplatesPage({ page = 1, category, query, medium } = {
     return { templates: [], total: 0, page: 1, pageCount: 1, categories: [], totalAll: 0, medium: "digital" };
   }
 
-  // Les modèles papier ne se gèrent, pour l'instant, que par un admin.
-  const safeMedium = medium === "print" && user.role === "admin" ? "print" : "digital";
+  // Les modèles papier et les cartes de visite ne se gèrent que par un admin.
+  const safeMedium = PAPER_MEDIUMS.includes(medium) && user.role === "admin" ? medium : "digital";
   const visible = { ...VISIBLE_TEMPLATES_WHERE, medium: safeMedium };
   const safeCategory = normalizeCategory(category);
   const search = typeof query === "string" ? query.trim().slice(0, 100) : "";
@@ -261,8 +267,9 @@ export async function updateUserTemplate(templateId, name, templateConfig, statu
 }
 
 /**
- * Enregistre un modèle papier de la galerie (lib/print/config.js). Réservé
- * aux admins : ses faces sont du HTML et du CSS écrits à la main.
+ * Enregistre un modèle papier de la galerie (lib/print/config.js), invitation
+ * ou carte de visite. Réservé aux admins : ses faces sont du HTML et du CSS
+ * écrits à la main.
  */
 export async function updatePrintTemplate(templateId, name, printConfig, status, category) {
   const user = await getSession();
@@ -273,7 +280,7 @@ export async function updatePrintTemplate(templateId, name, printConfig, status,
   if (!name) throw new Error("Le nom du modèle est requis");
 
   const existing = await prisma.template.findFirst({
-    where: { id: templateId, eventId: null, medium: "print" },
+    where: { id: templateId, eventId: null, medium: { in: PAPER_MEDIUMS } },
     select: { id: true },
   });
   if (!existing) throw new Error("Modèle non trouvé");
@@ -306,7 +313,7 @@ export async function duplicateTemplate(templateId) {
 
   // La copie est revalidée comme tout modèle écrit en base.
   const config =
-    source.medium === "print"
+    PAPER_MEDIUMS.includes(source.medium)
       ? validatePrintConfig(source.config)
       : validateTemplateConfig(source.config, { allowCode: user.role === "admin" });
 

@@ -3,11 +3,14 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth/server";
 import {
   getBookedDates,
+  getBusinessCardShowcase,
   getShowcaseTemplates,
   getStationeryShowcase,
   todayKey,
 } from "@/lib/landing/data";
 import { linkQrSvg } from "@/lib/qr-svg";
+import { cardQrSvg } from "@/lib/cards/vcard";
+import { SAMPLE_CARD } from "@/lib/cards/sample";
 import { sampleEvent } from "@/lib/landing/sample-event";
 import { getTranslations } from "@/lib/i18n/server";
 import {
@@ -25,6 +28,7 @@ import FeaturesSection from "@/components/landing/FeaturesSection";
 import OpeningDemo from "@/components/landing/OpeningDemo";
 import TemplatesShowcase from "@/components/landing/TemplatesShowcase";
 import StationeryShowcase from "@/components/stationery/StationeryShowcase";
+import BusinessCardsShowcase from "@/components/cards/BusinessCardsShowcase";
 import AvailabilityCalendar from "@/components/landing/AvailabilityCalendar";
 import PricingSection from "@/components/landing/PricingSection";
 import FaqSection from "@/components/landing/FaqSection";
@@ -132,16 +136,22 @@ function structuredData(t) {
 export default async function HomePage() {
   // Lue sur le serveur : la barre s'affiche d'emblée dans le bon état, au lieu
   // de basculer de « Se connecter » à « Tableau de bord » après l'hydratation.
-  const [session, showcase, stationery, bookedDates, { t }] = await Promise.all([
+  const [session, showcase, stationery, businessCards, bookedDates, { t }] = await Promise.all([
     auth.api.getSession({ headers: await headers() }),
     getShowcaseTemplates(),
     getStationeryShowcase(),
+    getBusinessCardShowcase(),
     getBookedDates(),
     getTranslations(),
   ]);
-  // QR code des cartes d'exemple : il mène à la collection papier.
-  const sampleQr =
-    stationery.total > 0 ? await linkQrSvg(`${SITE_URL}/stationery`) : null;
+  // QR codes des cartes d'exemple : vers la collection papier pour les
+  // invitations, la fiche contact du titulaire d'exemple pour les cartes de
+  // visite.
+  const hasBusinessCards = businessCards.total > 0;
+  const [sampleQr, cardQr] = await Promise.all([
+    stationery.total > 0 ? linkQrSvg(`${SITE_URL}/stationery`) : null,
+    hasBusinessCards ? cardQrSvg(SAMPLE_CARD) : null,
+  ]);
 
   const isAuthenticated = Boolean(session?.user);
   const hasShowcase = showcase.total > 0;
@@ -160,6 +170,7 @@ export default async function HomePage() {
         isAuthenticated={isAuthenticated}
         hasShowcase={hasShowcase}
         hasStationery={stationery.total > 0}
+        hasBusinessCards={hasBusinessCards}
       />
       <main id="main">
         <HeroSection hasShowcase={hasShowcase} />
@@ -177,6 +188,7 @@ export default async function HomePage() {
           qr={sampleQr}
           hasCollection={stationery.isFeatured}
         />
+        <BusinessCardsShowcase templates={businessCards.templates} qr={cardQr} />
         <AvailabilityCalendar
           bookedDates={bookedDates}
           today={todayKey()}
@@ -184,6 +196,7 @@ export default async function HomePage() {
         <PricingSection
           hasTemplates={hasCollection}
           hasStationery={stationery.total > 0}
+          hasBusinessCards={hasBusinessCards}
         />
         <FaqSection />
         <FinalCta />
@@ -193,6 +206,7 @@ export default async function HomePage() {
         hasShowcase={hasShowcase}
         hasCollection={hasCollection}
         hasStationery={stationery.total > 0}
+        hasBusinessCards={hasBusinessCards}
       />
     </>
   );

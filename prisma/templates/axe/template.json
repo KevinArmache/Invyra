@@ -1,0 +1,8 @@
+{
+  "name": "Axe",
+  "medium": "card",
+  "fonts": ["montserrat"],
+  "paper": "matte",
+  "finishes": [],
+  "pieces": [{ "kind": "business-card", "format": "card-55x85" }]
+}

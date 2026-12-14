@@ -1,0 +1,19 @@
+<span class="ax-band" aria-hidden="true"></span>
+
+<div class="ax-content ax-back">
+  <div>
+    <p class="ax-back-company" data-if="COMPANY">{{COMPANY}}</p>
+    <p class="ax-back-company" data-if="!COMPANY">{{FULL_NAME}}</p>
+    <p class="ax-back-tagline" data-if="TAGLINE">{{TAGLINE}}</p>
+  </div>
+
+  <div class="ax-qr-card" data-if="CARD_QR">
+    {{CARD_QR}}
+    <p>Scannez pour enregistrer mon contact</p>
+  </div>
+
+  <div>
+    <p class="ax-back-site" data-if="WEBSITE">{{WEBSITE}}</p>
+    <span class="ax-sun-mark" aria-hidden="true"></span>
+  </div>
+</div>

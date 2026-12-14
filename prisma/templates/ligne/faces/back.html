@@ -1,0 +1,19 @@
+<span class="ln-line" aria-hidden="true"></span>
+<span class="ln-dot" aria-hidden="true" style="left: calc(var(--bleed) + var(--safe))"></span>
+
+<div class="ln-back">
+  <div class="ln-back-mark">
+    <span class="ln-initials" data-if="!LOGO_URL">{{INITIALS}}</span>
+    <div class="ln-plaque" data-if="LOGO_URL"><img src="{{LOGO_URL}}" alt="Logo"></div>
+  </div>
+
+  <div class="ln-back-text">
+    <p class="ln-back-company" data-if="COMPANY">{{COMPANY}}</p>
+    <p class="ln-tagline" data-if="TAGLINE">{{TAGLINE}}</p>
+  </div>
+
+  <div class="ln-qr" data-if="CARD_QR">
+    <p>Mon contact</p>
+    {{CARD_QR}}
+  </div>
+</div>

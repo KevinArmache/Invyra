@@ -19,21 +19,30 @@ import { mainPiece, normalizePrintConfig } from "@/lib/print/config";
 import { formatDimensions } from "@/lib/print/formats";
 import { getFinish } from "@/lib/print/options";
 import { samplePrintEvent } from "@/lib/print/sample";
+import { SAMPLE_CARD, SAMPLE_CARD_EVENT } from "@/lib/cards/sample";
+import { useCardQr } from "@/components/cards/useCardQr";
 import { useTranslation } from "@/lib/i18n/Context";
 
 /**
- * Aperçu d'un modèle papier dans la galerie des admins : toutes ses faces,
- * puis les fichiers de l'imprimeur (route /dashboard/templates/[id]/print) :
- * bon à tirer, fichier HD en carte seule ou en planche, calques de finition.
+ * Aperçu d'un modèle papier (invitation ou carte de visite) dans la galerie
+ * des admins : toutes ses faces, puis les fichiers de l'imprimeur (route
+ * /dashboard/templates/[id]/print) : bon à tirer, fichier HD en carte seule
+ * ou en planche, calques de finition.
  *
  * @param {object | null} props.template  modèle ouvert, ou null (fermé)
+ * @param {"print"|"card"} [props.medium]
  */
-export default function PrintTemplatePreview({ template, onOpenChange, canShare = false }) {
+export default function PrintTemplatePreview({ template, medium = "print", onOpenChange, canShare = false }) {
   const { t } = useTranslation();
   const s = (key) => t(`stationery.${key}`);
+  const isCard = medium === "card";
   const [downloading, setDownloading] = useState(null);
   const config = useMemo(() => normalizePrintConfig(template?.config), [template]);
-  const event = useMemo(() => samplePrintEvent(template?.category), [template]);
+  const event = useMemo(
+    () => (isCard ? SAMPLE_CARD_EVENT : samplePrintEvent(template?.category)),
+    [isCard, template],
+  );
+  const qr = useCardQr(isCard && template ? SAMPLE_CARD : null);
   const { format } = mainPiece(config);
 
   const files = [
@@ -76,7 +85,7 @@ export default function PrintTemplatePreview({ template, onOpenChange, canShare 
             {format.faces.map((face) => (
               <li key={face}>
                 <div className="overflow-hidden rounded-[3px] shadow-[0_10px_30px_-12px_rgb(0_0_0/0.8)] ring-1 ring-white/10">
-                  <PaperFace config={config} face={face} event={event} animated={false} lazy={false} />
+                  <PaperFace config={config} face={face} event={event} qr={qr} animated={false} lazy={false} />
                 </div>
                 <p className="mt-2 text-center text-xs text-ink-400">{s(`faces.${face}`)}</p>
               </li>
@@ -105,7 +114,7 @@ export default function PrintTemplatePreview({ template, onOpenChange, canShare 
 
         {canShare && template && (
           <Button asChild variant="ghost" size="sm" className="justify-self-start text-ink-400 hover:text-gold">
-            <Link href={`/stationery/${template.id}`} target="_blank">
+            <Link href={`/${isCard ? "business-cards" : "stationery"}/${template.id}`} target="_blank">
               <ExternalLink />
               {t("public_template.open_page")}
             </Link>

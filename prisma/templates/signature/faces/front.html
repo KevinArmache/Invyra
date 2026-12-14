@@ -1,0 +1,36 @@
+<!-- Cadre Art déco en dorure, à 4,5 mm du bord fini. -->
+<svg class="sg-art" viewBox="0 0 61 91" aria-hidden="true">
+  <g data-finish="foil-gold" fill="none" stroke="currentColor">
+    <path stroke-width="0.32" d="M9.6 7.5H51.4V9.6H53.5V81.4H51.4V83.5H9.6V81.4H7.5V9.6H9.6Z"/>
+    <path stroke-width="0.16" d="M10.4 8.5H50.6V10.4H52.5V80.6H50.6V82.5H10.4V80.6H8.5V10.4H10.4Z"/>
+  </g>
+</svg>
+
+<div class="sg-content">
+  <!-- Éventail Art déco. -->
+  <svg class="sg-fan" data-finish="foil-gold" viewBox="0 0 30 16" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="0.7">
+      <path d="M1 15A14 14 0 0 1 29 15"/>
+      <path d="M6 15A9 9 0 0 1 24 15"/>
+      <path d="M15 15V1M15 15L5.1 5.1M15 15L24.9 5.1M15 15L2.1 9.6M15 15L27.9 9.6M15 15L9.6 2.1M15 15L20.4 2.1"/>
+      <path d="M0 15H30" stroke-width="0.9"/>
+    </g>
+  </svg>
+
+  <h1 class="sg-name">{{FULL_NAME}}</h1>
+  <p class="sg-title" data-if="JOB_TITLE">{{JOB_TITLE}}</p>
+
+  <svg class="sg-divider" data-finish="foil-gold" viewBox="0 0 32 5" aria-hidden="true">
+    <g fill="currentColor"><rect x="0" y="2.25" width="12" height="0.5"/><rect x="20" y="2.25" width="12" height="0.5"/><path d="M16 0.2L18.3 2.5L16 4.8L13.7 2.5Z"/></g>
+  </svg>
+
+  <ul class="sg-contacts">
+    <li data-if="PHONE">{{PHONE}}</li>
+    <li data-if="PHONE_ALT">{{PHONE_ALT}}</li>
+    <li data-if="EMAIL">{{EMAIL}}</li>
+    <li data-if="WEBSITE">{{WEBSITE}}</li>
+    <li class="sg-address" data-if="ADDRESS">{{ADDRESS}}</li>
+  </ul>
+
+  <p class="sg-company" data-if="COMPANY">{{COMPANY}}</p>
+</div>

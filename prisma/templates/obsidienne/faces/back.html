@@ -1,0 +1,23 @@
+<div class="ob-glow ob-glow--back" aria-hidden="true"></div>
+
+<div class="face-safe ob-back">
+  <div class="ob-emblem">
+    <!-- Monogramme doré, ou logo du client sur une plaque ivoire. -->
+    <div class="ob-seal" data-if="!LOGO_URL">
+      <svg class="ob-ring" data-finish="foil-gold" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="48.6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <circle cx="50" cy="50" r="43.5" fill="none" stroke="currentColor" stroke-width="0.6"/>
+      </svg>
+      <span class="ob-initials" data-finish="foil-gold">{{INITIALS}}</span>
+    </div>
+    <div class="ob-plaque" data-if="LOGO_URL"><img src="{{LOGO_URL}}" alt="Logo"></div>
+
+    <p class="ob-back-company" data-if="COMPANY" data-finish="foil-gold">{{COMPANY}}</p>
+    <p class="ob-tagline" data-if="TAGLINE">{{TAGLINE}}</p>
+  </div>
+
+  <div class="ob-qr" data-if="CARD_QR">
+    <div class="ob-qr-box">{{CARD_QR}}</div>
+    <p>Enregistrez mon contact</p>
+  </div>
+</div>

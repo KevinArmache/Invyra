@@ -23,6 +23,8 @@ import { mainPiece } from "@/lib/print/config";
 import { formatDimensions } from "@/lib/print/formats";
 import { availablePapers } from "@/lib/print/options";
 import { SAMPLE_GUEST, samplePrintEvent } from "@/lib/print/sample";
+import { SAMPLE_CARD, SAMPLE_CARD_EVENT } from "@/lib/cards/sample";
+import { useCardQr } from "@/components/cards/useCardQr";
 import { TEMPLATE_CATEGORIES } from "@/lib/templates/categories";
 import { useTranslation } from "@/lib/i18n/Context";
 
@@ -39,10 +41,22 @@ const STATUSES = ["draft", "in_progress", "completed"];
  * taille réduite (lib/print/document.js). Le format est celui du modèle :
  * pour en changer, partez d'un autre modèle ou du script d'insertion.
  *
+ * Une carte de visite (`medium="card"`) s'édite de la même façon, avec le
+ * titulaire d'exemple (lib/cards/sample.js) et son QR code de contact.
+ *
  * @param {(name, config, status, category) => Promise} props.onSave
  *   action liée à l'identifiant du modèle (updatePrintTemplate)
+ * @param {"print"|"card"} [props.medium]
  */
-export default function PrintTemplateEditor({ initialName, initialStatus, initialCategory, initialConfig, onSave }) {
+export default function PrintTemplateEditor({
+  initialName,
+  initialStatus,
+  initialCategory,
+  initialConfig,
+  onSave,
+  medium = "print",
+}) {
+  const isCard = medium === "card";
   const { t } = useTranslation();
   const s = (key) => t(`stationery.${key}`);
   const router = useRouter();
@@ -54,9 +68,10 @@ export default function PrintTemplateEditor({ initialName, initialStatus, initia
   const [pane, setPane] = useState(format?.faces[0] ?? "css");
   const [saving, setSaving] = useState(false);
   const event = useMemo(
-    () => samplePrintEvent(category === NO_CATEGORY ? null : category),
-    [category],
+    () => (isCard ? SAMPLE_CARD_EVENT : samplePrintEvent(category === NO_CATEGORY ? null : category)),
+    [isCard, category],
   );
+  const qr = useCardQr(isCard ? SAMPLE_CARD : null);
 
   if (!format) return null;
 
@@ -97,11 +112,11 @@ export default function PrintTemplateEditor({ initialName, initialStatus, initia
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/dashboard/templates?medium=print"
+          href={`/dashboard/templates?medium=${medium}`}
           className="group inline-flex items-center gap-1.5 text-sm text-ink-400 transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
-          {s("editor.back")}
+          {isCard ? t("business_cards.editor_back") : s("editor.back")}
         </Link>
         <Button onClick={handleSave} disabled={saving}>
           {saving ? <Loader2 className="animate-spin" /> : <Save />}
@@ -214,7 +229,14 @@ export default function PrintTemplateEditor({ initialName, initialStatus, initia
             style={{ background: "radial-gradient(80% 70% at 50% 30%, var(--ink-850), var(--ink-900) 75%)" }}
           >
             <div className="mx-auto max-w-sm overflow-hidden rounded-[3px] shadow-[0_18px_40px_-14px_rgb(0_0_0/0.8)]">
-              <PaperFace config={config} face={previewFace} event={event} guestName={SAMPLE_GUEST} lazy={false} />
+              <PaperFace
+                config={config}
+                face={previewFace}
+                event={event}
+                guestName={SAMPLE_GUEST}
+                qr={qr}
+                lazy={false}
+              />
             </div>
           </div>
           <p className="mt-2 text-center text-xs text-ink-400">{s(`faces.${previewFace}`)}</p>

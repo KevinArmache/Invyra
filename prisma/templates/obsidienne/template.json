@@ -1,0 +1,8 @@
+{
+  "name": "Obsidienne",
+  "medium": "card",
+  "fonts": ["cinzel", "montserrat"],
+  "paper": "cotton",
+  "finishes": ["foil-gold", "edge-color"],
+  "pieces": [{ "kind": "business-card", "format": "card-85x55" }]
+}

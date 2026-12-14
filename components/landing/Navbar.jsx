@@ -11,13 +11,15 @@ import { useTranslation } from "@/lib/i18n/Context";
 
 /**
  * Sections de la page, dans l'ordre. `desktop: false` : seulement dans le
- * menu mobile (la barre n'a pas la place pour tout).
+ * menu mobile (la barre n'a pas la place pour tout). `wide: true` : dans la
+ * barre à partir de 1280 px seulement.
  */
 const SECTIONS = [
-  { id: "how-it-works", key: "nav.how_it_works" },
+  { id: "how-it-works", key: "nav.how_it_works", wide: true },
   { id: "features", key: "nav.features" },
   { id: "templates", key: "nav.templates", showcaseOnly: true },
   { id: "stationery", key: "nav.stationery", stationeryOnly: true },
+  { id: "business-cards", key: "nav.business_cards", cardsOnly: true },
   { id: "availability", key: "nav.availability", desktop: false },
   { id: "pricing", key: "nav.pricing" },
   { id: "faq", key: "nav.faq" },
@@ -35,16 +37,19 @@ const SECTIONS = [
  * `isAuthenticated` vient du Server Component parent : pas de bouton fantôme
  * qui bascule après le chargement.
  *
- * `current` : "home" sur l'accueil ; "templates" ou "stationery" sur une
- * collection, où les liens ramènent aux sections de l'accueil (/#…), où
- * « Modèles » mène à /templates et « Papeterie » à /stationery.
+ * `current` : "home" sur l'accueil ; "templates", "stationery" ou
+ * "business-cards" sur une collection, où les liens ramènent aux sections de
+ * l'accueil (/#…), où « Modèles » mène à /templates, « Papeterie » à
+ * /stationery et « Cartes de visite » à /business-cards.
  *
  * `hasStationery` : des invitations papier sont en vitrine (lien « Papeterie »).
+ * `hasBusinessCards` : des cartes de visite sont en vitrine.
  */
 export default function Navbar({
   isAuthenticated = false,
   hasShowcase = false,
   hasStationery = false,
+  hasBusinessCards = false,
   current = "home",
 }) {
   const { t } = useTranslation();
@@ -58,12 +63,15 @@ export default function Navbar({
   const sections = SECTIONS.filter(
     (section) =>
       (hasShowcase || !section.showcaseOnly) &&
-      (hasStationery || !section.stationeryOnly),
+      (hasStationery || !section.stationeryOnly) &&
+      (hasBusinessCards || !section.cardsOnly),
   );
   const hrefOf = (section) => {
     if (onHome) return `#${section.id}`;
-    // La papeterie a sa collection : on y va directement.
+    // La papeterie et les cartes de visite ont leur collection : on y va
+    // directement.
     if (section.id === "stationery") return "/stationery";
+    if (section.id === "business-cards") return "/business-cards";
     return section.id === current ? `/${current}` : `/#${section.id}`;
   };
   const currentAttr = (section) => {
@@ -103,7 +111,8 @@ export default function Navbar({
     const order = SECTIONS.filter(
       (section) =>
         (hasShowcase || !section.showcaseOnly) &&
-        (hasStationery || !section.stationeryOnly),
+        (hasStationery || !section.stationeryOnly) &&
+        (hasBusinessCards || !section.cardsOnly),
     ).map((section) => section.id);
     const visible = new Set();
     const observer = new IntersectionObserver(
@@ -123,7 +132,7 @@ export default function Navbar({
       if (element) observer.observe(element);
     }
     return () => observer.disconnect();
-  }, [hasShowcase, hasStationery, onHome]);
+  }, [hasShowcase, hasStationery, hasBusinessCards, onHome]);
 
   // ── Menu mobile : page figée dessous, Échap pour fermer ──────────────
   useEffect(() => {
@@ -175,14 +184,14 @@ export default function Navbar({
                   key={section.id}
                   href={hrefOf(section)}
                   aria-current={currentAttr(section)}
-                  className={`group relative rounded-md px-3.5 py-2 text-sm transition-colors duration-300 ${
-                    isActive ? "text-ink-50" : "text-muted-foreground hover:text-foreground"
-                  }`}
+                  className={`group relative rounded-md px-2.5 py-2 text-sm whitespace-nowrap transition-colors duration-300 xl:px-3.5 ${
+                    section.wide ? "hidden xl:block" : ""
+                  } ${isActive ? "text-ink-50" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   {t(section.key)}
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-3.5 bottom-1 h-px origin-left bg-gold transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    className={`absolute inset-x-2.5 bottom-1 h-px origin-left bg-gold transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] xl:inset-x-3.5 ${
                       isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
                     }`}
                   />

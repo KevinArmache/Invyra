@@ -1,0 +1,8 @@
+{
+  "name": "Kasaï",
+  "medium": "card",
+  "fonts": ["dm-serif", "josefin"],
+  "paper": "matte",
+  "finishes": [],
+  "pieces": [{ "kind": "business-card", "format": "card-85x55" }]
+}

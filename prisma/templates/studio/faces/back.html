@@ -1,0 +1,13 @@
+<span class="st-back-bg st-gradient" aria-hidden="true"></span>
+
+<div class="st-back">
+  <div class="st-back-text">
+    <div class="st-mark">
+      <span class="st-initials" data-if="!LOGO_URL">{{INITIALS}}</span>
+      <span class="st-logo" data-if="LOGO_URL"><img src="{{LOGO_URL}}" alt="Logo"></span>
+    </div>
+    <p class="st-cta">Enregistrez mon contact<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>
+    <p class="st-site" data-if="WEBSITE">{{WEBSITE}}</p>
+  </div>
+  <div class="st-qr-card" data-if="CARD_QR">{{CARD_QR}}</div>
+</div>

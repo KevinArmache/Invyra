@@ -4,10 +4,18 @@ import { SITE_URL } from "@/lib/site";
 /** Relu toutes les heures : un modèle publié y apparaît sans redéploiement. */
 export const revalidate = 3600;
 
+/** Collection publique de chaque support. */
+const COLLECTION_PATH = {
+  digital: "templates",
+  print: "stationery",
+  card: "business-cards",
+};
+
 /**
  * Pages publiques à indexer : l'accueil, les collections des modèles
- * (électroniques et papier), l'inscription, la connexion et la page de
- * chaque modèle publié. Les invitations sont personnelles : jamais ici.
+ * (électroniques, papier, cartes de visite), l'inscription, la connexion et
+ * la page de chaque modèle publié. Les invitations sont personnelles :
+ * jamais ici.
  */
 export default async function sitemap() {
   const lastModified = new Date();
@@ -32,8 +40,14 @@ export default async function sitemap() {
       changeFrequency: "weekly",
       priority: 0.8,
     },
+    {
+      url: `${SITE_URL}/business-cards`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
     ...templates.map((template) => ({
-      url: `${SITE_URL}/${template.medium === "print" ? "stationery" : "templates"}/${template.id}`,
+      url: `${SITE_URL}/${COLLECTION_PATH[template.medium] ?? "templates"}/${template.id}`,
       lastModified: template.updatedAt,
       changeFrequency: "monthly",
       priority: 0.7,

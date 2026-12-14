@@ -134,7 +134,7 @@ export default async function StationeryTemplatePage({ params }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <Navbar isAuthenticated={Boolean(session?.user)} hasShowcase hasStationery current="stationery" />
+      <Navbar isAuthenticated={Boolean(session?.user)} hasShowcase hasStationery hasBusinessCards current="stationery" />
       <main id="main">
         <StationeryStudio
           template={{ id: template.id, name: template.name, category: template.category, config: template.config }}
@@ -148,7 +148,7 @@ export default async function StationeryTemplatePage({ params }) {
         <PrintReadySection />
         <FinalCta />
       </main>
-      <Footer isAuthenticated={Boolean(session?.user)} hasShowcase hasCollection hasStationery />
+      <Footer isAuthenticated={Boolean(session?.user)} hasShowcase hasCollection hasStationery hasBusinessCards />
     </>
   );
 }

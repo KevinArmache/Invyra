@@ -9,6 +9,7 @@ import ShareTemplateButton from "@/components/templates/ShareTemplateButton";
 import { mainPiece } from "@/lib/print/config";
 import { getFinish } from "@/lib/print/options";
 import { samplePrintEvent } from "@/lib/print/sample";
+import { SAMPLE_CARD_EVENT } from "@/lib/cards/sample";
 import { useTranslation } from "@/lib/i18n/Context";
 
 /** Nombre de « j'aime », seulement s'il y en a (vitrine de l'accueil). */
@@ -36,12 +37,23 @@ function LikeCount({ count = 0 }) {
  * quand le modèle arrive avec ses `votes`, sinon le seul nombre de
  * « j'aime ».
  *
+ * Sert aussi aux cartes de visite (`medium="card"`) : titulaire d'exemple
+ * au lieu d'un événement, pages sous /business-cards.
+ *
  * @param {string} [props.qr]  SVG d'un QR code d'exemple
  * @param {string} [props.titleTag]
+ * @param {"print"|"card"} [props.medium]
  */
-export default function StationeryGrid({ templates, qr = null, titleTag = "h3", isAuthenticated = false }) {
+export default function StationeryGrid({
+  templates,
+  qr = null,
+  titleTag = "h3",
+  isAuthenticated = false,
+  medium = "print",
+}) {
   const { t } = useTranslation();
   const Title = titleTag;
+  const isCard = medium === "card";
   if (!templates || templates.length === 0) return null;
 
   return (
@@ -51,7 +63,7 @@ export default function StationeryGrid({ templates, qr = null, titleTag = "h3", 
         const foil = (template.config?.finishes ?? []).some(
           (id) => getFinish(id)?.layer === "foil",
         );
-        const href = `/stationery/${template.id}`;
+        const href = `/${isCard ? "business-cards" : "stationery"}/${template.id}`;
         return (
           <li key={template.id} data-reveal style={{ "--i": index % 3 }}>
             <article className="group tilt spotlight surface-interactive relative overflow-hidden rounded-xl">
@@ -67,7 +79,7 @@ export default function StationeryGrid({ templates, qr = null, titleTag = "h3", 
                 />
                 <PaperFan
                   config={template.config}
-                  event={samplePrintEvent(template.category)}
+                  event={isCard ? SAMPLE_CARD_EVENT : samplePrintEvent(template.category)}
                   qr={qr}
                   paper={template.config?.paper}
                 />
@@ -115,7 +127,7 @@ export default function StationeryGrid({ templates, qr = null, titleTag = "h3", 
               </div>
               <Link
                 href={href}
-                aria-label={`${t("stationery.open_template")} : ${template.name}`}
+                aria-label={`${t(isCard ? "business_cards.open_template" : "stationery.open_template")} : ${template.name}`}
                 className="absolute inset-0 rounded-xl focus-visible:ring-2 focus-visible:ring-gold focus-visible:outline-none"
               >
                 <span className="pointer-events-none absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-gold/30 bg-ink-900/80 text-gold opacity-0 backdrop-blur transition-opacity duration-500 group-hover:opacity-100">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check, MessageCircle } from "lucide-react";
+import { ArrowRight, Check, IdCard, MessageCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { getTranslations } from "@/lib/i18n/server";
@@ -24,10 +24,14 @@ import {
  *   ligne : la carte « Électronique » y mène, sinon vers l'inscription.
  * @param {boolean} [props.hasStationery] la collection papier est en ligne :
  *   la carte « Physique » y mène, sinon elle ouvre WhatsApp.
+ * @param {boolean} [props.hasBusinessCards] des cartes de visite sont en
+ *   ligne : une ligne sous les tarifs y renvoie (leur prix est sur devis,
+ *   voir BUSINESS_CARD_PRICES_USD).
  */
 export default async function PricingSection({
   hasTemplates = false,
   hasStationery = false,
+  hasBusinessCards = false,
 }) {
   const { t, locale } = await getTranslations();
 
@@ -177,6 +181,23 @@ export default async function PricingSection({
             );
           })}
         </div>
+
+        {hasBusinessCards && (
+          <p
+            data-reveal
+            className="mx-auto mt-10 flex max-w-3xl flex-col items-center justify-center gap-2 text-center text-sm text-ink-300 sm:flex-row sm:gap-3"
+          >
+            <IdCard className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+            <span>{t("landing.pricing.business_cards_note")}</span>
+            <Link
+              href="/business-cards"
+              className="inline-flex items-center gap-1 text-gold transition-colors hover:text-gold-bright"
+            >
+              {t("landing.pricing.business_cards_link")}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </p>
+        )}
       </div>
     </section>
   );

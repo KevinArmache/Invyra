@@ -1,0 +1,8 @@
+{
+  "name": "Signature",
+  "medium": "card",
+  "fonts": ["cormorant", "josefin"],
+  "paper": "cotton",
+  "finishes": ["foil-gold"],
+  "pieces": [{ "kind": "business-card", "format": "card-55x85" }]
+}

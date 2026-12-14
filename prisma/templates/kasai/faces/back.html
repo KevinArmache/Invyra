@@ -1,0 +1,17 @@
+<svg class="ks-art" viewBox="0 0 91 61" aria-hidden="true">
+  <defs><pattern id="ks-tile" x="1" y="3" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#c47a2c"/><path d="M4.5 0.45L8.55 4.5L4.5 8.55L0.45 4.5Z" fill="#3a2113"/><path d="M4.5 2L7 4.5L4.5 7L2 4.5Z" fill="#f2e8d5"/><path d="M4.5 3.45L5.55 4.5L4.5 5.55L3.45 4.5Z" fill="#1c120c"/><path d="M0 0H1.7L0 1.7ZM9 0V1.7L7.3 0ZM0 9V7.3L1.7 9ZM9 9H7.3L9 7.3Z" fill="#f2e8d5"/></pattern></defs>
+  <rect width="91" height="61" fill="url(#ks-tile)"/>
+</svg>
+
+<div class="ks-panel">
+  <div class="ks-panel-id">
+    <span class="ks-medallion" data-if="!LOGO_URL">{{INITIALS}}</span>
+    <span class="ks-logo" data-if="LOGO_URL"><img src="{{LOGO_URL}}" alt="Logo"></span>
+    <p class="ks-panel-company" data-if="COMPANY">{{COMPANY}}</p>
+    <p class="ks-panel-company ks-panel-company--name" data-if="!COMPANY">{{FULL_NAME}}</p>
+  </div>
+  <div class="ks-qr" data-if="CARD_QR">
+    {{CARD_QR}}
+    <p>Mon contact</p>
+  </div>
+</div>

@@ -129,7 +129,7 @@ export default async function StationeryPage({ searchParams }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <Navbar isAuthenticated={isAuthenticated} hasShowcase hasStationery current="stationery" />
+      <Navbar isAuthenticated={isAuthenticated} hasShowcase hasStationery hasBusinessCards current="stationery" />
       <main id="main">
         <section
           aria-labelledby="stationery-collection-title"
@@ -223,7 +223,7 @@ export default async function StationeryPage({ searchParams }) {
         <PrintReadySection />
         <FinalCta />
       </main>
-      <Footer isAuthenticated={isAuthenticated} hasShowcase hasCollection hasStationery />
+      <Footer isAuthenticated={isAuthenticated} hasShowcase hasCollection hasStationery hasBusinessCards />
     </>
   );
 }

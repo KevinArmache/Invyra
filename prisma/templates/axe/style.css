@@ -1,0 +1,189 @@
+/* Axe : carte verticale d'entreprise, une barre bleu pétrole sur le bord
+   gauche, verso plein avec le QR code de contact. */
+.face {
+  --ax-petrol: #0e5a66;
+  --ax-deep: #0a434c;
+  --ax-ink: #0f1d24;
+  --ax-grey: #5b6870;
+  --ax-sun: #f0a04b;
+  background: #ffffff;
+  color: var(--ax-ink);
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-variant-numeric: lining-nums;
+}
+.face--back { background: var(--ax-petrol); color: #ffffff; }
+
+/* Barre d'accent : 6 mm sur la carte finie, prolongée dans le fond perdu. */
+.ax-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--bleed) + 6mm);
+  background: var(--ax-petrol);
+}
+.ax-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--bleed) + 11mm);
+  height: 9mm;
+  background: var(--ax-sun);
+}
+
+.ax-content {
+  position: absolute;
+  top: calc(var(--bleed) + 6mm);
+  bottom: calc(var(--bleed) + 5.5mm);
+  left: calc(var(--bleed) + 10mm);
+  right: calc(var(--bleed) + 5mm);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Recto ─────────────────────────────────────────────────────────── */
+.ax-brand { flex: none; display: flex; align-items: center; gap: 2mm; min-height: 8mm; }
+.ax-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 8mm;
+  height: 8mm;
+  border-radius: 1.6mm;
+  background: var(--ax-petrol);
+  color: #ffffff;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.ax-logo { width: 22mm; height: 10mm; }
+.ax-logo img { width: 100%; height: 100%; object-fit: contain; object-position: left center; }
+.ax-company {
+  margin: 0;
+  min-width: 0;
+  font-size: 6.5pt;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ax-petrol);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.ax-identity { flex: none; margin-top: 9mm; }
+.ax-name {
+  margin: 0;
+  font-size: 13pt;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.ax-title {
+  margin: 1.6mm 0 0;
+  font-size: 6.6pt;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ax-petrol);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.ax-rule { flex: none; width: 9mm; height: 0.6mm; margin-top: 3mm; background: var(--ax-sun); }
+
+.ax-contacts {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+  /* Une ligne qui ne tient plus part dans une colonne hors du cadre : elle
+     disparaît en entier, jamais coupée à mi-hauteur. */
+  overflow: hidden;
+  display: flex;
+  flex-flow: column wrap;
+  gap: 1.1mm 8mm;
+}
+.ax-contacts li {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 3.4mm minmax(0, 1fr);
+  gap: 1.4mm;
+  align-items: start;
+  font-size: 6.6pt;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.ax-contacts svg { width: 2.6mm; height: 2.6mm; margin-top: 0.15mm; color: var(--ax-petrol); }
+/* Email et site : coupés où il faut pour remplir la ligne. */
+.ax-link span { word-break: break-all; }
+.ax-address span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--ax-grey);
+}
+
+/* ── Verso ─────────────────────────────────────────────────────────── */
+/* Bande diagonale plus claire, d'un coin à l'autre. */
+.ax-band {
+  position: absolute;
+  left: -20mm;
+  right: -20mm;
+  top: 48%;
+  height: 26mm;
+  background: var(--ax-deep);
+  transform: rotate(-28deg);
+}
+.ax-back { align-items: center; text-align: center; left: calc(var(--bleed) + 6mm); right: calc(var(--bleed) + 6mm); }
+.ax-back-company {
+  margin: 0;
+  font-size: 8pt;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.ax-back-tagline {
+  margin: 1.4mm 0 0;
+  font-size: 6.5pt;
+  line-height: 1.35;
+  color: #bfe0e4;
+}
+.ax-qr-card {
+  margin: auto 0;
+  width: 25mm;
+  padding: 2mm;
+  border-radius: 2.4mm;
+  background: #ffffff;
+}
+.ax-qr-card p {
+  margin: 1.2mm 0 0;
+  font-size: 6pt;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ax-petrol);
+}
+.ax-back-site {
+  margin: 0;
+  font-size: 7pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+.ax-sun-mark { display: block; width: 6mm; height: 0.6mm; margin: 2.4mm auto 0; background: var(--ax-sun); }

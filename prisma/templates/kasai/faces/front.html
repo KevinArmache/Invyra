@@ -1,0 +1,27 @@
+<!-- Bande de losanges à droite, bordée de dents de scie. -->
+<svg class="ks-art" viewBox="0 0 91 61" aria-hidden="true">
+  <defs>
+    <pattern id="ks-tile" x="68" y="3" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#c47a2c"/><path d="M4.5 0.45L8.55 4.5L4.5 8.55L0.45 4.5Z" fill="#3a2113"/><path d="M4.5 2L7 4.5L4.5 7L2 4.5Z" fill="#f2e8d5"/><path d="M4.5 3.45L5.55 4.5L4.5 5.55L3.45 4.5Z" fill="#1c120c"/><path d="M0 0H1.7L0 1.7ZM9 0V1.7L7.3 0ZM0 9V7.3L1.7 9ZM9 9H7.3L9 7.3Z" fill="#f2e8d5"/></pattern>
+    <pattern id="ks-teeth" x="65.4" y="3" width="2.6" height="3" patternUnits="userSpaceOnUse"><path d="M2.6 0L0 1.5L2.6 3Z" fill="#3a2113"/></pattern>
+  </defs>
+  <rect x="68" y="0" width="23" height="61" fill="url(#ks-tile)"/>
+  <rect x="65.4" y="0" width="2.6" height="61" fill="url(#ks-teeth)"/>
+</svg>
+
+<div class="ks-front">
+  <p class="ks-company" data-if="COMPANY">{{COMPANY}}</p>
+  <h1 class="ks-name">{{FULL_NAME}}</h1>
+  <p class="ks-title" data-if="JOB_TITLE">{{JOB_TITLE}}</p>
+  <svg class="ks-beads" viewBox="0 0 28 3.6" aria-hidden="true">
+    <g fill="#c47a2c"><path d="M1.8 0L3.6 1.8L1.8 3.6L0 1.8Z"/><path d="M14 0L15.8 1.8L14 3.6L12.2 1.8Z"/><path d="M26.2 0L28 1.8L26.2 3.6L24.4 1.8Z"/></g>
+    <g fill="#3a2113"><path d="M7.9 0.4L9.3 1.8L7.9 3.2L6.5 1.8Z"/><path d="M20.1 0.4L21.5 1.8L20.1 3.2L18.7 1.8Z"/></g>
+  </svg>
+
+  <ul class="ks-contacts">
+    <li data-if="PHONE">{{PHONE}}</li>
+    <li data-if="PHONE_ALT">{{PHONE_ALT}}</li>
+    <li class="ks-link" data-if="EMAIL">{{EMAIL}}</li>
+    <li class="ks-link" data-if="WEBSITE">{{WEBSITE}}</li>
+    <li class="ks-address" data-if="ADDRESS">{{ADDRESS}}</li>
+  </ul>
+</div>

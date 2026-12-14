@@ -23,7 +23,7 @@ export async function generateMetadata({ params }) {
     loadTemplate(id),
     getTranslations(),
   ]);
-  if (!template || template.medium === "print") {
+  if (!template || template.medium !== "digital") {
     return { title: t("notfound.meta_title"), robots: { index: false } };
   }
 
@@ -102,8 +102,11 @@ export default async function PublicTemplatePage({ params }) {
     getTranslations(),
   ]);
   if (!template) notFound();
-  // Une invitation papier a sa propre page, avec sa maquette.
+  // Une invitation papier et une carte de visite ont leur propre page, avec
+  // leur maquette.
   if (template.medium === "print") permanentRedirect(`/stationery/${template.id}`);
+  if (template.medium === "card") permanentRedirect(`/business-cards/${template.id}`);
+  if (template.medium !== "digital") notFound();
 
   // Un compte suspendu garde un cookie valide : il est traité comme déconnecté.
   const viewer =

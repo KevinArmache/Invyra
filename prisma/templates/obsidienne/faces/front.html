@@ -1,0 +1,22 @@
+<div class="ob-glow" aria-hidden="true"></div>
+<span class="ob-watermark" aria-hidden="true">{{INITIALS}}</span>
+
+<div class="face-safe ob-front">
+  <p class="ob-company" data-if="COMPANY">{{COMPANY}}</p>
+
+  <div class="ob-identity">
+    <h1 class="ob-name" data-finish="foil-gold">{{FULL_NAME}}</h1>
+    <p class="ob-title" data-if="JOB_TITLE">{{JOB_TITLE}}</p>
+    <svg class="ob-rule" data-finish="foil-gold" viewBox="0 0 12 1" preserveAspectRatio="none" aria-hidden="true"><rect width="12" height="1" fill="currentColor"/></svg>
+  </div>
+
+  <dl class="ob-contacts">
+    <div data-if="PHONE PHONE_ALT">
+      <dt data-finish="foil-gold">T</dt>
+      <dd><span data-if="PHONE">{{PHONE}}</span><span class="ob-alt" data-if="PHONE_ALT">{{PHONE_ALT}}</span></dd>
+    </div>
+    <div data-if="EMAIL"><dt data-finish="foil-gold">E</dt><dd>{{EMAIL}}</dd></div>
+    <div data-if="WEBSITE"><dt data-finish="foil-gold">W</dt><dd>{{WEBSITE}}</dd></div>
+    <div class="ob-address" data-if="ADDRESS"><dt data-finish="foil-gold">A</dt><dd>{{ADDRESS}}</dd></div>
+  </dl>
+</div>

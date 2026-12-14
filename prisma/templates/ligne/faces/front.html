@@ -1,0 +1,22 @@
+<span class="ln-line" aria-hidden="true"></span>
+<span class="ln-dot" aria-hidden="true" style="right: calc(var(--bleed) + var(--safe))"></span>
+
+<header class="ln-head">
+  <div class="ln-brand">
+    <span class="ln-badge" data-if="!LOGO_URL">{{INITIALS}}</span>
+    <span class="ln-logo" data-if="LOGO_URL"><img src="{{LOGO_URL}}" alt="Logo"></span>
+    <p class="ln-company" data-if="COMPANY">{{COMPANY}}</p>
+  </div>
+  <div class="ln-identity">
+    <h1 class="ln-name">{{FULL_NAME}}</h1>
+    <p class="ln-title" data-if="JOB_TITLE">{{JOB_TITLE}}</p>
+  </div>
+</header>
+
+<dl class="ln-contacts">
+  <div data-if="PHONE"><dt>Tél.</dt><dd>{{PHONE}}</dd></div>
+  <div data-if="PHONE_ALT"><dt>Mobile</dt><dd>{{PHONE_ALT}}</dd></div>
+  <div class="ln-link" data-if="EMAIL"><dt>Email</dt><dd>{{EMAIL}}</dd></div>
+  <div class="ln-link" data-if="WEBSITE"><dt>Web</dt><dd>{{WEBSITE}}</dd></div>
+  <div data-if="ADDRESS"><dt>Adresse</dt><dd>{{ADDRESS}}</dd></div>
+</dl>

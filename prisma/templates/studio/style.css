@@ -1,0 +1,189 @@
+/* Studio : carte colorée avec le portrait du titulaire, dégradé corail et
+   soleil. */
+.face {
+  --st-coral: #ff6a55;
+  --st-orange: #ff9a3c;
+  --st-sun: #ffcf4d;
+  --st-ink: #241a16;
+  --st-grey: #6f625b;
+  background: #fffdfa;
+  color: var(--st-ink);
+  font-family: "Poppins", system-ui, sans-serif;
+  font-variant-numeric: lining-nums;
+}
+.st-gradient {
+  background:
+    radial-gradient(circle at 20% 18%, rgb(255 255 255 / 0.22) 0 7mm, transparent 7.2mm),
+    radial-gradient(circle at 85% 92%, rgb(255 255 255 / 0.16) 0 11mm, transparent 11.2mm),
+    linear-gradient(150deg, var(--st-coral) 0%, var(--st-orange) 55%, var(--st-sun) 100%);
+}
+
+/* ── Recto ─────────────────────────────────────────────────────────── */
+/* Panneau coloré : 24 mm sur la carte finie, prolongé dans le fond perdu. */
+.st-panel { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--bleed) + 24mm); }
+
+/* Portrait rond, à cheval sur le panneau. */
+.st-portrait {
+  margin: 0;
+  position: absolute;
+  left: calc(var(--bleed) + 24mm - 11.5mm);
+  top: calc(50% - 11.5mm);
+  width: 23mm;
+  height: 23mm;
+  border-radius: 50%;
+  padding: 0.9mm;
+  background: #fffdfa;
+}
+.st-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+.st-text {
+  position: absolute;
+  left: calc(var(--bleed) + 39mm);
+  right: calc(var(--bleed) + var(--safe));
+  top: calc(var(--bleed) + var(--safe));
+  bottom: calc(var(--bleed) + var(--safe));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.st-company {
+  flex: none;
+  margin: 0 0 1.4mm;
+  font-size: 6.5pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--st-grey);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st-name {
+  flex: none;
+  margin: 0;
+  font-size: 12pt;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.st-title {
+  flex: none;
+  margin: 1mm 0 0;
+  font-size: 6.5pt;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e8513f;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.st-contacts {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 2.4mm 0 0;
+  padding: 0;
+  list-style: none;
+  /* Une ligne qui ne tient plus part dans une colonne hors du cadre : elle
+     disparaît en entier, jamais coupée à mi-hauteur. */
+  overflow: hidden;
+  display: flex;
+  flex-flow: column wrap;
+  gap: 0.8mm 8mm;
+}
+.st-contacts li {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 3.2mm minmax(0, 1fr);
+  gap: 1.3mm;
+  align-items: center;
+  font-size: 6.5pt;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.st-chip {
+  display: grid;
+  place-items: center;
+  width: 3.2mm;
+  height: 3.2mm;
+  border-radius: 50%;
+  background: var(--st-coral);
+  color: #ffffff;
+}
+.st-chip svg { width: 1.9mm; height: 1.9mm; }
+/* Email et site : coupés où il faut pour remplir la ligne. */
+.st-link span:last-child { word-break: break-all; }
+.st-address span:last-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--st-grey);
+}
+
+/* ── Verso ─────────────────────────────────────────────────────────── */
+.face--back { color: #ffffff; }
+.st-back-bg { position: absolute; inset: 0; }
+.st-back {
+  position: absolute;
+  inset: calc(var(--bleed) + var(--safe) + 0.5mm);
+  display: flex;
+  align-items: center;
+  gap: 5mm;
+}
+.st-back-text { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; }
+.st-mark { min-height: 9mm; }
+.st-initials {
+  display: inline-grid;
+  place-items: center;
+  width: 9mm;
+  height: 9mm;
+  border-radius: 50%;
+  border: 0.4mm solid #ffffff;
+  font-size: 8pt;
+  font-weight: 700;
+}
+.st-logo {
+  display: grid;
+  place-items: center;
+  width: 24mm;
+  height: 11mm;
+  padding: 1.2mm;
+  border-radius: 1.6mm;
+  background: #ffffff;
+}
+.st-logo img { width: 100%; height: 100%; object-fit: contain; }
+.st-cta {
+  margin: auto 0 0;
+  font-size: 11pt;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.st-cta svg { display: inline-block; width: 3.4mm; height: 3.4mm; vertical-align: -0.5mm; margin-left: 0.6mm; }
+.st-site {
+  margin: 2.4mm 0 0;
+  font-size: 6.8pt;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.st-qr-card {
+  flex: none;
+  width: 25mm;
+  padding: 2.2mm;
+  border-radius: 3mm;
+  background: #ffffff;
+  box-shadow: 0 0.6mm 1.6mm rgb(120 40 10 / 0.25);
+}

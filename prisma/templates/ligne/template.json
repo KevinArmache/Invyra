@@ -1,0 +1,8 @@
+{
+  "name": "Ligne",
+  "medium": "card",
+  "fonts": ["inter", "dm-mono"],
+  "paper": "matte",
+  "finishes": [],
+  "pieces": [{ "kind": "business-card", "format": "card-85x55" }]
+}

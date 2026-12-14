@@ -1,0 +1,155 @@
+/* Signature : carte verticale Art déco, ivoire au recto, noire au verso. */
+.face {
+  --sg-ivory: #f4eee3;
+  --sg-ink: #161412;
+  --sg-night: #121110;
+  --sg-bronze: #8a6a35;
+  --sg-soft: #5a5148;
+  background: var(--sg-ivory);
+  color: var(--sg-ink);
+  font-family: "Josefin Sans", system-ui, sans-serif;
+  font-variant-numeric: lining-nums;
+}
+.face--back { background: var(--sg-night); color: #efe7d8; }
+
+/* Cadre et rayons, dessinés sur toute la face (fond perdu compris). */
+.sg-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Texte à l'intérieur du cadre. */
+.sg-content {
+  position: absolute;
+  inset: calc(var(--bleed) + 7.2mm) calc(var(--bleed) + 6.6mm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* ── Recto ─────────────────────────────────────────────────────────── */
+/* Le nom, la fonction et l'entreprise ne rétrécissent jamais : avec des
+   informations très longues, c'est la liste des contacts qui cède. */
+.sg-fan { width: 13mm; height: 7mm; flex: none; }
+.sg-name {
+  flex: none;
+  margin: 3.4mm 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 15.5pt;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.sg-title {
+  flex: none;
+  margin: 1.8mm 0 0;
+  font-size: 6.5pt;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sg-bronze);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.sg-divider { width: 16mm; height: 2.4mm; margin: 2.6mm 0 2.4mm; flex: none; }
+.sg-contacts {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  align-content: start;
+  gap: 0.9mm;
+}
+.sg-contacts li {
+  font-size: 6.8pt;
+  line-height: 1.28;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+.sg-contacts .sg-address {
+  color: var(--sg-soft);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.sg-company {
+  flex: none;
+  margin: auto 0 0;
+  padding-top: 1.8mm;
+  font-size: 6.5pt;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.2em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-transform: uppercase;
+  color: var(--sg-bronze);
+}
+
+/* ── Verso ─────────────────────────────────────────────────────────── */
+.sg-back { justify-content: space-between; }
+.sg-mark {
+  min-height: 9mm;
+  display: grid;
+  place-items: center;
+}
+.sg-initials {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 16pt;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  padding-left: 0.12em;
+}
+.sg-logo {
+  display: grid;
+  place-items: center;
+  width: 24mm;
+  height: 11mm;
+  padding: 1.4mm;
+  border-radius: 0.8mm;
+  background: var(--sg-ivory);
+}
+.sg-logo img { width: 100%; height: 100%; object-fit: contain; }
+.sg-medallion {
+  position: relative;
+  width: 31mm;
+  height: 31mm;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.sg-medallion-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sg-qr { width: 16.5mm; }
+.sg-scan {
+  margin: 0;
+  font-size: 6pt;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #b9ab92;
+}
+.sg-back-company {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 9.5pt;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+}
+.sg-site {
+  margin: 1mm 0 0;
+  font-size: 6.5pt;
+  letter-spacing: 0.08em;
+  color: #b9ab92;
+  overflow-wrap: anywhere;
+}

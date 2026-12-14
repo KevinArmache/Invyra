@@ -13,7 +13,8 @@
     "close_menu": "Close menu",
     "main": "Main navigation",
     "skip": "Skip to content",
-    "stationery": "Stationery"
+    "stationery": "Stationery",
+    "business_cards": "Business cards"
   },
   "login": {
     "title": "Welcome back",
@@ -661,7 +662,10 @@
         "medium_digital": "Online invitations",
         "medium_print": "Stationery",
         "no_print_templates": "No print template yet",
-        "no_print_templates_desc": "Add a print template with the prisma/scripts/seed-code-template.mjs script, or duplicate an existing one."
+        "no_print_templates_desc": "Add a print template with the prisma/scripts/seed-code-template.mjs script, or duplicate an existing one.",
+        "medium_card": "Business cards",
+        "no_card_templates": "No business card yet",
+        "no_card_templates_desc": "Add a business card with the prisma/scripts/seed-code-template.mjs script (\"medium\": \"card\"), or duplicate an existing one."
       },
       "editor": {
         "save_btn": "Save template",
@@ -1280,7 +1284,9 @@
       "folded-a5": "A5 folded card",
       "folded-5x7": "5×7 folded card",
       "folded-square": "Square folded card",
-      "folded-tent": "Landscape folded card"
+      "folded-tent": "Landscape folded card",
+      "card-85x55": "Business card 85 × 55",
+      "card-55x85": "Vertical business card"
     },
     "faces": {
       "front": "Front",
@@ -1349,7 +1355,7 @@
   "landing": {
     "meta": {
       "title": "Invyra · Digital invitations that open like a letter",
-      "description": "Choose a digital invitation design, send it by email or WhatsApp, follow the replies and welcome your guests with a QR code ticket.",
+      "description": "Digital invitations sent by email or WhatsApp, with reply tracking and QR code tickets. Also on paper, plus printed business cards.",
       "og_alt": "Invyra, digital invitations"
     },
     "hero": {
@@ -1367,8 +1373,8 @@
           "label": "animated openings"
         },
         {
-          "value": 2,
-          "label": "formats: online and paper"
+          "value": 3,
+          "label": "formats: online, paper, business card"
         },
         {
           "value": 0,
@@ -1563,7 +1569,9 @@
             "From 100 cards"
           ]
         }
-      }
+      },
+      "business_cards_note": "Business cards: pick a design and customise it online, we send you the price on WhatsApp.",
+      "business_cards_link": "See the cards"
     },
     "faq": {
       "eyebrow": "FAQ",
@@ -1608,6 +1616,10 @@
           "a": "Message us on WhatsApp with your number of invitations: we give you the amount and activate your plan."
         },
         {
+          "q": "Do you also make business cards?",
+          "a": "Yes. In the Business cards section, pick a design, type your details and add your logo: the card updates live. Send the order on WhatsApp, we send you the proof, then we print."
+        },
+        {
           "q": "Can I prepare the event with others?",
           "a": "Yes. Add someone who has an Invyra account, as an editor (they edit and send) or as a viewer (they follow the replies)."
         },
@@ -1627,7 +1639,7 @@
     "footer": {
       "brand": "Invyra",
       "headline": "Digital invitations that open like a letter.",
-      "description": "Pick a template, customise it without code, send it by email or WhatsApp, then welcome your guests on the day.",
+      "description": "Pick a template, customise it without code, send it by email or WhatsApp, then welcome your guests on the day. We also print your paper invitations and business cards.",
       "rights": "All rights reserved.",
       "product": "Product",
       "account": "Account",
@@ -1644,7 +1656,8 @@
         "register": "Create an account",
         "dashboard": "Dashboard",
         "whatsapp": "WhatsApp",
-        "stationery": "Stationery"
+        "stationery": "Stationery",
+        "business_cards": "Business cards"
       }
     },
     "stationery": {
@@ -1658,6 +1671,18 @@
         "QR code to the online invitation"
       ],
       "view_all": "See all stationery"
+    },
+    "business_cards": {
+      "eyebrow": "Business cards",
+      "title": "Your business card, ",
+      "title_highlight": "printed by us",
+      "subtitle": "Pick a design, type your name and contact details, add your logo: the card updates as you type. We then print it on thick paper.",
+      "points": [
+        "Live customisation",
+        "QR code that saves your contact",
+        "Proof to approve before printing"
+      ],
+      "view_all": "See all business cards"
     }
   },
   "checkin": {
@@ -1735,5 +1760,120 @@
     "events_note": "Emails about your events, such as your guests' replies, are not affected.",
     "settings_link": "Manage my preferences",
     "home": "Back to home"
+  },
+  "business_cards": {
+    "meta_title": "Custom business cards",
+    "meta_description": "Business cards to customise online: pick a design, add your details and logo, see the result live. Printed on thick paper in Kinshasa.",
+    "og_alt": "Invyra business cards, customised online",
+    "template_meta_title": "{name} · Business card",
+    "template_meta_description": "Customise the \"{name}\" business card: name, job title, phone, email and logo, with a live front and back preview. Order and proof on WhatsApp.",
+    "breadcrumb": "Business cards",
+    "eyebrow": "Business cards",
+    "eyebrow_single": "Business card",
+    "title": "Business cards ",
+    "title_highlight": "people remember",
+    "subtitle": "Pick a design and customise it online: your name, your details, your logo. We prepare the file, you approve the proof, we print.",
+    "count_one": "1 card design",
+    "count_other": "{count} card designs",
+    "empty_title": "Business cards are coming",
+    "empty_desc": "Our first business card designs are on their way. Come back soon, or message us on WhatsApp for a custom card.",
+    "open_template": "Customise the business card",
+    "mockup_label": "Preview of the {name} business card",
+    "intro": "Type your details: the card updates live, front and back. On the back, a QR code saves your contact card to the phone of whoever scans it.",
+    "details_label": "Your details",
+    "details_hint": "Leave empty anything that should not appear on the card.",
+    "reset": "Back to the sample",
+    "fields": {
+      "name": {
+        "label": "Full name"
+      },
+      "title": {
+        "label": "Job title"
+      },
+      "company": {
+        "label": "Company"
+      },
+      "tagline": {
+        "label": "Activity or tagline"
+      },
+      "phone": {
+        "label": "Phone"
+      },
+      "phone2": {
+        "label": "Second phone"
+      },
+      "email": {
+        "label": "Email"
+      },
+      "website": {
+        "label": "Website"
+      },
+      "address": {
+        "label": "Address"
+      }
+    },
+    "image": {
+      "logo_label": "Your logo",
+      "photo_label": "Your photo",
+      "logo_add": "Add my logo",
+      "photo_add": "Add my photo",
+      "replace": "Change",
+      "remove": "Remove",
+      "hint": "The image stays on your device. Send it to us on WhatsApp with your order, in good quality.",
+      "error_type": "Choose an image (PNG, JPEG or WebP).",
+      "error_read": "This image could not be read. Try another file."
+    },
+    "quantity_label": "Quantity",
+    "cards_unit": "cards",
+    "price_label": "Price for {quantity} cards",
+    "price_on_request": "On request",
+    "price_on_request_note": "The price depends on paper, quantity and finishes. We send it to you on WhatsApp as soon as we get your request.",
+    "price_note": "Printing and cutting included. You get the proof before printing.",
+    "order_cta": "Order on WhatsApp",
+    "order_note": "Your request goes out on WhatsApp with all your details. We send you the proof as a PDF: printing only starts once you approve it.",
+    "order": {
+      "intro": "Hello Invyra, I would like to order business cards.",
+      "model": "Design: {name} ({format})",
+      "paper": "Paper: {paper}",
+      "quantity": "Quantity: {quantity} cards",
+      "price": "Displayed price: {price}",
+      "price_ask": "Could you tell me the price?",
+      "no_details": "I am sending my details in this message.",
+      "logo_attached": "I am sending my logo in this message.",
+      "photo_attached": "I am sending my photo in this message.",
+      "both_attached": "I am sending my logo and my photo in this message.",
+      "link": "My card: {url}"
+    },
+    "admin_files_title": "Print files",
+    "admin_files_desc": "Team only: with the details, logo and photo entered here.",
+    "editor_back": "Back to business cards",
+    "steps": {
+      "eyebrow": "Ordering",
+      "title": "How it works",
+      "items": [
+        {
+          "title": "Pick a design",
+          "desc": "Browse the cards and keep the style that suits your line of work."
+        },
+        {
+          "title": "Customise it",
+          "desc": "Your name, your details, your logo or photo: the card changes as you type."
+        },
+        {
+          "title": "Approve the proof",
+          "desc": "We send you the proof as a PDF on WhatsApp. Nothing is printed without your approval."
+        },
+        {
+          "title": "Printing and delivery",
+          "desc": "Your cards are printed on thick paper, cut to size, then delivered."
+        }
+      ]
+    },
+    "custom": {
+      "title": "Already have a brand identity?",
+      "desc": "Send us your logo, your colours or your old card: we prepare a custom business card.",
+      "cta": "Ask for a custom card",
+      "message": "Hello Invyra, I would like a custom business card."
+    }
   }
 }

@@ -19,6 +19,11 @@
  *                              une suite de plusieurs pièces,
  *                              faces/<pièce>/<face>.html.
  *
+ * Carte de visite (`"medium": "card"`, voir lib/cards/) : comme un modèle
+ * papier, une seule pièce au format card-85x55 ou card-55x85
+ * ([{ "kind": "business-card", "format": "card-85x55" }]), faces front.html
+ * et back.html.
+ *
  * Options :
  *   --dry        affiche ce qui serait fait, sans rien écrire ;
  *   --publish    statut « terminé » : visible de tous les utilisateurs.
@@ -89,7 +94,10 @@ if (unknownFonts.length > 0) {
   process.exit(1);
 }
 
-const medium = meta.medium === "print" ? "print" : "digital";
+const MEDIUMS = ["digital", "print", "card"];
+const medium = MEDIUMS.includes(meta.medium) ? meta.medium : "digital";
+/** Invitation papier et carte de visite : même moteur, même config. */
+const isPaper = medium === "print" || medium === "card";
 
 /** Config d'une invitation électronique (index.html, script.js, ouverture…). */
 function digitalConfig() {
@@ -147,6 +155,14 @@ function printConfig() {
       console.error(`Format inconnu : ${piece.format} (voir lib/print/formats.js)`);
       process.exit(1);
     }
+    if ((medium === "card") !== (format.family === "card")) {
+      console.error(
+        medium === "card"
+          ? `Une carte de visite prend un format de carte (card-85x55, card-55x85), pas ${format.id}.`
+          : `Le format ${format.id} est réservé aux cartes de visite (« medium »: « card »).`,
+      );
+      process.exit(1);
+    }
     const faces = {};
     for (const face of format.faces) {
       const file = several ? `faces/${piece.kind}/${face}.html` : `faces/${face}.html`;
@@ -173,7 +189,7 @@ function printConfig() {
   return config;
 }
 
-const config = medium === "print" ? printConfig() : digitalConfig();
+const config = isPaper ? printConfig() : digitalConfig();
 
 const status = flags.has("--publish") ? "completed" : "draft";
 const featured = flags.has("--featured");
@@ -218,7 +234,7 @@ async function main() {
   const id = randomUUID();
 
   console.log(
-    `Création du modèle ${medium === "print" ? "papier" : "digital"} « ${meta.name} » (${JSON.stringify(config).length} octets de config, catégorie ${category ?? "aucune"}, statut ${status}${featured ? ", en vitrine" : ""}, ${ownerId ? "propriétaire : premier admin" : "sans propriétaire"})${dryRun ? " : essai à blanc, rien n'est écrit" : ""}.`,
+    `Création du modèle ${{ print: "papier", card: "carte de visite" }[medium] ?? "digital"} « ${meta.name} » (${JSON.stringify(config).length} octets de config, catégorie ${category ?? "aucune"}, statut ${status}${featured ? ", en vitrine" : ""}, ${ownerId ? "propriétaire : premier admin" : "sans propriétaire"})${dryRun ? " : essai à blanc, rien n'est écrit" : ""}.`,
   );
   if (dryRun) return;
 
