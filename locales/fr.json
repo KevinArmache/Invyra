@@ -777,6 +777,7 @@
         "remove": "Retirer la musique",
         "upload_error": "Le fichier audio n'a pas pu être envoyé. Réessayez, ou collez un lien.",
         "too_large": "Fichier audio trop lourd (15 Mo maximum).",
+        "unsupported": "Ce format audio n'est pas pris en charge. Choisissez un fichier MP3, M4A, WAV, AAC ou OGG.",
         "streaming_link": "Ce lien ouvre une page YouTube, Spotify ou autre, pas un fichier audio : l'invitation ne peut pas le lire. Importez le fichier MP3 de la chanson avec le bouton « Importer »."
       },
       "mode": {

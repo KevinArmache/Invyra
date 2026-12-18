@@ -3,6 +3,7 @@ import { handleUpload } from "@vercel/blob/client";
 
 import { getSession } from "@/app/actions/auth";
 import { prisma } from "@/lib/prisma";
+import { AUDIO_PREFIX, AUDIO_TYPES, MAX_AUDIO_BYTES } from "@/lib/media/audio";
 import {
   IMAGE_TYPES,
   MAX_PHOTO_BYTES,
@@ -32,17 +33,9 @@ import { MAX_PHOTOS_PER_GUEST, MAX_VIDEOS_PER_GUEST } from "@/lib/site";
  *   les sous-dossiers).
  */
 const RULES = {
-  "invitations/audio/": {
-    allowedContentTypes: [
-      "audio/mpeg",
-      "audio/mp4",
-      "audio/x-m4a",
-      "audio/aac",
-      "audio/ogg",
-      "audio/wav",
-      "audio/webm",
-    ],
-    maximumSizeInBytes: 15 * 1024 * 1024,
+  [AUDIO_PREFIX]: {
+    allowedContentTypes: AUDIO_TYPES,
+    maximumSizeInBytes: MAX_AUDIO_BYTES,
   },
   "invitations/": {
     allowedContentTypes: IMAGE_TYPES,

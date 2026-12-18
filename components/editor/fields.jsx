@@ -11,10 +11,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { safeUrl } from "@/lib/invitation/html";
 import { isStreamingPageUrl } from "@/lib/templates/config";
 import { prepareImage } from "@/lib/media/prepare-image";
+import {
+  AUDIO_ACCEPT,
+  AUDIO_PREFIX,
+  MAX_AUDIO_BYTES,
+  audioUploadType,
+} from "@/lib/media/audio";
+import { extensionFor } from "@/lib/media/memories";
 import { useTranslation } from "@/lib/i18n/Context";
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
-const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
 
 /** Libellé + contrôle, empilés. */
 export function Field({ label, htmlFor, children, hint }) {
@@ -141,24 +147,34 @@ export function TextareaField({ label, value, onChange, max, hint }) {
  * est d'abord préparée (voir prepareImage) : redimensionnée et allégée, quelle
  * que soit sa taille d'origine.
  *
+ * Le type et l'extension du chemin viennent du contenu, jamais du nom du
+ * fichier : Vercel Blob juge le type sur l'extension et refusait un
+ * « .aac », un « .jfif » ou un nom sans extension (voir lib/media/audio.js).
+ *
  * @param {"image"|"audio"} kind
  * @param {(percentage: number) => void} [onProgress]  appelé au début de
  *   l'envoi (0), puis au fil de l'eau
  */
 async function uploadMedia(file, kind, onProgress) {
   let body = file;
+  let pathname;
+  let contentType;
   if (kind === "image") {
     body = await prepareImage(file);
+    contentType = body.type;
+    pathname = `invitations/image.${extensionFor(contentType)}`;
   } else {
-    if (!file.type.startsWith("audio/")) throw new Error("type");
+    const audio = audioUploadType(file);
+    if (!audio) throw new Error("type");
     if (file.size > MAX_AUDIO_BYTES) throw new Error("size");
+    contentType = audio.type;
+    pathname = `${AUDIO_PREFIX}audio.${audio.extension}`;
   }
   const { upload } = await import("@vercel/blob/client");
-  const extension = body.name.split(".").pop()?.toLowerCase() || "bin";
-  const folder = kind === "audio" ? "invitations/audio" : "invitations";
   onProgress?.(0);
-  const blob = await upload(`${folder}/${kind}.${extension}`, body, {
+  const blob = await upload(pathname, body, {
     access: "public",
+    contentType,
     handleUploadUrl: "/api/upload",
     onUploadProgress: ({ percentage }) => onProgress?.(percentage),
   });
@@ -168,9 +184,9 @@ async function uploadMedia(file, kind, onProgress) {
 /** Clé du message d'un envoi raté, selon sa cause. */
 function uploadErrorKey(caught, kind) {
   if (kind === "audio") {
-    return caught.message === "size"
-      ? "portal.editor.music.too_large"
-      : "portal.editor.music.upload_error";
+    if (caught.message === "size") return "portal.editor.music.too_large";
+    if (caught.message === "type") return "portal.editor.music.unsupported";
+    return "portal.editor.music.upload_error";
   }
   if (caught.message === "size") return "portal.editor.image.too_large";
   if (caught.message === "type") return "portal.editor.image.unsupported";
@@ -197,6 +213,8 @@ function useMediaUpload(kind, onUploaded) {
       );
       onUploaded(url);
     } catch (caught) {
+      // Le message affiché reste simple : la cause réelle va à la console.
+      console.error("[Upload]", kind, caught);
       toast.error(t(uploadErrorKey(caught, kind)));
     } finally {
       setStatus(null);
@@ -447,7 +465,7 @@ function AudioUploadButton({ onUploaded }) {
       <input
         ref={inputRef}
         type="file"
-        accept="audio/*"
+        accept={AUDIO_ACCEPT}
         tabIndex={-1}
         className="hidden"
         onChange={(event) => {
