@@ -21,6 +21,8 @@ import { extensionFor } from "@/lib/media/memories";
 import { useTranslation } from "@/lib/i18n/Context";
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+/** Essais d'envoi d'un fichier avant d'afficher l'erreur (voir uploadMedia). */
+const UPLOAD_ATTEMPTS = 3;
 
 /** Libellé + contrôle, empilés. */
 export function Field({ label, htmlFor, children, hint }) {
@@ -151,6 +153,13 @@ export function TextareaField({ label, value, onChange, max, hint }) {
  * fichier : Vercel Blob juge le type sur l'extension et refusait un
  * « .aac », un « .jfif » ou un nom sans extension (voir lib/media/audio.js).
  *
+ * Le SDK renvoie tout le fichier jusqu'à 10 fois, avec des pauses qui
+ * doublent, quand l'envoi échoue sans réponse lisible : coupure réseau, ou
+ * refus du stockage sans en-tête CORS (stockage privé, par exemple). La barre
+ * restait alors à 100 % une vingtaine de minutes. Un nouvel essai se repère à
+ * la progression qui repart vers le bas : au-delà de UPLOAD_ATTEMPTS essais,
+ * l'envoi est abandonné et l'erreur s'affiche.
+ *
  * @param {"image"|"audio"} kind
  * @param {(percentage: number) => void} [onProgress]  appelé au début de
  *   l'envoi (0), puis au fil de l'eau
@@ -171,12 +180,23 @@ async function uploadMedia(file, kind, onProgress) {
     pathname = `${AUDIO_PREFIX}audio.${audio.extension}`;
   }
   const { upload } = await import("@vercel/blob/client");
+  const controller = new AbortController();
+  let attempts = 1;
+  let lastLoaded = 0;
   onProgress?.(0);
   const blob = await upload(pathname, body, {
     access: "public",
     contentType,
     handleUploadUrl: "/api/upload",
-    onUploadProgress: ({ percentage }) => onProgress?.(percentage),
+    abortSignal: controller.signal,
+    onUploadProgress: ({ loaded, percentage }) => {
+      if (loaded < lastLoaded) {
+        attempts += 1;
+        if (attempts > UPLOAD_ATTEMPTS) controller.abort();
+      }
+      lastLoaded = loaded;
+      onProgress?.(percentage);
+    },
   });
   return blob.url;
 }
