@@ -1,0 +1,12 @@
+{
+  "name": "FPMBS · Grand Théâtre",
+  "category": "corporate",
+  "fonts": ["playfair", "montserrat"],
+  "opening": {
+    "style": "curtain",
+    "eyebrow": "",
+    "title": "{{GUEST_NAME}}",
+    "monogram": "FPMBS",
+    "hint": ""
+  }
+}

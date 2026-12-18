@@ -1,0 +1,12 @@
+{
+  "name": "FPMBS · Sortie officielle",
+  "category": "corporate",
+  "fonts": ["montserrat"],
+  "opening": {
+    "style": "envelope",
+    "eyebrow": "",
+    "title": "{{GUEST_NAME}}",
+    "monogram": "FPMBS",
+    "hint": ""
+  }
+}

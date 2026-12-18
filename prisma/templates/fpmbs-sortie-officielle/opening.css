@@ -1,0 +1,194 @@
+.soo {
+  --cut: 38%;
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(14px, 3vh, 30px);
+  padding: max(20px, env(safe-area-inset-top, 0px)) 16px max(20px, env(safe-area-inset-bottom, 0px));
+  color: #fff; font-family: 'Montserrat', system-ui, sans-serif; text-align: center;
+  overflow: hidden; -webkit-tap-highlight-color: transparent;
+}
+.soo-door {
+  position: absolute; top: 0; bottom: 0; width: 50.5%; z-index: 0;
+  background:
+    radial-gradient(65% 45% at 50% 46%, rgb(120 205 255 / .5), transparent 70%),
+    radial-gradient(40% 25% at 50% 0%, rgb(255 255 255 / .18), transparent 70%),
+    linear-gradient(180deg, #0a3cae 0%, #1366e2 46%, #0a3da9 100%);
+  background-size: 200% 100%;
+  transition: translate 1s cubic-bezier(.7, 0, .2, 1) .2s;
+}
+.soo-door--l { left: 0; background-position: 0 0; box-shadow: inset -1px 0 0 rgb(255 255 255 / .12); }
+.soo-door--r { right: 0; background-position: 100% 0; }
+.soo-door::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 6px;
+  background: linear-gradient(180deg, #39b4ff 0 50%, #ffd21f 50% 70%, #e3242b 70%);
+  opacity: 0; transition: opacity .3s ease;
+}
+.soo-door--l::after { right: 0; }
+.soo-door--r::after { left: 0; }
+.soo-rays {
+  position: absolute; left: 50%; top: 52%; z-index: 0; width: 160vmax; height: 160vmax; translate: -50% -50%;
+  background: repeating-conic-gradient(from 0deg, rgb(255 255 255 / .09) 0 3deg, transparent 3deg 12deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 46%);
+  mask-image: radial-gradient(circle, #000 0, transparent 46%);
+  animation: soo-spin 80s linear infinite; pointer-events: none;
+  transition: opacity .4s ease;
+}
+.soo-head, .soo-stage, .soo-hint { position: relative; z-index: 1; transition: opacity .4s ease, translate .6s cubic-bezier(.16, 1, .3, 1); }
+.soo-head > * { margin: 0; animation: soo-up .9s cubic-bezier(.16, 1, .3, 1) backwards; }
+.soo-logo {
+  display: block; width: 64px; height: 64px; margin: 0 auto 12px !important; border-radius: 50%; object-fit: cover;
+  box-shadow: 0 0 0 4px #fff, 0 10px 30px rgb(3 20 75 / .5);
+}
+.soo-kicker { font-size: .64rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #ffd21f; animation-delay: .08s !important; }
+.soo-invited { margin-top: 14px !important; font-size: .74rem; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: rgb(255 255 255 / .85); animation-delay: .16s !important; }
+.soo-name {
+  margin-top: 6px !important; max-width: 20ch; margin-inline: auto !important;
+  font-size: clamp(1.8rem, 8vw, 3rem); font-weight: 700; line-height: 1.08; text-transform: uppercase;
+  text-shadow: 0 6px 22px rgb(3 20 75 / .45); overflow-wrap: anywhere; animation-delay: .24s !important;
+}
+.soo-sub { margin-top: 10px !important; font-size: .82rem; font-weight: 500; color: rgb(255 255 255 / .9); animation-delay: .32s !important; }
+
+/* Scène : deux poteaux dorés, le ruban tendu entre eux */
+.soo-stage { width: min(92vw, 560px); height: 236px; animation: soo-up 1s cubic-bezier(.16, 1, .3, 1) .4s backwards; }
+.soo-post {
+  position: absolute; top: 50px; bottom: 30px; width: 10px; border-radius: 5px;
+  background: linear-gradient(90deg, #b9820f, #fff1b8 40%, #e2ad2c 60%, #9a6c0c);
+  box-shadow: 0 10px 20px rgb(3 20 75 / .4);
+}
+.soo-post::before {
+  content: ""; position: absolute; left: 50%; top: -14px; width: 22px; height: 22px; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8d8, #f2c23b 45%, #9a6c0c);
+}
+.soo-post::after {
+  content: ""; position: absolute; left: 50%; bottom: -6px; width: 40px; height: 10px; translate: -50% 0; border-radius: 6px;
+  background: linear-gradient(90deg, #9a6c0c, #fff1b8 45%, #b9820f);
+}
+.soo-post--l { left: 0; }
+.soo-post--r { right: 0; }
+.soo-ribbon {
+  position: absolute; left: 5px; right: 5px; top: 52px; height: 34px; z-index: 2;
+  margin: 0; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit;
+}
+.soo-ribbon:focus-visible { outline: 2px dashed #ffd21f; outline-offset: 10px; }
+.soo-half { position: absolute; top: 0; height: 100%; }
+.soo-half--l { left: 0; width: var(--cut); transform-origin: 0 50%; }
+.soo-half--r { left: var(--cut); right: 0; transform-origin: 100% 50%; }
+.soo-band {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .38) 0, rgb(255 255 255 / 0) 38%, rgb(0 0 0 / .14) 62%, rgb(255 255 255 / .12) 100%),
+    linear-gradient(180deg, #ffd21f 0 15%, #e3242b 15% 85%, #ffd21f 85%);
+  box-shadow: 0 8px 16px rgb(3 20 75 / .35);
+}
+.soo-half--l .soo-band { border-radius: 2px 0 0 2px; }
+.soo-half--r .soo-band { border-radius: 0 2px 2px 0; }
+
+/* Le nœud au centre, avec la médaille de la Fondation */
+.soo-knot { position: absolute; top: 50%; width: 0; height: 0; }
+.soo-knot { left: 19.35%; }
+.soo-loop {
+  position: absolute; top: -22px; width: 58px; height: 44px; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, #9e1218 0 28%, #e3242b 30% 70%, #ffd21f 72% 82%, transparent 84%);
+  filter: drop-shadow(0 6px 8px rgb(3 20 75 / .35));
+}
+.soo-loop--l { right: 6px; rotate: 14deg; }
+.soo-loop--r { left: 6px; rotate: -14deg; }
+.soo-tail {
+  position: absolute; top: 4px; width: 18px; height: 70px;
+  background: linear-gradient(90deg, #ffd21f 0 16%, #e3242b 16% 84%, #ffd21f 84%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
+  filter: drop-shadow(0 6px 8px rgb(3 20 75 / .3));
+}
+.soo-tail--l { right: 2px; rotate: 16deg; transform-origin: 50% 0; }
+.soo-tail--r { left: 2px; rotate: -16deg; transform-origin: 50% 0; }
+.soo-medal {
+  position: absolute; left: -29px; top: -29px; width: 58px; height: 58px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8d8, #f2c23b 45%, #9a6c0c);
+  padding: 4px; box-shadow: 0 8px 18px rgb(3 20 75 / .45);
+}
+.soo-medal img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+
+/* Repère de coupe */
+.soo-mark {
+  position: absolute; left: var(--cut); top: -14px; bottom: -14px; width: 0; z-index: 3;
+  border-left: 2px dashed rgb(255 255 255 / .9);
+  filter: drop-shadow(0 0 6px rgb(255 255 255 / .9));
+  animation: soo-blink 1.6s ease-in-out infinite;
+}
+
+/* Les ciseaux */
+.soo-scissors {
+  position: absolute; left: calc(5px + (100% - 10px) * .38); top: 112px; z-index: 4;
+  width: 96px; height: 96px; margin: 0 0 0 -48px; padding: 0; border: 0; border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / .22), rgb(255 255 255 / 0) 68%);
+  cursor: pointer; color: inherit;
+  transition: translate .5s cubic-bezier(.5, 0, .2, 1), opacity .4s ease, scale .4s ease;
+}
+.soo-scissors svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 12px rgb(3 20 75 / .45)); }
+.soo-scissors:focus-visible { outline: 2px dashed #ffd21f; outline-offset: 4px; }
+.soo-blade { transform-box: view-box; transform-origin: 60px 58px; transition: rotate .12s ease-in; }
+.soo-blade--a { rotate: 10deg; }
+.soo-blade--b { rotate: -10deg; }
+.soo:not(.is-cutting) .soo-scissors svg { animation: soo-bob 2.2s ease-in-out infinite; }
+.soo:not(.is-cutting) .soo-blade--a { animation: soo-snip-a 2.2s ease-in-out infinite; }
+.soo:not(.is-cutting) .soo-blade--b { animation: soo-snip-b 2.2s ease-in-out infinite; }
+.soo-scissors.is-nudge svg { animation: soo-wiggle .7s ease; }
+.soo.is-cutting .soo-scissors { translate: var(--to-x, 0) var(--to-y, -60px); cursor: default; }
+.soo.is-snip .soo-blade--a { rotate: -6.5deg; }
+.soo.is-snip .soo-blade--b { rotate: 6.5deg; }
+.soo.is-cut .soo-scissors { opacity: 0; scale: .7; transition: opacity .5s ease .35s, scale .5s ease .35s, translate .5s ease; }
+.soo.is-cut .soo-mark { opacity: 0; animation: none; }
+
+/* Le ruban coupé retombe de chaque côté */
+.soo.is-cut .soo-half--l { animation: soo-fall-l 1.5s cubic-bezier(.33, 0, .2, 1) forwards; }
+.soo.is-cut .soo-half--r { animation: soo-fall-r 1.6s cubic-bezier(.33, 0, .2, 1) forwards; }
+.soo.is-cut .soo-ribbon { cursor: default; }
+
+.soo-hint {
+  margin: 0; min-height: 1.5em; font-size: .72rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase;
+  color: rgb(255 255 255 / .92); animation: soo-up .9s ease .7s backwards, soo-pulse 2.6s ease-in-out 1.8s infinite;
+}
+.soo.is-cut .soo-hint { animation: none; color: #ffd21f; }
+.soo-confetti { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
+
+/* Ouverture : le contenu s'efface, les deux battants s'écartent */
+.soo.is-open { pointer-events: none; }
+.soo.is-open .soo-head, .soo.is-open .soo-stage, .soo.is-open .soo-hint { opacity: 0; translate: 0 -16px; }
+.soo.is-open .soo-rays { opacity: 0; }
+.soo.is-open .soo-door::after { opacity: 1; }
+.soo.is-open .soo-door--l { translate: -101% 0; }
+.soo.is-open .soo-door--r { translate: 101% 0; }
+
+@keyframes soo-up { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: none; } }
+@keyframes soo-spin { to { rotate: 360deg; } }
+@keyframes soo-blink { 0%, 100% { opacity: .9; } 50% { opacity: .3; } }
+@keyframes soo-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+@keyframes soo-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes soo-snip-a { 0%, 70%, 100% { rotate: 10deg; } 80% { rotate: -2deg; } 90% { rotate: 10deg; } }
+@keyframes soo-snip-b { 0%, 70%, 100% { rotate: -10deg; } 80% { rotate: 2deg; } 90% { rotate: -10deg; } }
+@keyframes soo-wiggle { 0%, 100% { rotate: 0deg; } 25% { rotate: -12deg; } 50% { rotate: 10deg; } 75% { rotate: -6deg; } }
+@keyframes soo-fall-l {
+  0% { rotate: 0deg; }
+  45% { rotate: 88deg; }
+  65% { rotate: 70deg; }
+  82% { rotate: 80deg; }
+  100% { rotate: 76deg; }
+}
+@keyframes soo-fall-r {
+  0% { rotate: 0deg; }
+  45% { rotate: -88deg; }
+  65% { rotate: -71deg; }
+  82% { rotate: -80deg; }
+  100% { rotate: -77deg; }
+}
+
+@media (max-height: 640px) {
+  .soo-logo { display: none; }
+  .soo-invited { margin-top: 4px !important; }
+  .soo-stage { height: 200px; }
+  .soo-scissors { top: 100px; width: 80px; height: 80px; margin-left: -40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soo, .soo * { animation: none !important; transition: none !important; }
+  .soo.is-open { opacity: 0; transition: opacity .3s ease !important; }
+}

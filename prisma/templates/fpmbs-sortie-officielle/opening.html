@@ -1,0 +1,50 @@
+<!-- Ouverture : couper le ruban inaugural -->
+<div class="soo" data-opening data-opening-manual data-reveal-delay="450" data-remove-delay="1400" role="dialog" aria-modal="true" aria-label="Coupez le ruban pour découvrir l'invitation">
+  <span class="soo-door soo-door--l" aria-hidden="true"></span>
+  <span class="soo-door soo-door--r" aria-hidden="true"></span>
+  <span class="soo-rays" aria-hidden="true"></span>
+  <div class="soo-head">
+    <img class="soo-logo" src="https://6feocje5tru7gcnu.public.blob.vercel-storage.com/templates/fpmbs/logo-GIugKnnjTpn5J5R3oKO08tXfasJvTd.webp" alt="" width="240" height="240">
+    <p class="soo-kicker">Fondation Pierrette Mbombo Bemba Saolona</p>
+    <p class="soo-invited">Vous êtes invité(e)</p>
+    <p class="soo-name">{{GUEST_NAME}}</p>
+    <p class="soo-sub">à la sortie officielle de la Fondation</p>
+  </div>
+  <div class="soo-stage" data-stage>
+    <span class="soo-post soo-post--l" aria-hidden="true"></span>
+    <span class="soo-post soo-post--r" aria-hidden="true"></span>
+    <button type="button" class="soo-ribbon" data-ribbon aria-label="Couper le ruban">
+      <span class="soo-half soo-half--l" aria-hidden="true"><span class="soo-band"></span></span>
+      <span class="soo-half soo-half--r" aria-hidden="true">
+        <span class="soo-band"></span>
+        <span class="soo-knot">
+          <span class="soo-tail soo-tail--l"></span><span class="soo-tail soo-tail--r"></span>
+          <span class="soo-loop soo-loop--l"></span><span class="soo-loop soo-loop--r"></span>
+          <span class="soo-medal"><img src="https://6feocje5tru7gcnu.public.blob.vercel-storage.com/templates/fpmbs/logo-GIugKnnjTpn5J5R3oKO08tXfasJvTd.webp" alt="" width="240" height="240"></span>
+        </span>
+      </span>
+      <span class="soo-mark" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="soo-scissors" data-scissors aria-label="Couper le ruban avec les ciseaux">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="soo-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3bf"/><stop offset=".45" stop-color="#f2c23b"/><stop offset="1" stop-color="#b9820f"/></linearGradient>
+          <linearGradient id="soo-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d9e2f2"/><stop offset="1" stop-color="#8a99b8"/></linearGradient>
+        </defs>
+        <g class="soo-blade soo-blade--a">
+          <path d="M60 58 L66 6 Q67 2 63.5 4 L56 52 Z" fill="url(#soo-steel)" stroke="#5b6b8c" stroke-width="1"/>
+          <path d="M57 62 C48 76 40 86 34 92" stroke="url(#soo-gold)" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <circle cx="28" cy="98" r="13" fill="none" stroke="url(#soo-gold)" stroke-width="7"/>
+        </g>
+        <g class="soo-blade soo-blade--b">
+          <path d="M60 58 L54 6 Q53 2 56.5 4 L64 52 Z" fill="url(#soo-steel)" stroke="#5b6b8c" stroke-width="1"/>
+          <path d="M63 62 C72 76 80 86 86 92" stroke="url(#soo-gold)" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <circle cx="92" cy="98" r="13" fill="none" stroke="url(#soo-gold)" stroke-width="7"/>
+        </g>
+        <circle cx="60" cy="58" r="4.5" fill="#fff3bf" stroke="#9a6c0c" stroke-width="1.5"/>
+      </svg>
+    </button>
+  </div>
+  <p class="soo-hint" aria-live="polite"><span data-hint>Touchez les ciseaux pour couper le ruban</span></p>
+  <canvas class="soo-confetti" data-confetti aria-hidden="true"></canvas>
+</div>

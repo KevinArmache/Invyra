@@ -1,0 +1,148 @@
+.gto {
+  --valance: clamp(56px, 11vw, 104px);
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(10px, 2.4vh, 24px);
+  padding: calc(var(--valance) + 14px) 18px max(20px, env(safe-area-inset-bottom, 0px));
+  color: #f8f2e4; font-family: 'Montserrat', system-ui, sans-serif; text-align: center;
+  overflow: hidden; -webkit-tap-highlight-color: transparent;
+}
+.gto-curtain {
+  position: absolute; top: 0; bottom: 0; z-index: 0; width: 50.6%;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / .3), rgb(0 0 0 / 0) 24%, rgb(0 0 0 / 0) 72%, rgb(0 0 0 / .55)),
+    repeating-linear-gradient(90deg, #5e060b 0, #8e0d15 14px, #d4252d 28px, #e43a40 32px, #a3111a 44px, #5e060b 58px);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  transition: clip-path 1.6s cubic-bezier(.62, 0, .2, 1) .15s, opacity .5s ease 1.55s;
+}
+.gto-curtain::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18px;
+  background: repeating-linear-gradient(90deg, #f7dc8c 0 2px, #a87a1c 2px 4px);
+  box-shadow: 0 -2px 0 #e4b54a;
+}
+.gto-curtain--l { left: 0; box-shadow: inset -30px 0 40px -20px rgb(0 0 0 / .7); }
+.gto-curtain--r { right: 0; box-shadow: inset 30px 0 40px -20px rgb(0 0 0 / .7); }
+.gto-valance { position: absolute; left: 0; right: 0; top: 0; z-index: 3; height: calc(var(--valance) + 12px); pointer-events: none; transition: opacity .4s ease 1.7s; }
+.gto-valance::before, .gto-valance::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0;
+  -webkit-mask-image: radial-gradient(58% 100% at 50% 0, #000 98%, transparent 100%);
+  mask-image: radial-gradient(58% 100% at 50% 0, #000 98%, transparent 100%);
+  -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x;
+  -webkit-mask-size: 180px 100%; mask-size: 180px 100%;
+}
+.gto-valance::before { height: 100%; background: repeating-linear-gradient(90deg, #f7dc8c 0 2px, #a87a1c 2px 4px); }
+.gto-valance::after {
+  height: calc(100% - 12px);
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / .35), rgb(0 0 0 / 0) 40%, rgb(0 0 0 / .4)),
+    repeating-linear-gradient(90deg, #6e070c 0, #b3121b 20px, #e02a31 34px, #b3121b 50px, #6e070c 90px);
+}
+.gto-spot {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(42% 32% at 50% 42%, rgb(255 236 190 / .32), transparent 75%);
+  mix-blend-mode: screen; transition: opacity .5s ease;
+}
+.gto.is-shake .gto-spot { animation: gto-flash .35s ease; }
+.gto-plate, .gto-floor, .gto-hint { position: relative; z-index: 2; transition: opacity .45s ease, translate .6s cubic-bezier(.16, 1, .3, 1); }
+.gto-plate {
+  max-width: 30rem; padding: 22px 22px 20px; border-radius: 18px;
+  background: rgb(36 4 8 / .5); box-shadow: inset 0 0 0 1px rgb(247 220 140 / .55), 0 20px 40px -20px rgb(0 0 0 / .7);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  animation: gto-up 1s cubic-bezier(.16, 1, .3, 1) .1s backwards;
+}
+.gto-plate > * { margin: 0; }
+.gto-logo { display: block; width: 62px; height: 62px; margin: 0 auto 10px !important; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #e4b54a, 0 8px 20px rgb(0 0 0 / .5); }
+.gto-kicker { font-size: .62rem; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: #f7dc8c; }
+.gto-invited { margin-top: 10px !important; font-size: .7rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: rgb(248 242 228 / .85); }
+.gto-name {
+  margin-top: 4px !important; font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2rem, 9vw, 3.2rem); font-style: italic; line-height: 1.1;
+  text-shadow: 0 4px 18px rgb(0 0 0 / .6); overflow-wrap: anywhere;
+}
+.gto-sub { margin-top: 10px !important; font-size: .78rem; line-height: 1.45; color: rgb(248 242 228 / .85); }
+
+/* Le brigadier et le plancher */
+.gto-floor { width: min(78vw, 300px); height: 196px; animation: gto-up 1s cubic-bezier(.16, 1, .3, 1) .3s backwards; }
+.gto-board {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 12px; border-radius: 3px;
+  background: linear-gradient(180deg, #e4b54a 0 2px, #6b3d12 2px, #2a1504);
+  box-shadow: 0 10px 20px rgb(0 0 0 / .5);
+}
+.gto-staff {
+  position: absolute; left: 50%; bottom: 10px; width: 52px; height: 174px; margin: 0 0 0 -26px; padding: 0; border: 0; border-radius: 12px;
+  background: none; cursor: pointer; transform-origin: 50% 100%; color: inherit;
+}
+.gto-staff svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 10px 12px rgb(0 0 0 / .55)); }
+.gto-staff:focus-visible { outline: 2px dashed #f7dc8c; outline-offset: 6px; }
+.gto:not(.is-done) .gto-staff { animation: gto-sway 3s ease-in-out infinite; }
+.gto .gto-staff.is-knock { animation: gto-knock .42s cubic-bezier(.4, 0, .2, 1); }
+.gto .gto-staff.is-nudge { animation: gto-nudge .8s ease; }
+.gto.is-done .gto-staff { cursor: default; }
+.gto-lamps { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: center; gap: 18px; }
+.gto-lamps span {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #6b4a1a, #2a1504);
+  box-shadow: inset 0 0 0 1.5px rgb(228 181 74 / .6);
+  transition: background .3s ease, box-shadow .3s ease, scale .3s cubic-bezier(.3, 1.6, .5, 1);
+}
+.gto-lamps span.is-lit {
+  background: radial-gradient(circle at 35% 30%, #fffbe8, #f7dc8c 45%, #e4b54a);
+  box-shadow: 0 0 18px 6px rgb(255 226 150 / .6), inset 0 0 0 1.5px #fff1c2; scale: 1.15;
+}
+.gto-dust { position: absolute; left: 50%; bottom: 10px; width: 0; height: 0; }
+.gto-dust i { position: absolute; left: 0; top: 0; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: rgb(247 220 140 / .8); opacity: 0; }
+.gto-dust.is-dust i { animation: gto-dust .6s ease-out; }
+.gto-dust i:nth-child(1) { --dx: -38px; --dy: -14px; }
+.gto-dust i:nth-child(2) { --dx: -24px; --dy: -26px; }
+.gto-dust i:nth-child(3) { --dx: -10px; --dy: -8px; }
+.gto-dust i:nth-child(4) { --dx: 12px; --dy: -10px; }
+.gto-dust i:nth-child(5) { --dx: 26px; --dy: -24px; }
+.gto-dust i:nth-child(6) { --dx: 40px; --dy: -12px; }
+.gto-hint {
+  margin: 0; min-height: 1.5em; font-size: .74rem; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: #fff1c2;
+  text-shadow: 0 2px 10px rgb(0 0 0 / .8);
+  animation: gto-up .9s ease .6s backwards, gto-pulse 2.6s ease-in-out 1.6s infinite;
+}
+.gto.is-done .gto-hint { animation: none; }
+.gto.is-shake .gto-curtain { animation: gto-shake .32s ease; }
+
+/* Le rideau se lève « à l'italienne » */
+.gto.is-open { pointer-events: none; }
+.gto.is-open .gto-plate, .gto.is-open .gto-floor, .gto.is-open .gto-hint { opacity: 0; translate: 0 -12px; }
+.gto.is-open .gto-spot { opacity: 0; }
+.gto.is-open .gto-curtain { opacity: 0; }
+.gto.is-open .gto-curtain--l { clip-path: polygon(0 0, 100% 0, 16% 34%, 0 50%); }
+.gto.is-open .gto-curtain--r { clip-path: polygon(0 0, 100% 0, 100% 50%, 84% 34%); }
+.gto.is-open .gto-valance { opacity: 0; }
+
+@keyframes gto-up { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: none; } }
+@keyframes gto-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+@keyframes gto-sway { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
+@keyframes gto-knock {
+  0% { translate: 0 0; rotate: 0deg; }
+  42% { translate: 0 -36px; rotate: -7deg; }
+  64% { translate: 0 2px; rotate: 0deg; }
+  78% { translate: 0 -5px; }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+@keyframes gto-nudge { 0%, 100% { rotate: 0deg; } 20% { rotate: -10deg; } 45% { rotate: 8deg; } 70% { rotate: -4deg; } }
+@keyframes gto-dust { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
+@keyframes gto-shake { 0%, 100% { translate: 0 0; } 30% { translate: 0 3px; } 60% { translate: 0 -2px; } }
+@keyframes gto-flash { 0%, 100% { opacity: 1; } 40% { opacity: .55; } }
+
+@media (max-height: 640px) {
+  .gto-logo { display: none; }
+  .gto-floor { height: 150px; }
+  .gto-staff { height: 132px; width: 40px; margin-left: -20px; }
+  .gto-plate { padding: 14px 18px; }
+}
+@media (max-height: 520px) and (min-width: 560px) {
+  .gto { --valance: 44px; flex-flow: row wrap; align-content: center; column-gap: 36px; row-gap: 8px; }
+  .gto-plate { max-width: 26rem; padding: 12px 18px; }
+  .gto-name { font-size: 1.9rem; }
+  .gto-floor { width: 150px; height: 150px; }
+  .gto-hint { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gto, .gto * { animation: none !important; transition: none !important; }
+  .gto.is-open { opacity: 0; transition: opacity .3s ease !important; }
+}

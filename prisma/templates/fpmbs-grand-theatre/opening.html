@@ -1,0 +1,36 @@
+<!-- Ouverture : les trois coups, puis le rideau se lève -->
+<div class="gto" data-opening data-opening-manual data-reveal-delay="350" data-remove-delay="2100" role="dialog" aria-modal="true" aria-label="Frappez les trois coups pour lever le rideau et découvrir l'invitation">
+  <span class="gto-curtain gto-curtain--l" aria-hidden="true"></span>
+  <span class="gto-curtain gto-curtain--r" aria-hidden="true"></span>
+  <span class="gto-valance" aria-hidden="true"></span>
+  <span class="gto-spot" aria-hidden="true"></span>
+  <div class="gto-plate">
+    <img class="gto-logo" src="https://6feocje5tru7gcnu.public.blob.vercel-storage.com/templates/fpmbs/logo-GIugKnnjTpn5J5R3oKO08tXfasJvTd.webp" alt="" width="240" height="240">
+    <p class="gto-kicker">Salle Grand Théâtre</p>
+    <p class="gto-invited">Votre place est réservée</p>
+    <p class="gto-name">{{GUEST_NAME}}</p>
+    <p class="gto-sub">Sortie officielle de la Fondation Pierrette Mbombo Bemba Saolona</p>
+  </div>
+  <div class="gto-floor">
+    <span class="gto-lamps" aria-hidden="true"><span></span><span></span><span></span></span>
+    <button type="button" class="gto-staff" data-knock aria-label="Frapper le premier coup sur trois">
+      <svg viewBox="0 0 60 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="gto-wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b2008"/><stop offset=".45" stop-color="#8a5523"/><stop offset="1" stop-color="#2a1504"/></linearGradient>
+          <linearGradient id="gto-velv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5e060b"/><stop offset=".5" stop-color="#d4252d"/><stop offset="1" stop-color="#5e060b"/></linearGradient>
+          <linearGradient id="gto-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a87a1c"/><stop offset=".45" stop-color="#fff1c2"/><stop offset="1" stop-color="#a87a1c"/></linearGradient>
+        </defs>
+        <rect x="23" y="6" width="14" height="180" rx="5" fill="url(#gto-wood)"/>
+        <rect x="20" y="40" width="20" height="70" rx="4" fill="url(#gto-velv)"/>
+        <g fill="url(#gto-brass)"><circle cx="30" cy="48" r="2.4"/><circle cx="30" cy="62" r="2.4"/><circle cx="30" cy="76" r="2.4"/><circle cx="30" cy="90" r="2.4"/><circle cx="30" cy="104" r="2.4"/></g>
+        <rect x="19" y="36" width="22" height="6" rx="2" fill="url(#gto-brass)"/>
+        <rect x="19" y="108" width="22" height="6" rx="2" fill="url(#gto-brass)"/>
+        <rect x="21" y="178" width="18" height="16" rx="3" fill="url(#gto-brass)"/>
+        <circle cx="30" cy="8" r="8" fill="url(#gto-brass)"/>
+      </svg>
+    </button>
+    <span class="gto-dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="gto-board" aria-hidden="true"></span>
+  </div>
+  <p class="gto-hint" aria-live="polite"><span data-hint>Frappez les trois coups</span></p>
+</div>
