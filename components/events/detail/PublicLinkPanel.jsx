@@ -9,6 +9,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FileDown,
   Link2,
   ListChecks,
   Loader2,
@@ -16,11 +17,13 @@ import {
   Pause,
   Play,
   RefreshCw,
-  Share2,
+  Unlink,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import {
+  disableGuestListLink,
+  regenerateGuestListLink,
   regeneratePublicLink,
   setPublicLinkEnabled,
   updatePublicLinkSettings,
@@ -74,9 +77,12 @@ function statusKey(rsvpStatus) {
  * rejoignent la liste ci-dessous avec le badge « Via le lien ».
  *
  * L'hôte fixe le nombre maximal d'inscriptions avant d'activer le lien ; le
- * panneau montre ensuite où en sont les inscriptions. La liste des inscrits
- * se partage d'ici : PDF (feuille de partage du téléphone, ou téléchargement)
- * ou texte copié.
+ * panneau montre ensuite où en sont les inscriptions.
+ *
+ * La liste des invités se partage d'ici par un lien que n'importe qui peut
+ * ouvrir sans compte (/guest-list/<jeton>, en lecture seule et sans
+ * coordonnées), ou en fichier : PDF (feuille de partage du téléphone, ou
+ * téléchargement) ou texte copié.
  *
  * Lien unique ou liste d'invités : un événement qui a des invités ajoutés à
  * la main (`listCount`) ne peut pas ouvrir le lien.
@@ -84,7 +90,7 @@ function statusKey(rsvpStatus) {
  * Le QR code du lien se télécharge en PNG, assez grand pour être imprimé sur
  * un faire-part ou une affiche.
  *
- * @param {{ canManage: boolean, enabled: boolean, url: string | null, maxSeats: number, maxGuests: number | null }} props.link
+ * @param {{ canManage: boolean, enabled: boolean, url: string | null, maxSeats: number, maxGuests: number | null, listUrl: string | null }} props.link
  * @param {Array<object>} props.joined  invités inscrits par le lien
  * @param {number} props.listCount  invités ajoutés à la main
  * @param {boolean} props.hasTemplate  sans modèle, la page du lien serait vide
@@ -174,6 +180,15 @@ export default function PublicLinkPanel({
     }
   }
 
+  async function handleCopyListLink() {
+    try {
+      await navigator.clipboard.writeText(link.listUrl);
+      toast.success(k("list_link_copied"));
+    } catch {
+      toast.error(t("common.error"));
+    }
+  }
+
   async function handleDownloadQr() {
     setBusy("qr");
     try {
@@ -228,6 +243,12 @@ export default function PublicLinkPanel({
       toast.error(t("common.error"));
     }
   }
+
+  const listWhatsappHref = link.listUrl
+    ? `https://wa.me/?text=${encodeURIComponent(
+        k("list_link_whatsapp").replace("{title}", eventTitle).replace("{url}", link.listUrl),
+      )}`
+    : null;
 
   const whatsappHref = link.url
     ? `https://wa.me/?text=${encodeURIComponent(
@@ -306,24 +327,127 @@ export default function PublicLinkPanel({
     </p>
   );
 
-  /** Partage de la liste des inscrits. */
-  const shareList =
-    joinedCount > 0 ? (
-      <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
-        <p className="mr-auto flex items-center gap-2 text-xs text-ink-400">
-          <ListChecks className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
-          {k("share_list_hint")}
-        </p>
-        <Button size="sm" variant="outline" onClick={handleShareList} disabled={busy !== null}>
-          {busy === "share" ? <Loader2 className="animate-spin" /> : <Share2 />}
-          {k("share_list")}
-        </Button>
-        <Button size="sm" variant="ghost" onClick={handleCopyList} disabled={busy !== null}>
-          <ClipboardList />
-          {k("copy_list")}
-        </Button>
+  /**
+   * Partage de la liste : lien consultable sans compte, puis fichiers (PDF,
+   * texte) une fois des personnes inscrites.
+   */
+  const shareList = (
+    <section aria-labelledby="guest-list-link-title" className="grid gap-3 border-t border-border/60 pt-4">
+      <div className="grid gap-1">
+        <h3
+          id="guest-list-link-title"
+          className="flex items-center gap-2 text-sm font-medium text-foreground"
+        >
+          <ListChecks className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+          {k("list_link_title")}
+        </h3>
+        <p className="text-xs leading-relaxed text-ink-400">{k("list_link_desc")}</p>
       </div>
-    ) : null;
+
+      {link.listUrl ? (
+        <div className="grid min-w-0 gap-2">
+          <Input
+            readOnly
+            value={link.listUrl}
+            aria-label={k("list_link_label")}
+            onFocus={(focusEvent) => focusEvent.target.select()}
+            className="font-mono text-xs"
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={handleCopyListLink}>
+              <Copy />
+              {k("copy")}
+            </Button>
+            <Button size="sm" variant="outline" asChild>
+              <a href={listWhatsappHref} target="_blank" rel="noopener noreferrer">
+                <MessageCircle />
+                {k("whatsapp")}
+              </a>
+            </Button>
+            <Button size="sm" variant="outline" asChild>
+              <a href={link.listUrl} target="_blank" rel="noopener noreferrer">
+                <ExternalLink />
+                {k("open")}
+              </a>
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-ink-400 hover:text-foreground"
+                  disabled={busy !== null}
+                >
+                  {busy === "list-regenerate" ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+                  {k("regenerate")}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{k("list_link_regenerate_title")}</AlertDialogTitle>
+                  <AlertDialogDescription>{k("list_link_regenerate_desc")}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() =>
+                      run(
+                        "list-regenerate",
+                        () => regenerateGuestListLink(eventId),
+                        "list_link_regenerated",
+                      )
+                    }
+                  >
+                    {k("regenerate")}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-ink-400 hover:text-foreground"
+              onClick={() =>
+                run("list-disable", () => disableGuestListLink(eventId), "list_link_disabled")
+              }
+              disabled={busy !== null}
+            >
+              {busy === "list-disable" ? <Loader2 className="animate-spin" /> : <Unlink />}
+              {k("list_link_disable")}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              run("list-create", () => regenerateGuestListLink(eventId), "list_link_created")
+            }
+            disabled={busy !== null}
+          >
+            {busy === "list-create" ? <Loader2 className="animate-spin" /> : <Link2 />}
+            {k("list_link_create")}
+          </Button>
+        </div>
+      )}
+
+      {joinedCount > 0 && (
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
+          <span className="mr-2 text-xs text-ink-400">{k("list_files_hint")}</span>
+          <Button size="sm" variant="ghost" onClick={handleShareList} disabled={busy !== null}>
+            {busy === "share" ? <Loader2 className="animate-spin" /> : <FileDown />}
+            {k("list_pdf")}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={handleCopyList} disabled={busy !== null}>
+            <ClipboardList />
+            {k("copy_list")}
+          </Button>
+        </div>
+      )}
+    </section>
+  );
 
   /** L'événement a une liste d'invités : le lien ne peut pas s'ouvrir. */
   const listModeNotice = (

@@ -55,6 +55,7 @@ export type EventMinAggregateOutputType = {
   publicLinkEnabled: boolean | null
   publicMaxSeats: number | null
   publicMaxGuests: number | null
+  guestListToken: string | null
   guestbookEnabled: boolean | null
   photosEnabled: boolean | null
   createdAt: Date | null
@@ -80,6 +81,7 @@ export type EventMaxAggregateOutputType = {
   publicLinkEnabled: boolean | null
   publicMaxSeats: number | null
   publicMaxGuests: number | null
+  guestListToken: string | null
   guestbookEnabled: boolean | null
   photosEnabled: boolean | null
   createdAt: Date | null
@@ -108,6 +110,7 @@ export type EventCountAggregateOutputType = {
   publicLinkEnabled: number
   publicMaxSeats: number
   publicMaxGuests: number
+  guestListToken: number
   guestbookEnabled: number
   photosEnabled: number
   createdAt: number
@@ -145,6 +148,7 @@ export type EventMinAggregateInputType = {
   publicLinkEnabled?: true
   publicMaxSeats?: true
   publicMaxGuests?: true
+  guestListToken?: true
   guestbookEnabled?: true
   photosEnabled?: true
   createdAt?: true
@@ -170,6 +174,7 @@ export type EventMaxAggregateInputType = {
   publicLinkEnabled?: true
   publicMaxSeats?: true
   publicMaxGuests?: true
+  guestListToken?: true
   guestbookEnabled?: true
   photosEnabled?: true
   createdAt?: true
@@ -198,6 +203,7 @@ export type EventCountAggregateInputType = {
   publicLinkEnabled?: true
   publicMaxSeats?: true
   publicMaxGuests?: true
+  guestListToken?: true
   guestbookEnabled?: true
   photosEnabled?: true
   createdAt?: true
@@ -313,6 +319,7 @@ export type EventGroupByOutputType = {
   publicLinkEnabled: boolean
   publicMaxSeats: number
   publicMaxGuests: number | null
+  guestListToken: string | null
   guestbookEnabled: boolean
   photosEnabled: boolean
   createdAt: Date
@@ -364,6 +371,7 @@ export type EventWhereInput = {
   publicLinkEnabled?: Prisma.BoolFilter<"Event"> | boolean
   publicMaxSeats?: Prisma.IntFilter<"Event"> | number
   publicMaxGuests?: Prisma.IntNullableFilter<"Event"> | number | null
+  guestListToken?: Prisma.StringNullableFilter<"Event"> | string | null
   guestbookEnabled?: Prisma.BoolFilter<"Event"> | boolean
   photosEnabled?: Prisma.BoolFilter<"Event"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -398,6 +406,7 @@ export type EventOrderByWithRelationInput = {
   publicLinkEnabled?: Prisma.SortOrder
   publicMaxSeats?: Prisma.SortOrder
   publicMaxGuests?: Prisma.SortOrderInput | Prisma.SortOrder
+  guestListToken?: Prisma.SortOrderInput | Prisma.SortOrder
   guestbookEnabled?: Prisma.SortOrder
   photosEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -414,6 +423,7 @@ export type EventWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   checkInToken?: string
   publicToken?: string
+  guestListToken?: string
   AND?: Prisma.EventWhereInput | Prisma.EventWhereInput[]
   OR?: Prisma.EventWhereInput[]
   NOT?: Prisma.EventWhereInput | Prisma.EventWhereInput[]
@@ -445,7 +455,7 @@ export type EventWhereUniqueInput = Prisma.AtLeast<{
   templateCopy?: Prisma.XOR<Prisma.TemplateNullableScalarRelationFilter, Prisma.TemplateWhereInput> | null
   guestbookMessages?: Prisma.GuestbookMessageListRelationFilter
   photos?: Prisma.EventPhotoListRelationFilter
-}, "id" | "checkInToken" | "publicToken">
+}, "id" | "checkInToken" | "publicToken" | "guestListToken">
 
 export type EventOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -469,6 +479,7 @@ export type EventOrderByWithAggregationInput = {
   publicLinkEnabled?: Prisma.SortOrder
   publicMaxSeats?: Prisma.SortOrder
   publicMaxGuests?: Prisma.SortOrderInput | Prisma.SortOrder
+  guestListToken?: Prisma.SortOrderInput | Prisma.SortOrder
   guestbookEnabled?: Prisma.SortOrder
   photosEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -505,6 +516,7 @@ export type EventScalarWhereWithAggregatesInput = {
   publicLinkEnabled?: Prisma.BoolWithAggregatesFilter<"Event"> | boolean
   publicMaxSeats?: Prisma.IntWithAggregatesFilter<"Event"> | number
   publicMaxGuests?: Prisma.IntNullableWithAggregatesFilter<"Event"> | number | null
+  guestListToken?: Prisma.StringNullableWithAggregatesFilter<"Event"> | string | null
   guestbookEnabled?: Prisma.BoolWithAggregatesFilter<"Event"> | boolean
   photosEnabled?: Prisma.BoolWithAggregatesFilter<"Event"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
@@ -532,6 +544,7 @@ export type EventCreateInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -566,6 +579,7 @@ export type EventUncheckedCreateInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -598,6 +612,7 @@ export type EventUpdateInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -632,6 +647,7 @@ export type EventUncheckedUpdateInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -665,6 +681,7 @@ export type EventCreateManyInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -692,6 +709,7 @@ export type EventUpdateManyMutationInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -720,6 +738,7 @@ export type EventUncheckedUpdateManyInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -763,6 +782,7 @@ export type EventCountOrderByAggregateInput = {
   publicLinkEnabled?: Prisma.SortOrder
   publicMaxSeats?: Prisma.SortOrder
   publicMaxGuests?: Prisma.SortOrder
+  guestListToken?: Prisma.SortOrder
   guestbookEnabled?: Prisma.SortOrder
   photosEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -793,6 +813,7 @@ export type EventMaxOrderByAggregateInput = {
   publicLinkEnabled?: Prisma.SortOrder
   publicMaxSeats?: Prisma.SortOrder
   publicMaxGuests?: Prisma.SortOrder
+  guestListToken?: Prisma.SortOrder
   guestbookEnabled?: Prisma.SortOrder
   photosEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -818,6 +839,7 @@ export type EventMinOrderByAggregateInput = {
   publicLinkEnabled?: Prisma.SortOrder
   publicMaxSeats?: Prisma.SortOrder
   publicMaxGuests?: Prisma.SortOrder
+  guestListToken?: Prisma.SortOrder
   guestbookEnabled?: Prisma.SortOrder
   photosEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -977,6 +999,7 @@ export type EventCreateWithoutUserInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -1009,6 +1032,7 @@ export type EventUncheckedCreateWithoutUserInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -1071,6 +1095,7 @@ export type EventScalarWhereInput = {
   publicLinkEnabled?: Prisma.BoolFilter<"Event"> | boolean
   publicMaxSeats?: Prisma.IntFilter<"Event"> | number
   publicMaxGuests?: Prisma.IntNullableFilter<"Event"> | number | null
+  guestListToken?: Prisma.StringNullableFilter<"Event"> | string | null
   guestbookEnabled?: Prisma.BoolFilter<"Event"> | boolean
   photosEnabled?: Prisma.BoolFilter<"Event"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -1098,6 +1123,7 @@ export type EventCreateWithoutTemplateCopyInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -1131,6 +1157,7 @@ export type EventUncheckedCreateWithoutTemplateCopyInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -1178,6 +1205,7 @@ export type EventUpdateWithoutTemplateCopyInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1211,6 +1239,7 @@ export type EventUncheckedUpdateWithoutTemplateCopyInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1242,6 +1271,7 @@ export type EventCreateWithoutCollaboratorsInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -1275,6 +1305,7 @@ export type EventUncheckedCreateWithoutCollaboratorsInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -1322,6 +1353,7 @@ export type EventUpdateWithoutCollaboratorsInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1355,6 +1387,7 @@ export type EventUncheckedUpdateWithoutCollaboratorsInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1386,6 +1419,7 @@ export type EventCreateWithoutGuestsInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -1419,6 +1453,7 @@ export type EventUncheckedCreateWithoutGuestsInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -1466,6 +1501,7 @@ export type EventUpdateWithoutGuestsInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1499,6 +1535,7 @@ export type EventUncheckedUpdateWithoutGuestsInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1530,6 +1567,7 @@ export type EventCreateWithoutGuestbookMessagesInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -1563,6 +1601,7 @@ export type EventUncheckedCreateWithoutGuestbookMessagesInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -1610,6 +1649,7 @@ export type EventUpdateWithoutGuestbookMessagesInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1643,6 +1683,7 @@ export type EventUncheckedUpdateWithoutGuestbookMessagesInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1674,6 +1715,7 @@ export type EventCreateWithoutPhotosInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -1707,6 +1749,7 @@ export type EventUncheckedCreateWithoutPhotosInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -1754,6 +1797,7 @@ export type EventUpdateWithoutPhotosInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1787,6 +1831,7 @@ export type EventUncheckedUpdateWithoutPhotosInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1818,6 +1863,7 @@ export type EventCreateManyUserInput = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: number
   publicMaxGuests?: number | null
+  guestListToken?: string | null
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: Date | string
@@ -1845,6 +1891,7 @@ export type EventUpdateWithoutUserInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1877,6 +1924,7 @@ export type EventUncheckedUpdateWithoutUserInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1909,6 +1957,7 @@ export type EventUncheckedUpdateManyWithoutUserInput = {
   publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
   publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1995,6 +2044,7 @@ export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   publicLinkEnabled?: boolean
   publicMaxSeats?: boolean
   publicMaxGuests?: boolean
+  guestListToken?: boolean
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: boolean
@@ -2030,6 +2080,7 @@ export type EventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   publicLinkEnabled?: boolean
   publicMaxSeats?: boolean
   publicMaxGuests?: boolean
+  guestListToken?: boolean
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: boolean
@@ -2059,6 +2110,7 @@ export type EventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   publicLinkEnabled?: boolean
   publicMaxSeats?: boolean
   publicMaxGuests?: boolean
+  guestListToken?: boolean
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: boolean
@@ -2088,13 +2140,14 @@ export type EventSelectScalar = {
   publicLinkEnabled?: boolean
   publicMaxSeats?: boolean
   publicMaxGuests?: boolean
+  guestListToken?: boolean
   guestbookEnabled?: boolean
   photosEnabled?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "description" | "eventDate" | "location" | "itinerary" | "time" | "dressCode" | "customMessage" | "contactPhone" | "animationConfig" | "invitationTemplate" | "emailTemplate" | "status" | "autoSend" | "checkInToken" | "publicToken" | "publicLinkEnabled" | "publicMaxSeats" | "publicMaxGuests" | "guestbookEnabled" | "photosEnabled" | "createdAt" | "updatedAt", ExtArgs["result"]["event"]>
+export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "description" | "eventDate" | "location" | "itinerary" | "time" | "dressCode" | "customMessage" | "contactPhone" | "animationConfig" | "invitationTemplate" | "emailTemplate" | "status" | "autoSend" | "checkInToken" | "publicToken" | "publicLinkEnabled" | "publicMaxSeats" | "publicMaxGuests" | "guestListToken" | "guestbookEnabled" | "photosEnabled" | "createdAt" | "updatedAt", ExtArgs["result"]["event"]>
 export type EventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   guests?: boolean | Prisma.Event$guestsArgs<ExtArgs>
@@ -2175,6 +2228,12 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
      * pour un lien activé avant cette limite (voir app/actions/public-link.js).
      */
     publicMaxGuests: number | null
+    /**
+     * Lien secret de la liste des invités (/guest-list/<jeton>), à partager
+     * avec des personnes sans compte : noms, personnes et réponses, sans
+     * coordonnées. Créé à la demande, régénérable ; null = pas de lien.
+     */
+    guestListToken: string | null
     /**
      * L'hôte peut couper le livre d'or ou le mur de photos des invités.
      */
@@ -2632,6 +2691,7 @@ export interface EventFieldRefs {
   readonly publicLinkEnabled: Prisma.FieldRef<"Event", 'Boolean'>
   readonly publicMaxSeats: Prisma.FieldRef<"Event", 'Int'>
   readonly publicMaxGuests: Prisma.FieldRef<"Event", 'Int'>
+  readonly guestListToken: Prisma.FieldRef<"Event", 'String'>
   readonly guestbookEnabled: Prisma.FieldRef<"Event", 'Boolean'>
   readonly photosEnabled: Prisma.FieldRef<"Event", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Event", 'DateTime'>

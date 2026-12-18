@@ -521,12 +521,24 @@
             "joined_full": "Complet : le lien n'accepte plus d'inscription.",
             "list_mode_title": "Cet événement utilise une liste d'invités",
             "list_mode_desc": "Le lien unique et la liste d'invités ne se combinent pas. Pour passer au lien unique, retirez d'abord les invités ajoutés à la main.",
-            "share_list": "Partager la liste",
-            "share_list_hint": "PDF des inscrits, à envoyer par WhatsApp ou e-mail",
             "copy_list": "Copier la liste",
             "list_copied": "Liste des inscrits copiée",
             "list_heading": "Inscrits par le lien unique : {count}",
-            "list_people": "{count} pers."
+            "list_people": "{count} pers.",
+            "list_link_title": "Partager la liste des invités",
+            "list_link_desc": "Toute personne qui a ce lien voit la liste, même sans compte Invyra : noms, nombre de personnes et réponses. Les téléphones et e-mails restent privés.",
+            "list_link_create": "Créer le lien de la liste",
+            "list_link_created": "Lien de la liste créé",
+            "list_link_label": "Lien de la liste des invités",
+            "list_link_copied": "Lien de la liste copié",
+            "list_link_whatsapp": "Voici la liste des invités de « {title} », mise à jour en direct : {url}",
+            "list_link_regenerate_title": "Régénérer le lien de la liste ?",
+            "list_link_regenerate_desc": "L'ancien lien cessera de fonctionner immédiatement. Envoyez le nouveau aux personnes qui doivent voir la liste.",
+            "list_link_regenerated": "Nouveau lien de la liste créé",
+            "list_link_disable": "Désactiver",
+            "list_link_disabled": "Lien de la liste désactivé",
+            "list_files_hint": "Ou envoyez-la en fichier :",
+            "list_pdf": "PDF"
           },
           "subtitle_link": "Vos invités s'inscrivent eux-mêmes par le lien unique et apparaissent ici."
         },
@@ -1896,5 +1908,35 @@
       "cta": "Demander une carte sur mesure",
       "message": "Bonjour Invyra, je souhaite une carte de visite sur mesure."
     }
+  },
+  "guest_list": {
+    "meta_title": "Liste des invités",
+    "meta_description": "Liste des invités partagée par l'organisateur.",
+    "eyebrow": "Liste des invités",
+    "invalid_title": "Lien de la liste invalide",
+    "invalid_desc": "Ce lien n'existe pas, ou l'organisateur l'a remplacé ou désactivé. Demandez-lui le nouveau lien.",
+    "summary_title": "Résumé des réponses",
+    "list_title": "Invités",
+    "stats": {
+      "guests": "Invités",
+      "confirmed": "Présences confirmées",
+      "expected": "Personnes attendues",
+      "arrived": "Personnes arrivées"
+    },
+    "search_placeholder": "Rechercher un nom",
+    "filter_label": "Filtrer par réponse",
+    "filters": {
+      "all": "Tous",
+      "confirmed": "Présents",
+      "pending": "En attente",
+      "maybe": "Peut-être",
+      "declined": "Absents"
+    },
+    "empty": "Personne n'est encore inscrit.",
+    "no_results": "Aucun invité ne correspond à cette recherche.",
+    "people_one": "1 personne",
+    "people_other": "{count} personnes",
+    "arrived_at": "Arrivé(e) à {time}",
+    "privacy": "Liste en lecture seule, partagée par l'organisateur et mise à jour automatiquement. Les téléphones et e-mails des invités ne sont pas visibles."
   }
 }

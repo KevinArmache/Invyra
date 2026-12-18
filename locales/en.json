@@ -521,12 +521,24 @@
             "joined_full": "Full: the link no longer accepts sign-ups.",
             "list_mode_title": "This event uses a guest list",
             "list_mode_desc": "The shared link and a guest list can't be combined. To switch to the shared link, first remove the guests you added by hand.",
-            "share_list": "Share the list",
-            "share_list_hint": "PDF of everyone who signed up, to send by WhatsApp or email",
             "copy_list": "Copy the list",
             "list_copied": "Sign-up list copied",
             "list_heading": "Signed up through the shared link: {count}",
-            "list_people": "{count} people"
+            "list_people": "{count} people",
+            "list_link_title": "Share the guest list",
+            "list_link_desc": "Anyone with this link can see the list, even without an Invyra account: names, number of people and responses. Phone numbers and emails stay private.",
+            "list_link_create": "Create the list link",
+            "list_link_created": "List link created",
+            "list_link_label": "Guest list link",
+            "list_link_copied": "List link copied",
+            "list_link_whatsapp": "Here is the guest list for \"{title}\", updated live: {url}",
+            "list_link_regenerate_title": "Regenerate the list link?",
+            "list_link_regenerate_desc": "The old link will stop working immediately. Send the new one to the people who need to see the list.",
+            "list_link_regenerated": "New list link created",
+            "list_link_disable": "Turn off",
+            "list_link_disabled": "List link turned off",
+            "list_files_hint": "Or send it as a file:",
+            "list_pdf": "PDF"
           },
           "subtitle_link": "Your guests sign up themselves through the shared link and appear here."
         },
@@ -1896,5 +1908,35 @@
       "cta": "Ask for a custom card",
       "message": "Hello Invyra, I would like a custom business card."
     }
+  },
+  "guest_list": {
+    "meta_title": "Guest list",
+    "meta_description": "Guest list shared by the organizer.",
+    "eyebrow": "Guest list",
+    "invalid_title": "Invalid guest list link",
+    "invalid_desc": "This link doesn't exist, or the organizer replaced or turned it off. Ask them for the new link.",
+    "summary_title": "Response summary",
+    "list_title": "Guests",
+    "stats": {
+      "guests": "Guests",
+      "confirmed": "Confirmed",
+      "expected": "People expected",
+      "arrived": "People arrived"
+    },
+    "search_placeholder": "Search a name",
+    "filter_label": "Filter by response",
+    "filters": {
+      "all": "All",
+      "confirmed": "Attending",
+      "pending": "Pending",
+      "maybe": "Maybe",
+      "declined": "Not attending"
+    },
+    "empty": "Nobody has signed up yet.",
+    "no_results": "No guest matches this search.",
+    "people_one": "1 person",
+    "people_other": "{count} people",
+    "arrived_at": "Arrived at {time}",
+    "privacy": "Read-only list, shared by the organizer and updated automatically. Guests' phone numbers and emails are not shown."
   }
 }

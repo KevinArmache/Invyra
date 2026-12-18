@@ -10,6 +10,7 @@ import { getSession, isEventOwnerOrAdmin } from "@/app/actions/auth";
 import { getMyCollaboratorRole } from "@/app/actions/collaborator";
 import { deliverInvitationEmail } from "@/lib/email/guest-invitation";
 import { hasGuestCapacity, isLinkFull } from "@/lib/guests/capacity";
+import { guestListUrl, newGuestListToken } from "@/lib/guests/guest-list";
 import {
   findPublicEvent,
   joinCookieName,
@@ -45,6 +46,10 @@ import {
  * Le lien ne s'ouvre pas tant que l'hôte a ajouté des invités à la main, et
  * addGuest (app/actions/guest.js) refuse un invité tant que le lien est actif
  * ou que des personnes s'y sont inscrites.
+ *
+ * La même section partage la liste des invités par un second lien, en
+ * lecture seule et sans compte (/guest-list/<jeton>, voir
+ * lib/guests/guest-list.js).
  */
 
 // ─── Côté hôte ──────────────────────────────────────────────────────────────
@@ -70,6 +75,7 @@ function linkView(event) {
     url: publicLinkUrl(event.publicToken),
     maxSeats: event.publicMaxSeats,
     maxGuests: event.publicMaxGuests ?? null,
+    listUrl: guestListUrl(event.guestListToken),
   };
 }
 
@@ -79,10 +85,18 @@ const LINK_SELECT = {
   publicLinkEnabled: true,
   publicMaxSeats: true,
   publicMaxGuests: true,
+  guestListToken: true,
 };
 
 /** Lien que le tableau de bord ne montre pas (lecture seule, événement absent). */
-const NO_LINK = { canManage: false, enabled: false, url: null, maxSeats: 1, maxGuests: null };
+const NO_LINK = {
+  canManage: false,
+  enabled: false,
+  url: null,
+  maxSeats: 1,
+  maxGuests: null,
+  listUrl: null,
+};
 
 const LIST_MODE_MESSAGE =
   "Cet événement a déjà une liste d'invités. Le lien unique et la liste d'invités ne se combinent pas : retirez d'abord les invités ajoutés à la main.";
@@ -128,7 +142,7 @@ async function assertCanOpen(eventId, current, maxGuests) {
  * Lien unique de l'événement. Un collaborateur en lecture seule ne le voit
  * pas (`canManage: false`).
  *
- * @returns {Promise<{ canManage: boolean, enabled: boolean, url: string | null, maxSeats: number, maxGuests: number | null }>}
+ * @returns {Promise<{ canManage: boolean, enabled: boolean, url: string | null, maxSeats: number, maxGuests: number | null, listUrl: string | null }>}
  */
 export async function getPublicLink(eventId) {
   if (!(await canManage(eventId))) return NO_LINK;
@@ -207,6 +221,31 @@ export async function updatePublicLinkSettings(eventId, { maxSeats, maxGuests } 
   const event = await prisma.event.update({
     where: { id: eventId },
     data,
+    select: LINK_SELECT,
+  });
+  return linkView(event);
+}
+
+/**
+ * Crée le lien de la liste des invités, ou le remplace : l'ancien cesse
+ * aussitôt de fonctionner.
+ */
+export async function regenerateGuestListLink(eventId) {
+  await assertCanManage(eventId);
+  const event = await prisma.event.update({
+    where: { id: eventId },
+    data: { guestListToken: newGuestListToken() },
+    select: LINK_SELECT,
+  });
+  return linkView(event);
+}
+
+/** Supprime le lien de la liste : plus personne ne peut l'ouvrir. */
+export async function disableGuestListLink(eventId) {
+  await assertCanManage(eventId);
+  const event = await prisma.event.update({
+    where: { id: eventId },
+    data: { guestListToken: null },
     select: LINK_SELECT,
   });
   return linkView(event);

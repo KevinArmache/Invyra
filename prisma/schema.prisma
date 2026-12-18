@@ -302,6 +302,11 @@ model Event {
   /// pour un lien activé avant cette limite (voir app/actions/public-link.js).
   publicMaxGuests   Int?
 
+  /// Lien secret de la liste des invités (/guest-list/<jeton>), à partager
+  /// avec des personnes sans compte : noms, personnes et réponses, sans
+  /// coordonnées. Créé à la demande, régénérable ; null = pas de lien.
+  guestListToken String? @unique
+
   /// L'hôte peut couper le livre d'or ou le mur de photos des invités.
   guestbookEnabled Boolean @default(true)
   photosEnabled    Boolean @default(true)
