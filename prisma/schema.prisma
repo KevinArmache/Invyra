@@ -297,6 +297,10 @@ model Event {
   publicLinkEnabled Boolean @default(false)
   /// Personnes qu'un inscrit par le lien unique peut annoncer, lui compris.
   publicMaxSeats    Int     @default(1)
+  /// Inscriptions que le lien unique accepte au plus : il se ferme une fois
+  /// ce nombre atteint. Obligatoire pour activer le lien ; null seulement
+  /// pour un lien activé avant cette limite (voir app/actions/public-link.js).
+  publicMaxGuests   Int?
 
   /// L'hôte peut couper le livre d'or ou le mur de photos des invités.
   guestbookEnabled Boolean @default(true)

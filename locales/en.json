@@ -510,8 +510,25 @@
             "qr_alt": "QR code of the shared link",
             "qr_hint": "To print on an invitation card or a poster",
             "qr_download": "Download",
-            "viewer_hint": "Only the owner and editors manage the shared link."
-          }
+            "viewer_hint": "Only the owner and editors manage the shared link.",
+            "choice_hint": "Shared link or guest list: an event uses one or the other. Once the link is on, guests can no longer be added by hand.",
+            "limit_label": "Maximum sign-ups",
+            "limit_hint": "The link closes as soon as this number is reached.",
+            "limit_save": "Save",
+            "limit_invalid": "Enter a number of sign-ups greater than zero.",
+            "limit_missing": "This link has no limit yet. Enter the maximum number of sign-ups.",
+            "joined_progress": "{count} / {max} sign-ups",
+            "joined_full": "Full: the link no longer accepts sign-ups.",
+            "list_mode_title": "This event uses a guest list",
+            "list_mode_desc": "The shared link and a guest list can't be combined. To switch to the shared link, first remove the guests you added by hand.",
+            "share_list": "Share the list",
+            "share_list_hint": "PDF of everyone who signed up, to send by WhatsApp or email",
+            "copy_list": "Copy the list",
+            "list_copied": "Sign-up list copied",
+            "list_heading": "Signed up through the shared link: {count}",
+            "list_people": "{count} people"
+          },
+          "subtitle_link": "Your guests sign up themselves through the shared link and appear here."
         },
         "collaborators": "Collaborators",
         "collaborators_hint": "The person must already have an Invyra account.",

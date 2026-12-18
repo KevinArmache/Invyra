@@ -836,14 +836,6 @@ export type GuestUncheckedUpdateManyWithoutEventNestedInput = {
   deleteMany?: Prisma.GuestScalarWhereInput | Prisma.GuestScalarWhereInput[]
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type GuestCreateNestedOneWithoutGuestbookMessagesInput = {
   create?: Prisma.XOR<Prisma.GuestCreateWithoutGuestbookMessagesInput, Prisma.GuestUncheckedCreateWithoutGuestbookMessagesInput>
   connectOrCreate?: Prisma.GuestCreateOrConnectWithoutGuestbookMessagesInput

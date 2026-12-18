@@ -5,15 +5,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Check,
+  ClipboardList,
   Copy,
   Download,
   ExternalLink,
   Link2,
+  ListChecks,
   Loader2,
   MessageCircle,
   Pause,
   Play,
   RefreshCw,
+  Share2,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -24,6 +27,7 @@ import {
 } from "@/app/actions/public-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -43,12 +47,25 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Panel } from "@/components/shell/primitives";
+import { shareFile } from "@/lib/download";
 import { slugify } from "@/lib/pdf/filename";
 import { linkQrPngDataUrl, linkQrSvg } from "@/lib/qr-svg";
 import { useTranslation } from "@/lib/i18n/Context";
-import { PUBLIC_MAX_SEATS } from "@/lib/tickets";
+import {
+  PUBLIC_MAX_GUESTS,
+  PUBLIC_MAX_SEATS,
+  expectedPeople,
+  parseGuestLimit,
+} from "@/lib/tickets";
 
 const SEAT_OPTIONS = Array.from({ length: PUBLIC_MAX_SEATS }, (_, index) => index + 1);
+
+/** Clé de traduction du statut d'un invité (voir guests.status). */
+function statusKey(rsvpStatus) {
+  if (rsvpStatus === "confirmed") return "attending";
+  if (rsvpStatus === "declined" || rsvpStatus === "maybe") return rsvpStatus;
+  return "pending";
+}
 
 /**
  * Lien unique de l'invitation, en tête de l'onglet Invités (voir
@@ -56,21 +73,44 @@ const SEAT_OPTIONS = Array.from({ length: PUBLIC_MAX_SEATS }, (_, index) => inde
  * saisit son nom et obtient son invitation personnelle. Les inscrits
  * rejoignent la liste ci-dessous avec le badge « Via le lien ».
  *
+ * L'hôte fixe le nombre maximal d'inscriptions avant d'activer le lien ; le
+ * panneau montre ensuite où en sont les inscriptions. La liste des inscrits
+ * se partage d'ici : PDF (feuille de partage du téléphone, ou téléchargement)
+ * ou texte copié.
+ *
+ * Lien unique ou liste d'invités : un événement qui a des invités ajoutés à
+ * la main (`listCount`) ne peut pas ouvrir le lien.
+ *
  * Le QR code du lien se télécharge en PNG, assez grand pour être imprimé sur
  * un faire-part ou une affiche.
  *
- * @param {{ canManage: boolean, enabled: boolean, url: string | null, maxSeats: number }} props.link
- * @param {number} props.joinedCount  invités inscrits par le lien
+ * @param {{ canManage: boolean, enabled: boolean, url: string | null, maxSeats: number, maxGuests: number | null }} props.link
+ * @param {Array<object>} props.joined  invités inscrits par le lien
+ * @param {number} props.listCount  invités ajoutés à la main
  * @param {boolean} props.hasTemplate  sans modèle, la page du lien serait vide
  */
-export default function PublicLinkPanel({ eventId, eventTitle, link: initialLink, joinedCount, hasTemplate }) {
+export default function PublicLinkPanel({
+  eventId,
+  eventTitle,
+  link: initialLink,
+  joined = [],
+  listCount = 0,
+  hasTemplate,
+}) {
   const { t } = useTranslation();
   const k = (key) => t(`portal.events.details.guests.public_link.${key}`);
   const router = useRouter();
   const [link, setLink] = useState(initialLink);
+  const [limit, setLimit] = useState(initialLink.maxGuests ? String(initialLink.maxGuests) : "");
   const [busy, setBusy] = useState(null);
   const [copied, setCopied] = useState(false);
   const [qrSvg, setQrSvg] = useState("");
+
+  const joinedCount = joined.length;
+  const maxGuests = link.maxGuests;
+  const isFull = Boolean(maxGuests) && joinedCount >= maxGuests;
+  const limitValue = parseGuestLimit(limit);
+  const listMode = listCount > 0;
 
   useEffect(() => {
     if (!link.enabled || !link.url) return;
@@ -87,7 +127,13 @@ export default function PublicLinkPanel({ eventId, eventTitle, link: initialLink
   async function run(name, action, successKey) {
     setBusy(name);
     try {
-      setLink(await action());
+      const next = await action();
+      setLink(next);
+      // La limite enregistrée remplace la saisie, sauf quand l'action ne la
+      // concerne pas (une saisie en cours n'est pas perdue).
+      if (name === "limit" || name === "enable") {
+        setLimit(next.maxGuests ? String(next.maxGuests) : "");
+      }
       if (successKey) toast.success(k(successKey));
       // L'aperçu de l'événement propose aussi le lien : il se met à jour.
       router.refresh();
@@ -96,6 +142,25 @@ export default function PublicLinkPanel({ eventId, eventTitle, link: initialLink
     } finally {
       setBusy(null);
     }
+  }
+
+  /** Active ou réactive le lien, avec la limite saisie. */
+  function handleOpen(submitEvent) {
+    submitEvent.preventDefault();
+    if (!limitValue) {
+      toast.error(k("limit_invalid"));
+      return;
+    }
+    run("enable", () => setPublicLinkEnabled(eventId, true, limitValue), "enabled");
+  }
+
+  function handleSaveLimit(submitEvent) {
+    submitEvent.preventDefault();
+    if (!limitValue) {
+      toast.error(k("limit_invalid"));
+      return;
+    }
+    run("limit", () => updatePublicLinkSettings(eventId, { maxGuests: limitValue }), "saved");
   }
 
   async function handleCopy() {
@@ -123,6 +188,47 @@ export default function PublicLinkPanel({ eventId, eventTitle, link: initialLink
     }
   }
 
+  /** PDF de la liste (même route que l'export de l'onglet Invités). */
+  async function handleShareList() {
+    setBusy("share");
+    try {
+      await shareFile(
+        `/dashboard/events/${eventId}/guests/pdf`,
+        `${t("portal.events.details.guests.export.filename")}.pdf`,
+        eventTitle,
+      );
+    } catch {
+      toast.error(t("portal.events.details.guests.export.error"));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  /** Liste en texte, à coller dans WhatsApp : noms, personnes et réponse. */
+  async function handleCopyList() {
+    const lines = [...joined]
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
+      .map((guest, index) => {
+        const people = guest.rsvpStatus === "confirmed" ? expectedPeople(guest) : guest.seats;
+        return [
+          `${index + 1}. ${guest.name}`,
+          people > 1 ? k("list_people").replace("{count}", String(people)) : null,
+          t(`portal.events.details.guests.status.${statusKey(guest.rsvpStatus)}`),
+        ]
+          .filter(Boolean)
+          .join(" · ");
+      });
+    const count = maxGuests ? `${joinedCount} / ${maxGuests}` : String(joinedCount);
+    const text = [eventTitle, k("list_heading").replace("{count}", count), "", ...lines].join("\n");
+
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(k("list_copied"));
+    } catch {
+      toast.error(t("common.error"));
+    }
+  }
+
   const whatsappHref = link.url
     ? `https://wa.me/?text=${encodeURIComponent(
         k("whatsapp_message").replace("{title}", eventTitle).replace("{url}", link.url),
@@ -136,6 +242,99 @@ export default function PublicLinkPanel({ eventId, eventTitle, link: initialLink
           "{count}",
           String(joinedCount),
         );
+
+  /** Champ de la limite d'inscriptions ; `save` ajoute son bouton. */
+  const limitField = (save) => (
+    <div className="grid gap-1.5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <Label htmlFor="public-limit" className="font-normal text-ink-300">
+          {k("limit_label")}
+        </Label>
+        <Input
+          id="public-limit"
+          type="number"
+          inputMode="numeric"
+          min={Math.max(1, joinedCount)}
+          max={PUBLIC_MAX_GUESTS}
+          step={1}
+          required
+          value={limit}
+          onChange={(changeEvent) => setLimit(changeEvent.target.value)}
+          aria-describedby="public-limit-hint"
+          className="h-8 w-28"
+          data-numeric
+        />
+        {save && limitValue !== maxGuests && (
+          <Button type="submit" size="sm" variant="outline" disabled={busy !== null}>
+            {busy === "limit" ? <Loader2 className="animate-spin" /> : <Check />}
+            {k("limit_save")}
+          </Button>
+        )}
+      </div>
+      <p id="public-limit-hint" className="text-xs text-ink-400">
+        {k("limit_hint")}
+      </p>
+    </div>
+  );
+
+  /** Inscriptions reçues, sur la limite quand il y en a une. */
+  const joinedSummary = maxGuests ? (
+    <div className="mr-auto grid min-w-48 flex-1 gap-1.5">
+      <p data-numeric className="text-sm text-ink-300">
+        {k("joined_progress")
+          .replace("{count}", String(joinedCount))
+          .replace("{max}", String(maxGuests))}
+      </p>
+      <div
+        role="progressbar"
+        aria-label={k("limit_label")}
+        aria-valuemin={0}
+        aria-valuemax={maxGuests}
+        aria-valuenow={Math.min(joinedCount, maxGuests)}
+        className="h-1.5 max-w-xs overflow-hidden rounded-full bg-secondary"
+      >
+        <div
+          className={`h-full rounded-full transition-[width] duration-500 ${isFull ? "bg-caution" : "bg-gold"}`}
+          style={{ width: `${Math.min(100, (joinedCount / maxGuests) * 100)}%` }}
+        />
+      </div>
+      {isFull && <p className="text-xs text-caution">{k("joined_full")}</p>}
+    </div>
+  ) : (
+    <p data-numeric className="mr-auto text-sm text-ink-300">
+      {joinedLabel}
+    </p>
+  );
+
+  /** Partage de la liste des inscrits. */
+  const shareList =
+    joinedCount > 0 ? (
+      <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
+        <p className="mr-auto flex items-center gap-2 text-xs text-ink-400">
+          <ListChecks className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
+          {k("share_list_hint")}
+        </p>
+        <Button size="sm" variant="outline" onClick={handleShareList} disabled={busy !== null}>
+          {busy === "share" ? <Loader2 className="animate-spin" /> : <Share2 />}
+          {k("share_list")}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={handleCopyList} disabled={busy !== null}>
+          <ClipboardList />
+          {k("copy_list")}
+        </Button>
+      </div>
+    ) : null;
+
+  /** L'événement a une liste d'invités : le lien ne peut pas s'ouvrir. */
+  const listModeNotice = (
+    <div className="flex gap-3 rounded-lg border border-border bg-secondary/40 p-4">
+      <ListChecks className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+      <div className="grid gap-1">
+        <p className="text-sm font-medium text-foreground">{k("list_mode_title")}</p>
+        <p className="text-sm text-ink-400">{k("list_mode_desc")}</p>
+      </div>
+    </div>
+  );
 
   return (
     <Panel
@@ -163,49 +362,64 @@ export default function PublicLinkPanel({ eventId, eventTitle, link: initialLink
         {!link.canManage ? (
           <p className="text-sm text-ink-400">{k("viewer_hint")}</p>
         ) : !link.url ? (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <ol className="grid gap-1.5 text-sm text-ink-300">
-              {["step_1", "step_2", "step_3"].map((key, index) => (
-                <li key={key} className="flex gap-2.5">
-                  <span
-                    data-numeric
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-gold/30 text-[10px] text-gold"
+          listMode ? (
+            listModeNotice
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+              <div className="grid gap-3">
+                <ol className="grid gap-1.5 text-sm text-ink-300">
+                  {["step_1", "step_2", "step_3"].map((key, index) => (
+                    <li key={key} className="flex gap-2.5">
+                      <span
+                        data-numeric
+                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-gold/30 text-[10px] text-gold"
+                      >
+                        {index + 1}
+                      </span>
+                      {k(key)}
+                    </li>
+                  ))}
+                </ol>
+                <p className="text-xs text-ink-400">{k("choice_hint")}</p>
+              </div>
+              <form onSubmit={handleOpen} className="grid gap-3 sm:w-72">
+                {limitField(false)}
+                <Button type="submit" disabled={!hasTemplate || busy !== null}>
+                  {busy === "enable" ? <Loader2 className="animate-spin" /> : <Link2 />}
+                  {k("enable")}
+                </Button>
+                {!hasTemplate && (
+                  <Link
+                    href={`/dashboard/events/${eventId}/template`}
+                    className="text-xs text-gold underline-offset-4 hover:underline"
                   >
-                    {index + 1}
-                  </span>
-                  {k(key)}
-                </li>
-              ))}
-            </ol>
-            <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
-              <Button
-                onClick={() => run("enable", () => setPublicLinkEnabled(eventId, true), "enabled")}
-                disabled={!hasTemplate || busy !== null}
-              >
-                {busy === "enable" ? <Loader2 className="animate-spin" /> : <Link2 />}
-                {k("enable")}
-              </Button>
-              {!hasTemplate && (
-                <Link
-                  href={`/dashboard/events/${eventId}/template`}
-                  className="text-xs text-gold underline-offset-4 hover:underline"
-                >
-                  {k("needs_template")}
-                </Link>
-              )}
+                    {k("needs_template")}
+                  </Link>
+                )}
+              </form>
             </div>
-          </div>
+          )
         ) : !link.enabled ? (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-ink-300">{k("paused_desc")}</p>
-            <Button
-              onClick={() => run("enable", () => setPublicLinkEnabled(eventId, true), "enabled")}
-              disabled={busy !== null}
-              className="shrink-0"
-            >
-              {busy === "enable" ? <Loader2 className="animate-spin" /> : <Play />}
-              {k("resume")}
-            </Button>
+          <div className="grid gap-4">
+            {listMode ? (
+              listModeNotice
+            ) : (
+              <form
+                onSubmit={handleOpen}
+                className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+              >
+                <div className="grid gap-3">
+                  <p className="text-sm text-ink-300">{k("paused_desc")}</p>
+                  {limitField(false)}
+                </div>
+                <Button type="submit" disabled={busy !== null} className="shrink-0">
+                  {busy === "enable" ? <Loader2 className="animate-spin" /> : <Play />}
+                  {k("resume")}
+                </Button>
+              </form>
+            )}
+            {joinedCount > 0 && <div className="flex">{joinedSummary}</div>}
+            {shareList}
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
@@ -236,7 +450,12 @@ export default function PublicLinkPanel({ eventId, eventTitle, link: initialLink
                 </Button>
               </div>
 
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <form onSubmit={handleSaveLimit} className="mt-1 grid gap-2">
+                {limitField(true)}
+                {!maxGuests && <p className="text-xs text-caution">{k("limit_missing")}</p>}
+              </form>
+
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <span id="public-seats-label" className="text-sm text-ink-300">
                   {k("seats_label")}
                 </span>
@@ -262,9 +481,7 @@ export default function PublicLinkPanel({ eventId, eventTitle, link: initialLink
               </div>
 
               <div className="flex flex-wrap items-center gap-x-1 gap-y-2 border-t border-border/60 pt-3">
-                <p data-numeric className="mr-auto text-sm text-ink-300">
-                  {joinedLabel}
-                </p>
+                {joinedSummary}
                 <Button
                   size="sm"
                   variant="ghost"
@@ -305,6 +522,8 @@ export default function PublicLinkPanel({ eventId, eventTitle, link: initialLink
                   </AlertDialogContent>
                 </AlertDialog>
               </div>
+
+              {shareList}
             </div>
 
             <figure className="flex flex-row items-center gap-4 sm:flex-col sm:items-center sm:gap-2">

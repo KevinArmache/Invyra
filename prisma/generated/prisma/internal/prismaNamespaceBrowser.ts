@@ -238,6 +238,7 @@ export const EventScalarFieldEnum = {
   publicToken: 'publicToken',
   publicLinkEnabled: 'publicLinkEnabled',
   publicMaxSeats: 'publicMaxSeats',
+  publicMaxGuests: 'publicMaxGuests',
   guestbookEnabled: 'guestbookEnabled',
   photosEnabled: 'photosEnabled',
   createdAt: 'createdAt',

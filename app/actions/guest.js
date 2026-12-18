@@ -17,6 +17,13 @@ const GUEST_LIMITS = {
   premium: Infinity,
 };
 
+/**
+ * Lien unique ou liste d'invités : un événement utilise l'un ou l'autre
+ * (voir app/actions/public-link.js).
+ */
+const LINK_MODE_MESSAGE =
+  "Cet événement utilise le lien unique : chaque invité s'y inscrit lui-même. Pour revenir à une liste d'invités, mettez le lien en pause et retirez les inscrits.";
+
 // ─── Helper de vérification des droits ───────────────────────────────────────
 async function checkEditorAccess(eventId) {
   const isOwnerOrAdmin = await isEventOwnerOrAdmin(eventId);
@@ -88,6 +95,13 @@ export async function addGuest(eventId, data) {
       where: { id: eventId },
     });
     if (!event) throw new Error("Event not found");
+
+    const linkGuests = await prisma.guest.count({
+      where: { eventId, source: "link" },
+    });
+    if (event.publicLinkEnabled || linkGuests > 0) {
+      throw new Error(LINK_MODE_MESSAGE);
+    }
 
     const { name, email, phone, seats } = data;
     if (!name || !email) throw new Error("Name and email are required");

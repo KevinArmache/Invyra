@@ -645,7 +645,12 @@ export default function TabGuests({
     router.refresh();
   }
 
-  const joinedCount = guests.filter((guest) => guest.source === "link").length;
+  const joinedGuests = guests.filter((guest) => guest.source === "link");
+  const listCount = guests.length - joinedGuests.length;
+  // Lien unique ou liste d'invités : tant que le lien est actif ou que des
+  // personnes s'y sont inscrites, les invités ne s'ajoutent pas à la main
+  // (règle appliquée par addGuest, voir app/actions/public-link.js).
+  const linkMode = Boolean(publicLink?.enabled) || joinedGuests.length > 0;
 
   return (
     <div className="space-y-6">
@@ -654,14 +659,19 @@ export default function TabGuests({
           eventId={eventId}
           eventTitle={eventTitle}
           link={publicLink}
-          joinedCount={joinedCount}
+          joined={joinedGuests}
+          listCount={listCount}
           hasTemplate={hasTemplate}
         />
       )}
       <Panel
         delay={80}
         title={t("portal.events.details.guests.title")}
-        description={t("portal.events.details.guests.subtitle")}
+        description={t(
+          linkMode
+            ? "portal.events.details.guests.subtitle_link"
+            : "portal.events.details.guests.subtitle",
+        )}
         action={
           <div className="flex flex-wrap items-center gap-2">
             {guests.length > 0 && (
@@ -730,20 +740,22 @@ export default function TabGuests({
                 )}
               </Button>
             )}
-            <Button
-              size="sm"
-              variant={showAdd ? "secondary" : "default"}
-              onClick={() => setShowAdd((open) => !open)}
-            >
-              <UserPlus className="mr-1.5 h-4 w-4" />
-              {showAdd
-                ? t("common.close")
-                : t("portal.events.details.guests.add_btn")}
-            </Button>
+            {!linkMode && (
+              <Button
+                size="sm"
+                variant={showAdd ? "secondary" : "default"}
+                onClick={() => setShowAdd((open) => !open)}
+              >
+                <UserPlus className="mr-1.5 h-4 w-4" />
+                {showAdd
+                  ? t("common.close")
+                  : t("portal.events.details.guests.add_btn")}
+              </Button>
+            )}
           </div>
         }
       >
-        {showAdd && (
+        {showAdd && !linkMode && (
           <div className="grid animate-in fade-in-0 slide-in-from-top-2 gap-8 border-b border-border/60 bg-ink-800/30 p-5 duration-500 md:grid-cols-2">
             <form onSubmit={handleAdd} className="space-y-3">
               <h3 className="eyebrow">{t("portal.events.new.add_guest")}</h3>
@@ -837,9 +849,14 @@ export default function TabGuests({
           <EmptyState
             icon={UserPlus}
             title={t("portal.events.new.no_guests_yet")}
-            description={t("portal.events.details.guests.subtitle")}
+            description={t(
+              linkMode
+                ? "portal.events.details.guests.subtitle_link"
+                : "portal.events.details.guests.subtitle",
+            )}
             action={
-              !showAdd && (
+              !showAdd &&
+              !linkMode && (
                 <Button onClick={() => setShowAdd(true)}>
                   <UserPlus className="mr-1.5 h-4 w-4" />
                   {t("portal.events.details.guests.add_btn")}

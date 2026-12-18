@@ -510,8 +510,25 @@
             "qr_alt": "QR code du lien unique",
             "qr_hint": "À imprimer sur un faire-part ou une affiche",
             "qr_download": "Télécharger",
-            "viewer_hint": "Seuls le propriétaire et les éditeurs gèrent le lien unique."
-          }
+            "viewer_hint": "Seuls le propriétaire et les éditeurs gèrent le lien unique.",
+            "choice_hint": "Lien unique ou liste d'invités : un événement utilise l'un ou l'autre. Une fois le lien activé, les invités ne s'ajoutent plus à la main.",
+            "limit_label": "Inscriptions maximum",
+            "limit_hint": "Le lien se ferme dès que ce nombre est atteint.",
+            "limit_save": "Enregistrer",
+            "limit_invalid": "Indiquez un nombre d'inscriptions supérieur à zéro.",
+            "limit_missing": "Aucune limite n'est fixée pour ce lien. Indiquez le nombre maximal d'inscriptions.",
+            "joined_progress": "{count} / {max} inscriptions",
+            "joined_full": "Complet : le lien n'accepte plus d'inscription.",
+            "list_mode_title": "Cet événement utilise une liste d'invités",
+            "list_mode_desc": "Le lien unique et la liste d'invités ne se combinent pas. Pour passer au lien unique, retirez d'abord les invités ajoutés à la main.",
+            "share_list": "Partager la liste",
+            "share_list_hint": "PDF des inscrits, à envoyer par WhatsApp ou e-mail",
+            "copy_list": "Copier la liste",
+            "list_copied": "Liste des inscrits copiée",
+            "list_heading": "Inscrits par le lien unique : {count}",
+            "list_people": "{count} pers."
+          },
+          "subtitle_link": "Vos invités s'inscrivent eux-mêmes par le lien unique et apparaissent ici."
         },
         "collaborators": "Collaborateurs",
         "collaborators_hint": "La personne doit déjà avoir un compte Invyra.",
