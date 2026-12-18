@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { safeUrl } from "@/lib/invitation/html";
+import { isStreamingPageUrl } from "@/lib/templates/config";
 import { prepareImage } from "@/lib/media/prepare-image";
 import { useTranslation } from "@/lib/i18n/Context";
 
@@ -476,7 +477,9 @@ function AudioUploadButton({ onUploaded }) {
 
 /**
  * Musique jouée quand l'invité ouvre son invitation : fichier importé ou
- * lien direct vers un fichier audio (https).
+ * lien direct vers un fichier audio (https). Un lien YouTube, Spotify… ouvre
+ * une page et non un fichier : il est signalé et n'est pas enregistré (voir
+ * isStreamingPageUrl).
  */
 export function MusicField({ value, onChange }) {
   const { t } = useTranslation();
@@ -487,7 +490,9 @@ export function MusicField({ value, onChange }) {
     setPrevious(value);
     setDraft(value ?? "");
   }
-  const invalid = draft && !safeUrl(draft);
+  const streaming = isStreamingPageUrl(draft);
+  const invalid = Boolean(draft) && (!safeUrl(draft) || streaming);
+  const errorId = `${id}-error`;
 
   return (
     <Field
@@ -516,15 +521,21 @@ export function MusicField({ value, onChange }) {
           value={draft}
           placeholder={t("portal.editor.music.placeholder")}
           aria-invalid={invalid || undefined}
+          aria-describedby={streaming ? errorId : undefined}
           onChange={(event) => {
             const next = event.target.value;
             setDraft(next);
-            if (!next || safeUrl(next)) onChange(next.trim());
+            if (!next || (safeUrl(next) && !isStreamingPageUrl(next))) onChange(next.trim());
           }}
           className="text-xs"
         />
         <AudioUploadButton onUploaded={onChange} />
       </div>
+      {streaming && (
+        <p id={errorId} role="alert" className="text-[11px] leading-snug text-destructive">
+          {t("portal.editor.music.streaming_link")}
+        </p>
+      )}
     </Field>
   );
 }

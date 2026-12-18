@@ -764,7 +764,8 @@
         "placeholder": "Link to an audio file (https://…)",
         "remove": "Remove music",
         "upload_error": "The audio file could not be uploaded. Try again, or paste a link.",
-        "too_large": "Audio file too large (15 MB max)."
+        "too_large": "Audio file too large (15 MB max).",
+        "streaming_link": "This link opens a YouTube, Spotify or similar page, not an audio file, so the invitation can't play it. Upload the song's MP3 file with the Upload button."
       },
       "mode": {
         "label": "Editing mode",
