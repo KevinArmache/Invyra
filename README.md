@@ -55,6 +55,8 @@ les administrateurs.
 - Utilisateurs (rôle, formule, suspension) et ensemble des événements.
 - Contacts : e-mail et téléphone de chaque invité, avec l'événement où ils
   ont été obtenus ; recherche, export CSV, suppression d'une fiche.
+- E-mails d'annonce aux comptes Invyra, à une personne, ou aux contacts des
+  invités choisis selon leur origine.
 - Les admins créent et modifient aussi les modèles en code, depuis
   *Modèles* dans l'espace connecté.
 
@@ -251,9 +253,13 @@ l'appeler aussi.
   (`eventId`, plus son titre et sa date copiés).
 - Une fiche par couple e-mail et numéro ; un numéro est comparé sur ses neuf
   derniers chiffres. Une coordonnée n'est jamais écrasée par une autre.
-- Conservation seulement : aucun envoi ne lit cette table. Le formulaire du
-  lien unique l'annonce (`join.privacy`) ; un autre usage demande de changer
-  ce texte et de recueillir l'accord des invités.
+- Un admin peut leur écrire depuis *Admin › E-mails*, selon l'événement et la
+  façon dont ils ont été obtenus (`lib/email/contact-audience.js`). Une adresse
+  ne reçoit un envoi qu'une fois. Le formulaire du lien unique l'annonce
+  (`join.privacy`), et le pied de chaque e-mail nomme l'événement d'origine.
+- Le désabonnement se fait par adresse (table `email_optouts`,
+  `lib/email/subscription.js`) : il tient même si la fiche est supprimée puis
+  recréée, et vaut aussi pour le compte Invyra de même adresse.
 
 ### Itinéraire et cartes
 
@@ -510,6 +516,7 @@ node --env-file=.env prisma/scripts/apply-sql.mjs prisma/migrations-sql/008-temp
 | `008-template-feedback.sql` | J'aime / je n'aime pas sur les modèles |
 | `014-contacts.sql` | Répertoire des contacts invités, à appliquer avant le déploiement |
 | `015-contacts-backfill.sql` | Reprise des invités existants, une seule fois, après le déploiement |
+| `017-contact-emails.sql` | E-mails aux contacts : origine choisie, adresses désabonnées |
 
 Pour une nouvelle évolution : modifiez `schema.prisma`, écrivez le fichier
 SQL suivant en le rendant rejouable, appliquez-le, puis relancez

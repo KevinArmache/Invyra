@@ -82,9 +82,17 @@ export type TemplateVote = Prisma.TemplateVoteModel
 export type EmailCampaign = Prisma.EmailCampaignModel
 /**
  * Model EmailCampaignRecipient
- * Un destinataire d'un envoi, et où en est son e-mail.
+ * Un destinataire d'un envoi, et où en est son e-mail. `userId` est vide pour
+ * un contact invité (audience "contacts"), désigné par son adresse.
  */
 export type EmailCampaignRecipient = Prisma.EmailCampaignRecipientModel
+/**
+ * Model EmailOptout
+ * Adresse désabonnée des annonces par le lien d'un e-mail. Par adresse et non
+ * par fiche ou par compte : le choix tient même s'ils sont supprimés puis
+ * recréés. Un compte Invyra a aussi le sien dans User.marketingEmails.
+ */
+export type EmailOptout = Prisma.EmailOptoutModel
 /**
  * Model Event
  * 
@@ -105,7 +113,8 @@ export type Guest = Prisma.GuestModel
  * E-mail et téléphone de chaque invité, conservés par Invyra (voir
  * lib/guests/contacts.js). Contrairement à Guest, une fiche survit à la
  * suppression de l'invité, de l'événement et du compte de l'hôte.
- * Conservation seulement : aucun envoi ne lit cette table.
+ * Un admin peut leur écrire depuis Admin › E-mails (voir
+ * lib/email/contact-audience.js), sauf aux adresses de EmailOptout.
  */
 export type Contact = Prisma.ContactModel
 /**

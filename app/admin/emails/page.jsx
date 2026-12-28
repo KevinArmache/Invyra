@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LayoutTemplate, Mail, Plus } from "lucide-react";
 
 import { getCampaigns } from "@/app/actions/campaign";
+import { describeContactFilter } from "@/lib/email/campaign";
 import { getTranslations } from "@/lib/i18n/server";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, Panel } from "@/components/shell/primitives";
@@ -16,8 +17,8 @@ export async function generateMetadata() {
 }
 
 /**
- * Historique des e-mails d'annonce envoyés à tous les utilisateurs, et point
- * de départ d'un nouvel envoi.
+ * Historique des e-mails d'annonce envoyés aux utilisateurs et aux contacts
+ * invités, et point de départ d'un nouvel envoi.
  *
  * Sur grand écran, un tableau ; en dessous, des cartes empilées.
  */
@@ -56,6 +57,9 @@ export default async function AdminEmailsPage() {
       : null;
   const audienceLabel = (campaign) =>
     person(campaign) ?? t(`portal.campaigns.audience_${campaign.audience}`);
+  // Envoi aux contacts : de quels événements, et obtenus comment.
+  const origin = (campaign) =>
+    campaign.audience === "contacts" ? describeContactFilter(campaign.contactFilter, t) : null;
 
   return (
     <>
@@ -101,6 +105,7 @@ export default async function AdminEmailsPage() {
                   <p className="mt-3 truncate text-xs text-ink-400">
                     {person(campaign) && `${t("portal.campaigns.audience_user")} : `}
                     {audienceLabel(campaign)}
+                    {origin(campaign) && ` · ${origin(campaign)}`}
                     {campaign.template && (
                       <>
                         {" · "}
@@ -185,6 +190,11 @@ export default async function AdminEmailsPage() {
                         {person(campaign) && (
                           <p className="text-xs text-ink-400">
                             {t("portal.campaigns.audience_user")}
+                          </p>
+                        )}
+                        {origin(campaign) && (
+                          <p className="truncate text-xs text-ink-400" title={origin(campaign)}>
+                            {origin(campaign)}
                           </p>
                         )}
                       </td>

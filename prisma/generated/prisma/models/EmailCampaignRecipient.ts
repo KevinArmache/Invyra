@@ -14,7 +14,8 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model EmailCampaignRecipient
- * Un destinataire d'un envoi, et où en est son e-mail.
+ * Un destinataire d'un envoi, et où en est son e-mail. `userId` est vide pour
+ * un contact invité (audience "contacts"), désigné par son adresse.
  */
 export type EmailCampaignRecipientModel = runtime.Types.Result.DefaultSelection<Prisma.$EmailCampaignRecipientPayload>
 

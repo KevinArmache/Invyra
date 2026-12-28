@@ -92,6 +92,7 @@ export type EmailCampaignCountAggregateOutputType = {
   ctaUrl: number
   templateId: number
   audience: number
+  contactFilter: number
   status: number
   total: number
   sentCount: number
@@ -169,6 +170,7 @@ export type EmailCampaignCountAggregateInputType = {
   ctaUrl?: true
   templateId?: true
   audience?: true
+  contactFilter?: true
   status?: true
   total?: true
   sentCount?: true
@@ -277,6 +279,7 @@ export type EmailCampaignGroupByOutputType = {
   ctaUrl: string | null
   templateId: string | null
   audience: string
+  contactFilter: runtime.JsonValue | null
   status: string
   total: number
   sentCount: number
@@ -321,6 +324,7 @@ export type EmailCampaignWhereInput = {
   ctaUrl?: Prisma.StringNullableFilter<"EmailCampaign"> | string | null
   templateId?: Prisma.StringNullableFilter<"EmailCampaign"> | string | null
   audience?: Prisma.StringFilter<"EmailCampaign"> | string
+  contactFilter?: Prisma.JsonNullableFilter<"EmailCampaign">
   status?: Prisma.StringFilter<"EmailCampaign"> | string
   total?: Prisma.IntFilter<"EmailCampaign"> | number
   sentCount?: Prisma.IntFilter<"EmailCampaign"> | number
@@ -345,6 +349,7 @@ export type EmailCampaignOrderByWithRelationInput = {
   ctaUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   templateId?: Prisma.SortOrderInput | Prisma.SortOrder
   audience?: Prisma.SortOrder
+  contactFilter?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   total?: Prisma.SortOrder
   sentCount?: Prisma.SortOrder
@@ -372,6 +377,7 @@ export type EmailCampaignWhereUniqueInput = Prisma.AtLeast<{
   ctaUrl?: Prisma.StringNullableFilter<"EmailCampaign"> | string | null
   templateId?: Prisma.StringNullableFilter<"EmailCampaign"> | string | null
   audience?: Prisma.StringFilter<"EmailCampaign"> | string
+  contactFilter?: Prisma.JsonNullableFilter<"EmailCampaign">
   status?: Prisma.StringFilter<"EmailCampaign"> | string
   total?: Prisma.IntFilter<"EmailCampaign"> | number
   sentCount?: Prisma.IntFilter<"EmailCampaign"> | number
@@ -396,6 +402,7 @@ export type EmailCampaignOrderByWithAggregationInput = {
   ctaUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   templateId?: Prisma.SortOrderInput | Prisma.SortOrder
   audience?: Prisma.SortOrder
+  contactFilter?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   total?: Prisma.SortOrder
   sentCount?: Prisma.SortOrder
@@ -425,6 +432,7 @@ export type EmailCampaignScalarWhereWithAggregatesInput = {
   ctaUrl?: Prisma.StringNullableWithAggregatesFilter<"EmailCampaign"> | string | null
   templateId?: Prisma.StringNullableWithAggregatesFilter<"EmailCampaign"> | string | null
   audience?: Prisma.StringWithAggregatesFilter<"EmailCampaign"> | string
+  contactFilter?: Prisma.JsonNullableWithAggregatesFilter<"EmailCampaign">
   status?: Prisma.StringWithAggregatesFilter<"EmailCampaign"> | string
   total?: Prisma.IntWithAggregatesFilter<"EmailCampaign"> | number
   sentCount?: Prisma.IntWithAggregatesFilter<"EmailCampaign"> | number
@@ -445,6 +453,7 @@ export type EmailCampaignCreateInput = {
   ctaLabel?: string | null
   ctaUrl?: string | null
   audience?: string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: string
   total?: number
   sentCount?: number
@@ -468,6 +477,7 @@ export type EmailCampaignUncheckedCreateInput = {
   ctaUrl?: string | null
   templateId?: string | null
   audience?: string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: string
   total?: number
   sentCount?: number
@@ -489,6 +499,7 @@ export type EmailCampaignUpdateInput = {
   ctaLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ctaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.IntFieldUpdateOperationsInput | number
   sentCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -512,6 +523,7 @@ export type EmailCampaignUncheckedUpdateInput = {
   ctaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.IntFieldUpdateOperationsInput | number
   sentCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -534,6 +546,7 @@ export type EmailCampaignCreateManyInput = {
   ctaUrl?: string | null
   templateId?: string | null
   audience?: string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: string
   total?: number
   sentCount?: number
@@ -554,6 +567,7 @@ export type EmailCampaignUpdateManyMutationInput = {
   ctaLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ctaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.IntFieldUpdateOperationsInput | number
   sentCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -574,6 +588,7 @@ export type EmailCampaignUncheckedUpdateManyInput = {
   ctaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.IntFieldUpdateOperationsInput | number
   sentCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -605,6 +620,7 @@ export type EmailCampaignCountOrderByAggregateInput = {
   ctaUrl?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
   audience?: Prisma.SortOrder
+  contactFilter?: Prisma.SortOrder
   status?: Prisma.SortOrder
   total?: Prisma.SortOrder
   sentCount?: Prisma.SortOrder
@@ -790,6 +806,7 @@ export type EmailCampaignCreateWithoutCreatedByInput = {
   ctaLabel?: string | null
   ctaUrl?: string | null
   audience?: string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: string
   total?: number
   sentCount?: number
@@ -812,6 +829,7 @@ export type EmailCampaignUncheckedCreateWithoutCreatedByInput = {
   ctaUrl?: string | null
   templateId?: string | null
   audience?: string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: string
   total?: number
   sentCount?: number
@@ -862,6 +880,7 @@ export type EmailCampaignScalarWhereInput = {
   ctaUrl?: Prisma.StringNullableFilter<"EmailCampaign"> | string | null
   templateId?: Prisma.StringNullableFilter<"EmailCampaign"> | string | null
   audience?: Prisma.StringFilter<"EmailCampaign"> | string
+  contactFilter?: Prisma.JsonNullableFilter<"EmailCampaign">
   status?: Prisma.StringFilter<"EmailCampaign"> | string
   total?: Prisma.IntFilter<"EmailCampaign"> | number
   sentCount?: Prisma.IntFilter<"EmailCampaign"> | number
@@ -882,6 +901,7 @@ export type EmailCampaignCreateWithoutTemplateInput = {
   ctaLabel?: string | null
   ctaUrl?: string | null
   audience?: string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: string
   total?: number
   sentCount?: number
@@ -903,6 +923,7 @@ export type EmailCampaignUncheckedCreateWithoutTemplateInput = {
   ctaLabel?: string | null
   ctaUrl?: string | null
   audience?: string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: string
   total?: number
   sentCount?: number
@@ -950,6 +971,7 @@ export type EmailCampaignCreateWithoutRecipientsInput = {
   ctaLabel?: string | null
   ctaUrl?: string | null
   audience?: string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: string
   total?: number
   sentCount?: number
@@ -972,6 +994,7 @@ export type EmailCampaignUncheckedCreateWithoutRecipientsInput = {
   ctaUrl?: string | null
   templateId?: string | null
   audience?: string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: string
   total?: number
   sentCount?: number
@@ -1008,6 +1031,7 @@ export type EmailCampaignUpdateWithoutRecipientsInput = {
   ctaLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ctaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.IntFieldUpdateOperationsInput | number
   sentCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1030,6 +1054,7 @@ export type EmailCampaignUncheckedUpdateWithoutRecipientsInput = {
   ctaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.IntFieldUpdateOperationsInput | number
   sentCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1051,6 +1076,7 @@ export type EmailCampaignCreateManyCreatedByInput = {
   ctaUrl?: string | null
   templateId?: string | null
   audience?: string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: string
   total?: number
   sentCount?: number
@@ -1070,6 +1096,7 @@ export type EmailCampaignUpdateWithoutCreatedByInput = {
   ctaLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ctaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.IntFieldUpdateOperationsInput | number
   sentCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1092,6 +1119,7 @@ export type EmailCampaignUncheckedUpdateWithoutCreatedByInput = {
   ctaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.IntFieldUpdateOperationsInput | number
   sentCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1113,6 +1141,7 @@ export type EmailCampaignUncheckedUpdateManyWithoutCreatedByInput = {
   ctaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.IntFieldUpdateOperationsInput | number
   sentCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1132,6 +1161,7 @@ export type EmailCampaignCreateManyTemplateInput = {
   ctaLabel?: string | null
   ctaUrl?: string | null
   audience?: string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: string
   total?: number
   sentCount?: number
@@ -1152,6 +1182,7 @@ export type EmailCampaignUpdateWithoutTemplateInput = {
   ctaLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ctaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.IntFieldUpdateOperationsInput | number
   sentCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1173,6 +1204,7 @@ export type EmailCampaignUncheckedUpdateWithoutTemplateInput = {
   ctaLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ctaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.IntFieldUpdateOperationsInput | number
   sentCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1194,6 +1226,7 @@ export type EmailCampaignUncheckedUpdateManyWithoutTemplateInput = {
   ctaLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ctaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  contactFilter?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.IntFieldUpdateOperationsInput | number
   sentCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1246,6 +1279,7 @@ export type EmailCampaignSelect<ExtArgs extends runtime.Types.Extensions.Interna
   ctaUrl?: boolean
   templateId?: boolean
   audience?: boolean
+  contactFilter?: boolean
   status?: boolean
   total?: boolean
   sentCount?: boolean
@@ -1271,6 +1305,7 @@ export type EmailCampaignSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   ctaUrl?: boolean
   templateId?: boolean
   audience?: boolean
+  contactFilter?: boolean
   status?: boolean
   total?: boolean
   sentCount?: boolean
@@ -1294,6 +1329,7 @@ export type EmailCampaignSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   ctaUrl?: boolean
   templateId?: boolean
   audience?: boolean
+  contactFilter?: boolean
   status?: boolean
   total?: boolean
   sentCount?: boolean
@@ -1317,6 +1353,7 @@ export type EmailCampaignSelectScalar = {
   ctaUrl?: boolean
   templateId?: boolean
   audience?: boolean
+  contactFilter?: boolean
   status?: boolean
   total?: boolean
   sentCount?: boolean
@@ -1328,7 +1365,7 @@ export type EmailCampaignSelectScalar = {
   completedAt?: boolean
 }
 
-export type EmailCampaignOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "subject" | "preheader" | "heading" | "message" | "ctaLabel" | "ctaUrl" | "templateId" | "audience" | "status" | "total" | "sentCount" | "failedCount" | "lastError" | "createdById" | "createdAt" | "updatedAt" | "completedAt", ExtArgs["result"]["emailCampaign"]>
+export type EmailCampaignOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "subject" | "preheader" | "heading" | "message" | "ctaLabel" | "ctaUrl" | "templateId" | "audience" | "contactFilter" | "status" | "total" | "sentCount" | "failedCount" | "lastError" | "createdById" | "createdAt" | "updatedAt" | "completedAt", ExtArgs["result"]["emailCampaign"]>
 export type EmailCampaignInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   template?: boolean | Prisma.EmailCampaign$templateArgs<ExtArgs>
   createdBy?: boolean | Prisma.EmailCampaign$createdByArgs<ExtArgs>
@@ -1364,6 +1401,11 @@ export type $EmailCampaignPayload<ExtArgs extends runtime.Types.Extensions.Inter
      */
     templateId: string | null
     audience: string
+    /**
+     * Audience "contacts" : l'origine choisie, avec les titres des événements
+     * pour l'historique ({ source, events }, voir lib/email/campaign.js).
+     */
+    contactFilter: runtime.JsonValue | null
     status: string
     total: number
     sentCount: number
@@ -1808,6 +1850,7 @@ export interface EmailCampaignFieldRefs {
   readonly ctaUrl: Prisma.FieldRef<"EmailCampaign", 'String'>
   readonly templateId: Prisma.FieldRef<"EmailCampaign", 'String'>
   readonly audience: Prisma.FieldRef<"EmailCampaign", 'String'>
+  readonly contactFilter: Prisma.FieldRef<"EmailCampaign", 'Json'>
   readonly status: Prisma.FieldRef<"EmailCampaign", 'String'>
   readonly total: Prisma.FieldRef<"EmailCampaign", 'Int'>
   readonly sentCount: Prisma.FieldRef<"EmailCampaign", 'Int'>

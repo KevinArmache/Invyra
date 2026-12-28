@@ -59,6 +59,7 @@ export const ModelName = {
   TemplateVote: 'TemplateVote',
   EmailCampaign: 'EmailCampaign',
   EmailCampaignRecipient: 'EmailCampaignRecipient',
+  EmailOptout: 'EmailOptout',
   Event: 'Event',
   EventCollaborator: 'EventCollaborator',
   Guest: 'Guest',
@@ -188,6 +189,7 @@ export const EmailCampaignScalarFieldEnum = {
   ctaUrl: 'ctaUrl',
   templateId: 'templateId',
   audience: 'audience',
+  contactFilter: 'contactFilter',
   status: 'status',
   total: 'total',
   sentCount: 'sentCount',
@@ -216,6 +218,14 @@ export const EmailCampaignRecipientScalarFieldEnum = {
 } as const
 
 export type EmailCampaignRecipientScalarFieldEnum = (typeof EmailCampaignRecipientScalarFieldEnum)[keyof typeof EmailCampaignRecipientScalarFieldEnum]
+
+
+export const EmailOptoutScalarFieldEnum = {
+  email: 'email',
+  createdAt: 'createdAt'
+} as const
+
+export type EmailOptoutScalarFieldEnum = (typeof EmailOptoutScalarFieldEnum)[keyof typeof EmailOptoutScalarFieldEnum]
 
 
 export const EventScalarFieldEnum = {

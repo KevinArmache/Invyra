@@ -846,8 +846,8 @@
       }
     },
     "campaigns": {
-      "title": "E-mails aux utilisateurs",
-      "subtitle": "Annoncez un nouveau modèle ou une nouveauté à tous les comptes Invyra, ou écrivez à une seule personne.",
+      "title": "E-mails",
+      "subtitle": "Annoncez un nouveau modèle ou une nouveauté aux comptes Invyra, à une seule personne, ou aux contacts des invités selon leur événement d'origine.",
       "new": "Nouvel envoi",
       "history": "Envois précédents",
       "history_desc": "Les 100 derniers, du plus récent au plus ancien",
@@ -908,7 +908,7 @@
       "pending": "En attente",
       "failed": "Échecs",
       "skipped": "Ignorés",
-      "skipped_hint": "Désabonnés ou suspendus depuis le lancement",
+      "skipped_hint": "Désabonnés, suspendus ou supprimés depuis le lancement",
       "progress_label": "{done} sur {total}",
       "keep_open": "Gardez cette page ouverte pendant l'envoi.",
       "sending_now": "Envoi en cours…",
@@ -937,7 +937,16 @@
       "person_required": "Choisissez la personne à qui écrire.",
       "send_to_person": "Envoyer à {name}",
       "confirm_title_person": "Envoyer cet e-mail à {name} ?",
-      "confirm_body_person": "L'e-mail part dès votre confirmation. Vous suivrez son envoi sur la page suivante."
+      "confirm_body_person": "L'e-mail part dès votre confirmation. Vous suivrez son envoi sur la page suivante.",
+      "audience_contacts": "Contacts des invités",
+      "contacts_desc": "Chaque adresse reçoit l'e-mail une seule fois. Les personnes désabonnées sont exclues.",
+      "contacts_source": "Obtenus par",
+      "contacts_source_all": "Tous",
+      "contacts_events": "Événement d'origine",
+      "contacts_all_events": "Tous les événements",
+      "contacts_event_search": "Rechercher un événement",
+      "contacts_none": "Aucun contact joignable pour l'instant.",
+      "counting": "Calcul…"
     }
   },
   "common": {
@@ -1152,7 +1161,7 @@
     "seats_label": "Combien serez-vous ?",
     "submit": "Recevoir mon invitation",
     "submitting": "Préparation de votre invitation…",
-    "privacy": "Vos coordonnées sont transmises aux organisateurs et conservées par Invyra.",
+    "privacy": "Vos coordonnées sont transmises aux organisateurs et conservées par Invyra, qui peut vous écrire. Chaque e-mail permet de se désabonner.",
     "full_title": "Les inscriptions sont complètes",
     "full_desc": "Toutes les places de cette invitation sont prises. Contactez l'organisateur si vous pensez qu'il s'agit d'une erreur.",
     "closed_title": "Ce lien n'est plus actif",
@@ -1815,6 +1824,7 @@
     "resubscribed_title": "Réabonnement confirmé",
     "resubscribed_desc": "L'adresse {email} recevra de nouveau les nouveautés d'Invyra.",
     "events_note": "Les e-mails liés à vos événements, comme les réponses de vos invités, ne sont pas concernés.",
+    "invitations_note": "Vos invitations et vos billets d'entrée ne sont pas concernés.",
     "settings_link": "Gérer mes préférences",
     "home": "Retour à l'accueil"
   },

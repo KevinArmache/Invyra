@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import {
   getAnnounceableTemplates,
   getAudienceCounts,
+  getContactAudience,
   getRecipient,
 } from "@/app/actions/campaign";
 import { getTranslations } from "@/lib/i18n/server";
@@ -17,16 +18,19 @@ export async function generateMetadata() {
 }
 
 /**
- * Rédaction d'un e-mail aux utilisateurs, à tous ou à une personne.
+ * Rédaction d'un e-mail aux utilisateurs (à tous ou à une personne) ou aux
+ * contacts invités.
  * `?template=<id>` arrive de la galerie (« Annoncer par e-mail ») : le
  * modèle est déjà choisi. `?user=<id>` arrive de la liste des utilisateurs :
- * le destinataire est déjà choisi.
+ * le destinataire est déjà choisi. `?audience=contacts` arrive du répertoire
+ * des contacts.
  */
 export default async function NewEmailPage({ searchParams }) {
-  const { template, user } = await searchParams;
-  const [templates, audienceCounts, recipient, { t }] = await Promise.all([
+  const { template, user, audience } = await searchParams;
+  const [templates, audienceCounts, contactAudience, recipient, { t }] = await Promise.all([
     getAnnounceableTemplates(),
     getAudienceCounts(),
+    getContactAudience(),
     typeof user === "string" ? getRecipient(user) : null,
     getTranslations(),
   ]);
@@ -49,6 +53,8 @@ export default async function NewEmailPage({ searchParams }) {
       <CampaignComposer
         templates={templates}
         audienceCounts={audienceCounts}
+        contactAudience={contactAudience}
+        initialAudience={audience === "contacts" ? "contacts" : "all"}
         initialTemplateId={typeof template === "string" ? template : ""}
         initialRecipient={recipient}
       />

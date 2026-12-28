@@ -1,8 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AtSign, Eye, LayoutTemplate, Loader2, PenLine, Send, UserRound } from "lucide-react";
+import {
+  AtSign,
+  ContactRound,
+  Eye,
+  LayoutTemplate,
+  Loader2,
+  PenLine,
+  Send,
+  UserRound,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -34,8 +43,14 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Panel } from "@/components/shell/primitives";
-import { launchCampaign, previewCampaign, sendCampaignTest } from "@/app/actions/campaign";
+import {
+  countContacts,
+  launchCampaign,
+  previewCampaign,
+  sendCampaignTest,
+} from "@/app/actions/campaign";
 import { CAMPAIGN_LIMITS, GROUP_AUDIENCES, templateAnnouncement } from "@/lib/email/campaign";
+import ContactOriginPicker from "@/components/admin/emails/ContactOriginPicker";
 import RecipientPicker, { canReceive } from "@/components/admin/emails/RecipientPicker";
 import { useTranslation } from "@/lib/i18n/Context";
 
@@ -94,6 +109,9 @@ function Choice({ active, onSelect, children, className = "" }) {
  *
  * @param {Array<{id: string, name: string, category: string|null}>} props.templates  modèles publics
  * @param {{all: number, free: number, premium: number}} props.audienceCounts
+ * @param {{total: number, origins: object[]}} props.contactAudience  contacts
+ *   invités joignables et leurs événements (voir getContactAudience)
+ * @param {"all"|"contacts"} [props.initialAudience]
  * @param {string} [props.initialTemplateId]  modèle choisi depuis la galerie
  * @param {object|null} [props.initialRecipient]  personne choisie depuis la
  *   liste des utilisateurs (audience « une personne »)
@@ -101,6 +119,8 @@ function Choice({ active, onSelect, children, className = "" }) {
 export default function CampaignComposer({
   templates,
   audienceCounts,
+  contactAudience,
+  initialAudience = "all",
   initialTemplateId,
   initialRecipient,
 }) {
@@ -115,7 +135,11 @@ export default function CampaignComposer({
   const [fields, setFields] = useState(() =>
     initialTemplate ? templateAnnouncement(initialTemplate) : EMPTY_FIELDS,
   );
-  const [audience, setAudience] = useState(initialRecipient ? "user" : "all");
+  const [audience, setAudience] = useState(initialRecipient ? "user" : initialAudience);
+  // Origine des contacts, et combien elle en compte (null : en cours de calcul).
+  const [contactFilter, setContactFilter] = useState({ source: null, origins: [] });
+  const [contactCount, setContactCount] = useState(contactAudience.total);
+  const countRequest = useRef(0);
   // Un compte désabonné n'est pas retenu : le sélecteur le montre, grisé,
   // avec la raison (sa recherche part de son adresse).
   const [recipient, setRecipient] = useState(
@@ -126,7 +150,11 @@ export default function CampaignComposer({
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const toPerson = audience === "user";
-  const count = toPerson ? (recipient ? 1 : 0) : (audienceCounts[audience] ?? 0);
+  const toContacts = audience === "contacts";
+  let count = audienceCounts[audience] ?? 0;
+  if (toPerson) count = recipient ? 1 : 0;
+  if (toContacts) count = contactCount ?? 0;
+  const counting = toContacts && contactCount === null;
   const personName = recipient ? recipient.name || recipient.email : "";
   const ready = Boolean(
     fields.subject.trim() && fields.heading.trim() && fields.message.trim(),
@@ -137,7 +165,24 @@ export default function CampaignComposer({
     templateId: kind === "template" ? templateId : "",
     audience,
     recipientId: toPerson ? (recipient?.id ?? "") : "",
+    contactFilter: toContacts ? contactFilter : null,
   };
+
+  // Le nombre vient du serveur : une adresse peut avoir plusieurs fiches, les
+  // totaux des événements ne s'additionnent pas. Seule la dernière réponse compte.
+  async function chooseContacts(next) {
+    const request = ++countRequest.current;
+    setContactFilter(next);
+    setContactCount(null);
+    try {
+      const value = await countContacts(next);
+      if (request === countRequest.current) setContactCount(value);
+    } catch {
+      if (request !== countRequest.current) return;
+      setContactCount(0);
+      toast.error(t("common.error"));
+    }
+  }
 
   function update(name) {
     return (event) => setFields((current) => ({ ...current, [name]: event.target.value }));
@@ -350,7 +395,9 @@ export default function CampaignComposer({
         <Panel
           delay={260}
           title={t("portal.campaigns.audience_title")}
-          description={t("portal.campaigns.audience_desc")}
+          description={t(
+            toContacts ? "portal.campaigns.contacts_desc" : "portal.campaigns.audience_desc",
+          )}
         >
           <div className="space-y-5 p-5">
             <div
@@ -380,7 +427,26 @@ export default function CampaignComposer({
                 <span>{t("portal.campaigns.audience_user")}</span>
                 <AtSign className="h-3.5 w-3.5 text-ink-400" aria-hidden="true" />
               </Choice>
+              <Choice
+                active={toContacts}
+                onSelect={() => setAudience("contacts")}
+                className="flex w-full items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 text-left text-sm"
+              >
+                <span>{t("portal.campaigns.audience_contacts")}</span>
+                <span data-numeric className="inline-flex items-center gap-1 text-ink-400">
+                  <ContactRound className="h-3.5 w-3.5" aria-hidden="true" />
+                  {contactAudience.total}
+                </span>
+              </Choice>
             </div>
+
+            {toContacts && (
+              <ContactOriginPicker
+                origins={contactAudience.origins}
+                value={contactFilter}
+                onChange={chooseContacts}
+              />
+            )}
 
             {toPerson ? (
               <RecipientPicker
@@ -427,13 +493,17 @@ export default function CampaignComposer({
                 type="button"
                 className="group"
                 onClick={() => setConfirmOpen(true)}
-                disabled={!ready || busy || count === 0}
+                disabled={!ready || busy || counting || count === 0}
               >
-                <Send className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-                {sendLabel}
+                {counting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                )}
+                {counting ? t("portal.campaigns.counting") : sendLabel}
               </Button>
 
-              {count === 0 && (
+              {count === 0 && !counting && (
                 <p className="text-xs text-caution">
                   {t(toPerson ? "portal.campaigns.person_required" : "portal.campaigns.no_recipients")}
                 </p>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 
 import { getCampaign } from "@/app/actions/campaign";
+import { describeContactFilter } from "@/lib/email/campaign";
 import { getTranslations } from "@/lib/i18n/server";
 import { Button } from "@/components/ui/button";
 import { PageHeader, Panel } from "@/components/shell/primitives";
@@ -104,6 +105,11 @@ export default async function CampaignPage({ params, searchParams }) {
           <dl className="space-y-4 p-5 text-sm">
             <Detail label={t("portal.campaigns.audience")}>
               {t(`portal.campaigns.audience_${campaign.audience}`)}
+              {campaign.audience === "contacts" && (
+                <span className="mt-0.5 block text-xs wrap-break-word text-ink-400">
+                  {describeContactFilter(campaign.contactFilter, t)}
+                </span>
+              )}
               {campaign.audience === "user" && campaign.recipients[0] && (
                 <span className="mt-0.5 block truncate text-xs text-ink-400">
                   {campaign.recipients[0].name

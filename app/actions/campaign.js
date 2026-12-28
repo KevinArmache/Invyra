@@ -4,13 +4,20 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/app/actions/auth";
 import { buildAnnouncementEmail } from "@/lib/email/announcement-email";
 import {
+  countContactRecipients,
+  findContactRecipients,
+  findReachableContacts,
+  getContactOrigins,
+} from "@/lib/email/contact-audience";
+import {
   GROUP_AUDIENCES,
   TECHNICAL_EMAIL_DOMAIN,
   normalizeCampaignInput,
+  normalizeContactFilter,
   recipientsWhere,
 } from "@/lib/email/campaign";
 import { sendMail } from "@/lib/email/transport";
-import { unsubscribeHeaders, unsubscribeUrl } from "@/lib/email/unsubscribe";
+import { contactSubject, unsubscribeHeaders, unsubscribeUrl } from "@/lib/email/unsubscribe";
 import { translate } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/server";
 import { PUBLIC_TEMPLATE_WHERE } from "@/lib/landing/data";
@@ -19,7 +26,8 @@ import { toEditableConfig } from "@/lib/templates/validation";
 
 // ──────────────────────────────────────────────
 // E-mails d'annonce : un admin écrit à tous les utilisateurs (nouveau
-// modèle, nouveauté). Chaque action commence par requireAdmin() : une server
+// modèle, nouveauté), ou aux contacts invités, choisis selon leur origine
+// (lib/email/contact-audience.js). Chaque action commence par requireAdmin() : une server
 // action est appelable depuis n'importe quel navigateur.
 //
 // L'envoi part par lots, appelés l'un après l'autre par la page d'envoi
@@ -87,6 +95,11 @@ async function templateForEmail(templateId) {
   };
 }
 
+/**
+ * @param {object} recipient  `subject` : qui le lien de désabonnement
+ *   désigne (voir lib/email/unsubscribe.js) ; `eventTitle` : pour un contact
+ *   invité, l'événement d'où vient son adresse
+ */
 function emailFor(campaign, template, recipient) {
   return buildAnnouncementEmail({
     name: recipient.name,
@@ -98,7 +111,8 @@ function emailFor(campaign, template, recipient) {
     ctaLabel: campaign.ctaLabel,
     ctaUrl: campaign.ctaUrl,
     template,
-    unsubscribeUrl: unsubscribeUrl(recipient.userId),
+    unsubscribeUrl: unsubscribeUrl(recipient.subject),
+    eventTitle: recipient.eventTitle,
   });
 }
 
@@ -134,6 +148,25 @@ export async function getAudienceCounts() {
   return Object.fromEntries(
     GROUP_AUDIENCES.map((audience, index) => [audience, counts[index]]),
   );
+}
+
+/**
+ * Les contacts invités à qui l'on peut écrire : combien, et de quels
+ * événements ils viennent.
+ */
+export async function getContactAudience() {
+  await requireAdmin();
+  const [total, origins] = await Promise.all([
+    countContactRecipients(normalizeContactFilter()),
+    getContactOrigins(),
+  ]);
+  return { total, origins };
+}
+
+/** Nombre de contacts d'une origine, pendant que l'admin la choisit. */
+export async function countContacts(filter) {
+  await requireAdmin();
+  return countContactRecipients(normalizeContactFilter(filter));
 }
 
 /** Ce que le choix d'un destinataire montre d'un compte. */
@@ -192,17 +225,32 @@ export async function getAnnounceableTemplates() {
 }
 
 /**
- * Rendu de l'e-mail tel que le recevra l'admin, pour l'aperçu. L'audience
- * n'y change rien : l'aperçu marche avant d'avoir choisi un destinataire.
+ * L'admin en destinataire de l'aperçu et du test. Pour un e-mail aux
+ * contacts, le pied de page est le leur, avec un des événements choisis.
+ */
+async function adminRecipient(session, input) {
+  const recipient = { subject: session.userId, email: session.email, name: session.name };
+  if (input?.audience !== "contacts") return recipient;
+  const [origin] = await chosenOrigins(normalizeContactFilter(input.contactFilter));
+  return { ...recipient, eventTitle: origin?.title };
+}
+
+/** Les événements d'un filtre de contacts ; tous, sans choix. */
+async function chosenOrigins({ origins }) {
+  const available = await getContactOrigins();
+  return origins.length > 0
+    ? available.filter((origin) => origins.includes(origin.key))
+    : available;
+}
+
+/**
+ * Rendu de l'e-mail tel que le recevra l'admin, pour l'aperçu. Il marche
+ * avant d'avoir choisi un destinataire.
  */
 export async function previewCampaign(input) {
   const session = await requireAdmin();
   const { campaign, template } = await prepare({ ...input, audience: "all" });
-  const { subject, html } = emailFor(campaign, template, {
-    userId: session.userId,
-    email: session.email,
-    name: session.name,
-  });
+  const { subject, html } = emailFor(campaign, template, await adminRecipient(session, input));
   return { subject, html };
 }
 
@@ -210,8 +258,11 @@ export async function previewCampaign(input) {
 export async function sendCampaignTest(input) {
   const session = await requireAdmin();
   const { campaign, template } = await prepare({ ...input, audience: "all" });
-  const recipient = { userId: session.userId, email: session.email, name: session.name };
-  const { subject, text, html } = emailFor(campaign, template, recipient);
+  const { subject, text, html } = emailFor(
+    campaign,
+    template,
+    await adminRecipient(session, input),
+  );
 
   await sendMail({
     to: session.email,
@@ -225,46 +276,64 @@ export async function sendCampaignTest(input) {
 
 // ─── Envoi ───────────────────────────────────────────────────────────────────
 
+/** Message quand une audience est vide. */
+const NOBODY = {
+  user: "Cette personne ne reçoit pas les nouveautés d'Invyra : elle s'est désabonnée ou son compte est suspendu.",
+  contacts: "Aucun contact joignable ne correspond à cette origine.",
+};
+
+/** Destinataires d'un envoi. `userId` est vide pour un contact invité. */
+async function findRecipients(audience, { recipientId, contactFilter }) {
+  if (audience === "contacts") return findContactRecipients(contactFilter);
+
+  const users = await prisma.user.findMany({
+    where: recipientsWhere(audience, recipientId),
+    select: { id: true, email: true, name: true },
+    orderBy: { createdAt: "asc" },
+  });
+  return users.map(({ id, email, name }) => ({ userId: id, email, name }));
+}
+
 /**
- * Crée l'envoi et fige ses destinataires : un compte créé pendant l'envoi
- * n'y entre pas, et chaque destinataire n'y figure qu'une fois.
+ * Crée l'envoi et fige ses destinataires : un compte ou un contact ajouté
+ * pendant l'envoi n'y entre pas, et chaque destinataire n'y figure qu'une
+ * fois.
  */
 export async function launchCampaign(input) {
   const session = await requireAdmin();
   const {
-    campaign: { recipientId, ...campaign },
+    campaign: { recipientId, contactFilter, ...campaign },
   } = await prepare(input);
 
-  const users = await prisma.user.findMany({
-    where: recipientsWhere(campaign.audience, recipientId),
-    select: { id: true, email: true, name: true },
-    orderBy: { createdAt: "asc" },
-  });
-  if (users.length === 0) {
+  const recipients = await findRecipients(campaign.audience, { recipientId, contactFilter });
+  if (recipients.length === 0) {
     throw new Error(
-      campaign.audience === "user"
-        ? "Cette personne ne reçoit pas les nouveautés d'Invyra : elle s'est désabonnée ou son compte est suspendu."
-        : "Aucun utilisateur ne correspond à cette audience.",
+      NOBODY[campaign.audience] ?? "Aucun utilisateur ne correspond à cette audience.",
     );
   }
+  // Les titres sont gardés, pas les clés : l'historique reste lisible même si
+  // l'événement est supprimé.
+  const origin = contactFilter && {
+    source: contactFilter.source,
+    events:
+      contactFilter.origins.length > 0
+        ? (await chosenOrigins(contactFilter)).map(({ title }) => title)
+        : [],
+  };
 
   const created = await prisma.$transaction(async (tx) => {
     const row = await tx.emailCampaign.create({
       data: {
         ...campaign,
+        ...(origin && { contactFilter: origin }),
         status: "sending",
-        total: users.length,
+        total: recipients.length,
         createdById: session.userId,
       },
       select: { id: true },
     });
     await tx.emailCampaignRecipient.createMany({
-      data: users.map((user) => ({
-        campaignId: row.id,
-        userId: user.id,
-        email: user.email,
-        name: user.name,
-      })),
+      data: recipients.map((recipient) => ({ ...recipient, campaignId: row.id })),
       skipDuplicates: true,
     });
     return row;
@@ -303,6 +372,11 @@ export async function sendCampaignBatch(campaignId) {
       include: { user: { select: { marketingEmails: true, suspended: true } } },
     });
 
+    const toContacts = campaign.audience === "contacts";
+    const contacts = toContacts
+      ? await findReachableContacts(batch.map((recipient) => recipient.email))
+      : null;
+
     for (const recipient of batch) {
       // Réservation : si un autre onglet a pris ce destinataire entre-temps,
       // son état ou sa date ont changé et rien n'est mis à jour.
@@ -315,7 +389,11 @@ export async function sendCampaignBatch(campaignId) {
 
       // Désabonné, suspendu ou supprimé depuis le lancement : on n'écrit pas.
       const { user } = recipient;
-      if (!user || !user.marketingEmails || user.suspended) {
+      const contact = contacts?.get(recipient.email);
+      const reachable = toContacts
+        ? Boolean(contact)
+        : Boolean(user && user.marketingEmails && !user.suspended);
+      if (!reachable) {
         await prisma.emailCampaignRecipient.update({
           where: { id: recipient.id },
           data: { status: "skipped" },
@@ -323,14 +401,20 @@ export async function sendCampaignBatch(campaignId) {
         continue;
       }
 
-      const { subject, text, html } = emailFor(campaign, template, recipient);
+      const unsubscribeSubject = toContacts ? contactSubject(recipient.id) : recipient.userId;
+      const { subject, text, html } = emailFor(campaign, template, {
+        subject: unsubscribeSubject,
+        email: recipient.email,
+        name: recipient.name,
+        eventTitle: contact?.eventTitle,
+      });
       try {
         await sendMail({
           to: recipient.email,
           subject,
           text,
           html,
-          headers: unsubscribeHeaders(recipient.userId),
+          headers: unsubscribeHeaders(unsubscribeSubject),
         });
         await prisma.emailCampaignRecipient.update({
           where: { id: recipient.id },
@@ -422,6 +506,7 @@ export async function getCampaigns() {
       id: true,
       subject: true,
       audience: true,
+      contactFilter: true,
       status: true,
       total: true,
       sentCount: true,

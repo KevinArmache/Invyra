@@ -17,7 +17,8 @@ import type * as Prisma from "../internal/prismaNamespace"
  * E-mail et téléphone de chaque invité, conservés par Invyra (voir
  * lib/guests/contacts.js). Contrairement à Guest, une fiche survit à la
  * suppression de l'invité, de l'événement et du compte de l'hôte.
- * Conservation seulement : aucun envoi ne lit cette table.
+ * Un admin peut leur écrire depuis Admin › E-mails (voir
+ * lib/email/contact-audience.js), sauf aux adresses de EmailOptout.
  */
 export type ContactModel = runtime.Types.Result.DefaultSelection<Prisma.$ContactPayload>
 

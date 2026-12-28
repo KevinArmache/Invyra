@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { prisma } from "@/lib/prisma";
-import { verifyUnsubscribeToken } from "@/lib/email/unsubscribe";
+import { setSubscription } from "@/lib/email/subscription";
 
 /**
  * Désabonnement en un clic (RFC 8058) : la messagerie (Gmail, Yahoo, Apple
@@ -11,15 +10,9 @@ import { verifyUnsubscribeToken } from "@/lib/email/unsubscribe";
  */
 export async function POST(request) {
   const token = new URL(request.url).searchParams.get("token");
-  const userId = verifyUnsubscribeToken(token);
-  if (!userId) {
+  if (!(await setSubscription(token, false))) {
     return NextResponse.json({ error: "Lien de désabonnement invalide" }, { status: 400 });
   }
-
-  await prisma.user.updateMany({
-    where: { id: userId },
-    data: { marketingEmails: false },
-  });
   return NextResponse.json({ success: true });
 }
 

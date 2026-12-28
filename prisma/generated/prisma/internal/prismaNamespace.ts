@@ -392,6 +392,7 @@ export const ModelName = {
   TemplateVote: 'TemplateVote',
   EmailCampaign: 'EmailCampaign',
   EmailCampaignRecipient: 'EmailCampaignRecipient',
+  EmailOptout: 'EmailOptout',
   Event: 'Event',
   EventCollaborator: 'EventCollaborator',
   Guest: 'Guest',
@@ -413,7 +414,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "template" | "templateVote" | "emailCampaign" | "emailCampaignRecipient" | "event" | "eventCollaborator" | "guest" | "contact" | "guestbookMessage" | "eventPhoto"
+    modelProps: "user" | "session" | "account" | "verification" | "template" | "templateVote" | "emailCampaign" | "emailCampaignRecipient" | "emailOptout" | "event" | "eventCollaborator" | "guest" | "contact" | "guestbookMessage" | "eventPhoto"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1009,6 +1010,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    EmailOptout: {
+      payload: Prisma.$EmailOptoutPayload<ExtArgs>
+      fields: Prisma.EmailOptoutFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmailOptoutFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOptoutPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmailOptoutFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOptoutPayload>
+        }
+        findFirst: {
+          args: Prisma.EmailOptoutFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOptoutPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmailOptoutFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOptoutPayload>
+        }
+        findMany: {
+          args: Prisma.EmailOptoutFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOptoutPayload>[]
+        }
+        create: {
+          args: Prisma.EmailOptoutCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOptoutPayload>
+        }
+        createMany: {
+          args: Prisma.EmailOptoutCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmailOptoutCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOptoutPayload>[]
+        }
+        delete: {
+          args: Prisma.EmailOptoutDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOptoutPayload>
+        }
+        update: {
+          args: Prisma.EmailOptoutUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOptoutPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmailOptoutDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmailOptoutUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmailOptoutUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOptoutPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmailOptoutUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOptoutPayload>
+        }
+        aggregate: {
+          args: Prisma.EmailOptoutAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmailOptout>
+        }
+        groupBy: {
+          args: Prisma.EmailOptoutGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmailOptoutGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmailOptoutCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmailOptoutCountAggregateOutputType> | number
+        }
+      }
+    }
     Event: {
       payload: Prisma.$EventPayload<ExtArgs>
       fields: Prisma.EventFieldRefs
@@ -1597,6 +1672,7 @@ export const EmailCampaignScalarFieldEnum = {
   ctaUrl: 'ctaUrl',
   templateId: 'templateId',
   audience: 'audience',
+  contactFilter: 'contactFilter',
   status: 'status',
   total: 'total',
   sentCount: 'sentCount',
@@ -1625,6 +1701,14 @@ export const EmailCampaignRecipientScalarFieldEnum = {
 } as const
 
 export type EmailCampaignRecipientScalarFieldEnum = (typeof EmailCampaignRecipientScalarFieldEnum)[keyof typeof EmailCampaignRecipientScalarFieldEnum]
+
+
+export const EmailOptoutScalarFieldEnum = {
+  email: 'email',
+  createdAt: 'createdAt'
+} as const
+
+export type EmailOptoutScalarFieldEnum = (typeof EmailOptoutScalarFieldEnum)[keyof typeof EmailOptoutScalarFieldEnum]
 
 
 export const EventScalarFieldEnum = {
@@ -1995,6 +2079,7 @@ export type GlobalOmitConfig = {
   templateVote?: Prisma.TemplateVoteOmit
   emailCampaign?: Prisma.EmailCampaignOmit
   emailCampaignRecipient?: Prisma.EmailCampaignRecipientOmit
+  emailOptout?: Prisma.EmailOptoutOmit
   event?: Prisma.EventOmit
   eventCollaborator?: Prisma.EventCollaboratorOmit
   guest?: Prisma.GuestOmit

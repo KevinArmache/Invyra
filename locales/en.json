@@ -846,8 +846,8 @@
       }
     },
     "campaigns": {
-      "title": "Emails to users",
-      "subtitle": "Announce a new template or a new feature to every Invyra account, or write to a single person.",
+      "title": "Emails",
+      "subtitle": "Announce a new template or a new feature to Invyra accounts, to a single person, or to guest contacts by source event.",
       "new": "New email",
       "history": "Previous emails",
       "history_desc": "The last 100, newest first",
@@ -908,7 +908,7 @@
       "pending": "Pending",
       "failed": "Failed",
       "skipped": "Skipped",
-      "skipped_hint": "Unsubscribed or suspended since launch",
+      "skipped_hint": "Unsubscribed, suspended or deleted since launch",
       "progress_label": "{done} of {total}",
       "keep_open": "Keep this page open while sending.",
       "sending_now": "Sending…",
@@ -937,7 +937,16 @@
       "person_required": "Pick the person to write to.",
       "send_to_person": "Send to {name}",
       "confirm_title_person": "Send this email to {name}?",
-      "confirm_body_person": "The email goes out as soon as you confirm. You can follow it on the next page."
+      "confirm_body_person": "The email goes out as soon as you confirm. You can follow it on the next page.",
+      "audience_contacts": "Guest contacts",
+      "contacts_desc": "Each address receives the email only once. People who unsubscribed are left out.",
+      "contacts_source": "Obtained by",
+      "contacts_source_all": "All",
+      "contacts_events": "Source event",
+      "contacts_all_events": "All events",
+      "contacts_event_search": "Search for an event",
+      "contacts_none": "No reachable contacts yet.",
+      "counting": "Counting…"
     }
   },
   "common": {
@@ -1152,7 +1161,7 @@
     "seats_label": "How many of you?",
     "submit": "Get my invitation",
     "submitting": "Preparing your invitation…",
-    "privacy": "Your details are shared with the hosts and kept by Invyra.",
+    "privacy": "Your details are shared with the hosts and kept by Invyra, which may write to you. You can unsubscribe from any email.",
     "full_title": "Registrations are full",
     "full_desc": "All the places for this invitation have been taken. Contact the host if you think this is a mistake.",
     "closed_title": "This link is no longer active",
@@ -1815,6 +1824,7 @@
     "resubscribed_title": "You are subscribed again",
     "resubscribed_desc": "The address {email} will receive Invyra news again.",
     "events_note": "Emails about your events, such as your guests' replies, are not affected.",
+    "invitations_note": "Your invitations and entry tickets are not affected.",
     "settings_link": "Manage my preferences",
     "home": "Back to home"
   },

@@ -1,5 +1,6 @@
 import Form from "next/form";
-import { Search } from "lucide-react";
+import Link from "next/link";
+import { Mail, Search } from "lucide-react";
 
 import { getContactsAdmin } from "@/app/actions/admin";
 import { getTranslations } from "@/lib/i18n/server";
@@ -33,7 +34,19 @@ export default async function AdminContactsPage({ searchParams }) {
         subtitle={t(
           query ? "portal.admin.contacts_found" : "portal.admin.contacts_count",
         ).replace("{count}", String(total))}
-        action={total > 0 ? <ExportContactsButton query={query} /> : null}
+        action={
+          total > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              <ExportContactsButton query={query} />
+              <Button asChild>
+                <Link href="/admin/emails/new?audience=contacts">
+                  <Mail />
+                  {t("portal.admin.send_email")}
+                </Link>
+              </Button>
+            </div>
+          ) : null
+        }
       />
 
       <Form
