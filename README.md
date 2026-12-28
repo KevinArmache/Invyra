@@ -53,6 +53,8 @@ les administrateurs.
 **Administration** (`/admin`)
 
 - Utilisateurs (rôle, formule, suspension) et ensemble des événements.
+- Contacts : e-mail et téléphone de chaque invité, avec l'événement où ils
+  ont été obtenus ; recherche, export CSV, suppression d'une fiche.
 - Les admins créent et modifient aussi les modèles en code, depuis
   *Modèles* dans l'espace connecté.
 
@@ -235,6 +237,23 @@ L'accueil (`app/actions/checkin.js`, `components/checkin/CheckInStation.jsx`) :
   par la base : deux agents qui scannent le même billet en même temps ne la
   comptent qu'une fois.
 - `qr-scanner` n'est chargé qu'à l'ouverture de la caméra.
+
+### Répertoire des contacts
+
+L'e-mail et le téléphone de chaque invité, ajouté par l'hôte, importé en CSV
+ou inscrit par le lien unique, sont copiés dans la table `contacts`
+(`recordContact`, `lib/guests/contacts.js`), dans la même transaction que
+l'invité. Tout nouveau code qui crée un invité ou change ses coordonnées doit
+l'appeler aussi.
+
+- Une fiche survit à la suppression de l'invité, de l'événement et du compte
+  de l'hôte. Elle garde l'événement où le contact a été obtenu
+  (`eventId`, plus son titre et sa date copiés).
+- Une fiche par couple e-mail et numéro ; un numéro est comparé sur ses neuf
+  derniers chiffres. Une coordonnée n'est jamais écrasée par une autre.
+- Conservation seulement : aucun envoi ne lit cette table. Le formulaire du
+  lien unique l'annonce (`join.privacy`) ; un autre usage demande de changer
+  ce texte et de recueillir l'accord des invités.
 
 ### Itinéraire et cartes
 
@@ -489,6 +508,8 @@ node --env-file=.env prisma/scripts/apply-sql.mjs prisma/migrations-sql/008-temp
 | `006-event-photo-videos.sql` | Vidéos des invités |
 | `007-event-itinerary.sql` | Itinéraire de l'événement |
 | `008-template-feedback.sql` | J'aime / je n'aime pas sur les modèles |
+| `014-contacts.sql` | Répertoire des contacts invités, à appliquer avant le déploiement |
+| `015-contacts-backfill.sql` | Reprise des invités existants, une seule fois, après le déploiement |
 
 Pour une nouvelle évolution : modifiez `schema.prisma`, écrivez le fichier
 SQL suivant en le rendant rejouable, appliquez-le, puis relancez

@@ -77,6 +77,14 @@ export type EventCollaborator = Prisma.EventCollaboratorModel
  */
 export type Guest = Prisma.GuestModel
 /**
+ * Model Contact
+ * E-mail et téléphone de chaque invité, conservés par Invyra (voir
+ * lib/guests/contacts.js). Contrairement à Guest, une fiche survit à la
+ * suppression de l'invité, de l'événement et du compte de l'hôte.
+ * Conservation seulement : aucun envoi ne lit cette table.
+ */
+export type Contact = Prisma.ContactModel
+/**
  * Model GuestbookMessage
  * 
  */

@@ -1,6 +1,12 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import {
+  CONTACT_SELECT,
+  cleanContactQuery,
+  contactView,
+  contactsWhere,
+} from "@/lib/guests/contacts";
 import { requireAdmin, getSession } from "./auth";
 
 // ─── Gestion des utilisateurs (Admin seulement) ──────────────────────────────
@@ -129,6 +135,51 @@ export async function getEventOwnerAdmin(eventId) {
   });
   return event?.user ?? null;
 }
+
+// ─── Répertoire des contacts (Admin seulement) ───────────────────────────────
+
+const CONTACTS_PER_PAGE = 50;
+
+/**
+ * Une page du répertoire des contacts invités (voir lib/guests/contacts.js),
+ * les plus récents d'abord. Une page hors limites ramène à la dernière.
+ */
+export async function getContactsAdmin({ query, page } = {}) {
+  await requireAdmin();
+  const where = contactsWhere(query);
+  const total = await prisma.contact.count({ where });
+  const pageCount = Math.max(1, Math.ceil(total / CONTACTS_PER_PAGE));
+  const current = Math.min(Math.max(1, Math.trunc(Number(page)) || 1), pageCount);
+
+  const contacts = await prisma.contact.findMany({
+    where,
+    select: CONTACT_SELECT,
+    // `id` départage les fiches créées au même instant (import CSV) : sans
+    // lui, une fiche pourrait apparaître sur deux pages.
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    skip: (current - 1) * CONTACTS_PER_PAGE,
+    take: CONTACTS_PER_PAGE,
+  });
+  return {
+    contacts: contacts.map(contactView),
+    total,
+    page: current,
+    pageCount,
+    query: cleanContactQuery(query),
+  };
+}
+
+/**
+ * Efface une fiche, par exemple à la demande de la personne. L'invité, s'il
+ * existe encore, reste dans la liste de son événement.
+ */
+export async function deleteContactAdmin(contactId) {
+  await requireAdmin();
+  await prisma.contact.deleteMany({ where: { id: String(contactId) } });
+  return { success: true };
+}
+
+// ─── Chiffres de la plateforme (Admin seulement) ─────────────────────────────
 
 export async function getAdminStats() {
   await requireAdmin();

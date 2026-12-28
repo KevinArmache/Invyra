@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   BarChart3,
   Calendar,
+  ContactRound,
   LayoutDashboard,
   LayoutTemplate,
   Mail,
@@ -57,6 +58,7 @@ export const ADMIN_NAVIGATION = [
   },
   { href: "/admin/users", icon: Users, key: "portal.admin.users" },
   { href: "/admin/events", icon: Calendar, key: "portal.admin.events" },
+  { href: "/admin/contacts", icon: ContactRound, key: "portal.admin.contacts" },
   { href: "/admin/emails", icon: Mail, key: "portal.admin.emails" },
 ];
 

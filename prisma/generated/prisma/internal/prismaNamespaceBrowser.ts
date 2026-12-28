@@ -62,6 +62,7 @@ export const ModelName = {
   Event: 'Event',
   EventCollaborator: 'EventCollaborator',
   Guest: 'Guest',
+  Contact: 'Contact',
   GuestbookMessage: 'GuestbookMessage',
   EventPhoto: 'EventPhoto'
 } as const
@@ -289,6 +290,23 @@ export const GuestScalarFieldEnum = {
 } as const
 
 export type GuestScalarFieldEnum = (typeof GuestScalarFieldEnum)[keyof typeof GuestScalarFieldEnum]
+
+
+export const ContactScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  phone: 'phone',
+  phoneKey: 'phoneKey',
+  source: 'source',
+  eventId: 'eventId',
+  eventTitle: 'eventTitle',
+  eventDate: 'eventDate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContactScalarFieldEnum = (typeof ContactScalarFieldEnum)[keyof typeof ContactScalarFieldEnum]
 
 
 export const GuestbookMessageScalarFieldEnum = {

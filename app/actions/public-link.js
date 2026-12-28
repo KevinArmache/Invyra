@@ -10,6 +10,7 @@ import { getSession, isEventOwnerOrAdmin } from "@/app/actions/auth";
 import { getMyCollaboratorRole } from "@/app/actions/collaborator";
 import { deliverInvitationEmail } from "@/lib/email/guest-invitation";
 import { hasGuestCapacity, isLinkFull } from "@/lib/guests/capacity";
+import { recordContact } from "@/lib/guests/contacts";
 import { guestListUrl, newGuestListToken } from "@/lib/guests/guest-list";
 import {
   findPublicEvent,
@@ -319,7 +320,7 @@ export async function joinEvent(_previousState, formData) {
       await tx.$queryRaw`SELECT 1 FROM "events" WHERE "id" = ${found.id} FOR UPDATE`;
       if (await isLinkFull(found.id, found.maxGuests, tx)) return null;
 
-      return tx.guest.create({
+      const created = await tx.guest.create({
         data: {
           eventId: found.id,
           name,
@@ -332,6 +333,8 @@ export async function joinEvent(_previousState, formData) {
         },
         select: { id: true, invitationToken: true },
       });
+      await recordContact(tx, { name, email, phone, source: "link", event: found.event });
+      return created;
     });
   } catch (error) {
     // Unicité (eventId, email) : cet e-mail est déjà inscrit.

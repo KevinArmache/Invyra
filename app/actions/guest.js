@@ -9,6 +9,7 @@ import {
 import { getMyCollaboratorRole } from "@/app/actions/collaborator";
 import { nanoid } from "nanoid";
 import { sendInvitationEmail, sendBulkInvitationEmails } from "./notify";
+import { recordContact } from "@/lib/guests/contacts";
 import { DIGITAL_PRICE_USD, FREE_GUEST_LIMIT, formatUsd } from "@/lib/site";
 import { clampSeats, newTicketCode } from "@/lib/tickets";
 
@@ -111,16 +112,21 @@ export async function addGuest(eventId, data) {
     });
     if (existing) throw new Error("Guest with this email already exists");
 
-    const guest = await prisma.guest.create({
-      data: {
-        eventId,
-        name,
-        email,
-        phone: phone || null,
-        seats: clampSeats(seats),
-        invitationToken: nanoid(32),
-        ticketCode: newTicketCode(),
-      },
+    // L'invité et sa fiche du répertoire des contacts s'écrivent ensemble.
+    const guest = await prisma.$transaction(async (tx) => {
+      const created = await tx.guest.create({
+        data: {
+          eventId,
+          name,
+          email,
+          phone: phone || null,
+          seats: clampSeats(seats),
+          invitationToken: nanoid(32),
+          ticketCode: newTicketCode(),
+        },
+      });
+      await recordContact(tx, { name, email, phone, source: "host", event });
+      return created;
     });
 
     // Auto-send if enabled
@@ -147,11 +153,23 @@ export async function addGuest(eventId, data) {
  *
  * Un invité inscrit par le lien unique (`source: "link"`) peut rester sans
  * email, à condition de garder un téléphone : c'est ce qu'il a donné.
+ *
+ * De nouvelles coordonnées s'ajoutent au répertoire des contacts, les
+ * anciennes y restent (voir lib/guests/contacts.js).
  */
 export async function updateGuest(guestId, data) {
   const guest = await prisma.guest.findUnique({
     where: { id: guestId },
-    select: { id: true, eventId: true, attendingCount: true, source: true },
+    select: {
+      id: true,
+      eventId: true,
+      name: true,
+      email: true,
+      phone: true,
+      attendingCount: true,
+      source: true,
+      event: { select: { id: true, title: true, eventDate: true } },
+    },
   });
   if (!guest) throw new Error("Invité introuvable");
 
@@ -180,15 +198,26 @@ export async function updateGuest(guestId, data) {
     if (duplicate) throw new Error("Un autre invité utilise déjà cet email.");
   }
 
-  return prisma.guest.update({
-    where: { id: guest.id },
-    data: {
-      name,
-      email: email || null,
-      phone: phone || null,
-      seats,
-      ...(guest.attendingCount > seats && { attendingCount: seats }),
-    },
+  // Changer seulement les places ne touche pas au répertoire : une fiche
+  // supprimée par un admin ne revient pas pour autant.
+  const contactChanged =
+    name !== guest.name || email !== (guest.email ?? "") || phone !== (guest.phone ?? "");
+
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.guest.update({
+      where: { id: guest.id },
+      data: {
+        name,
+        email: email || null,
+        phone: phone || null,
+        seats,
+        ...(guest.attendingCount > seats && { attendingCount: seats }),
+      },
+    });
+    if (contactChanged) {
+      await recordContact(tx, { name, email, phone, source: guest.source, event: guest.event });
+    }
+    return updated;
   });
 }
 

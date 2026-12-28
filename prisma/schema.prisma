@@ -320,6 +320,7 @@ model Event {
   templateCopy      Template?           @relation("EventTemplateCopy")
   guestbookMessages GuestbookMessage[]
   photos            EventPhoto[]
+  contacts          Contact[]
 
   @@index([userId])
   @@map("events")
@@ -393,6 +394,49 @@ model Guest {
   @@unique([eventId, email])
   @@index([eventId, rsvpStatus])
   @@map("guests")
+}
+
+// ─── Répertoire des contacts ─────────────────────────────────────────────────
+
+/// E-mail et téléphone de chaque invité, conservés par Invyra (voir
+/// lib/guests/contacts.js). Contrairement à Guest, une fiche survit à la
+/// suppression de l'invité, de l'événement et du compte de l'hôte.
+/// Conservation seulement : aucun envoi ne lit cette table.
+model Contact {
+  id String @id @default(cuid())
+
+  /// Dernier nom connu.
+  name String
+
+  /// En minuscules. "" et non null quand il manque : Postgres ne verrait pas
+  /// deux null comme un doublon (de même pour phoneKey).
+  email    String @default("")
+  phone    String @default("")
+  /// Derniers chiffres du numéro, pour reconnaître un même numéro écrit de
+  /// deux façons (phoneKey, lib/phone.js).
+  phoneKey String @default("")
+
+  /// Comment le contact a été obtenu : "host" (ajouté par l'hôte) ou "link"
+  /// (inscrit par le lien unique).
+  source String @default("host")
+
+  /// Événement où le contact a été obtenu, le premier s'il y en a plusieurs.
+  /// Titre et date sont copiés : ils restent quand l'événement est supprimé
+  /// (eventId passe alors à null).
+  eventId    String?
+  eventTitle String
+  eventDate  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  event Event? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@unique([email, phoneKey])
+  @@index([phoneKey])
+  @@index([eventId])
+  @@index([createdAt])
+  @@map("contacts")
 }
 
 // ─── Souvenirs : livre d'or et photos des invités ───────────────────────────

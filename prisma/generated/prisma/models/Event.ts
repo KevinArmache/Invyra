@@ -382,6 +382,7 @@ export type EventWhereInput = {
   templateCopy?: Prisma.XOR<Prisma.TemplateNullableScalarRelationFilter, Prisma.TemplateWhereInput> | null
   guestbookMessages?: Prisma.GuestbookMessageListRelationFilter
   photos?: Prisma.EventPhotoListRelationFilter
+  contacts?: Prisma.ContactListRelationFilter
 }
 
 export type EventOrderByWithRelationInput = {
@@ -417,6 +418,7 @@ export type EventOrderByWithRelationInput = {
   templateCopy?: Prisma.TemplateOrderByWithRelationInput
   guestbookMessages?: Prisma.GuestbookMessageOrderByRelationAggregateInput
   photos?: Prisma.EventPhotoOrderByRelationAggregateInput
+  contacts?: Prisma.ContactOrderByRelationAggregateInput
 }
 
 export type EventWhereUniqueInput = Prisma.AtLeast<{
@@ -455,6 +457,7 @@ export type EventWhereUniqueInput = Prisma.AtLeast<{
   templateCopy?: Prisma.XOR<Prisma.TemplateNullableScalarRelationFilter, Prisma.TemplateWhereInput> | null
   guestbookMessages?: Prisma.GuestbookMessageListRelationFilter
   photos?: Prisma.EventPhotoListRelationFilter
+  contacts?: Prisma.ContactListRelationFilter
 }, "id" | "checkInToken" | "publicToken" | "guestListToken">
 
 export type EventOrderByWithAggregationInput = {
@@ -555,6 +558,7 @@ export type EventCreateInput = {
   templateCopy?: Prisma.TemplateCreateNestedOneWithoutEventInput
   guestbookMessages?: Prisma.GuestbookMessageCreateNestedManyWithoutEventInput
   photos?: Prisma.EventPhotoCreateNestedManyWithoutEventInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateInput = {
@@ -589,6 +593,7 @@ export type EventUncheckedCreateInput = {
   templateCopy?: Prisma.TemplateUncheckedCreateNestedOneWithoutEventInput
   guestbookMessages?: Prisma.GuestbookMessageUncheckedCreateNestedManyWithoutEventInput
   photos?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutEventInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventUpdateInput = {
@@ -623,6 +628,7 @@ export type EventUpdateInput = {
   templateCopy?: Prisma.TemplateUpdateOneWithoutEventNestedInput
   guestbookMessages?: Prisma.GuestbookMessageUpdateManyWithoutEventNestedInput
   photos?: Prisma.EventPhotoUpdateManyWithoutEventNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateInput = {
@@ -657,6 +663,7 @@ export type EventUncheckedUpdateInput = {
   templateCopy?: Prisma.TemplateUncheckedUpdateOneWithoutEventNestedInput
   guestbookMessages?: Prisma.GuestbookMessageUncheckedUpdateManyWithoutEventNestedInput
   photos?: Prisma.EventPhotoUncheckedUpdateManyWithoutEventNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateManyInput = {
@@ -950,6 +957,22 @@ export type EventUpdateOneRequiredWithoutGuestsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EventUpdateToOneWithWhereWithoutGuestsInput, Prisma.EventUpdateWithoutGuestsInput>, Prisma.EventUncheckedUpdateWithoutGuestsInput>
 }
 
+export type EventCreateNestedOneWithoutContactsInput = {
+  create?: Prisma.XOR<Prisma.EventCreateWithoutContactsInput, Prisma.EventUncheckedCreateWithoutContactsInput>
+  connectOrCreate?: Prisma.EventCreateOrConnectWithoutContactsInput
+  connect?: Prisma.EventWhereUniqueInput
+}
+
+export type EventUpdateOneWithoutContactsNestedInput = {
+  create?: Prisma.XOR<Prisma.EventCreateWithoutContactsInput, Prisma.EventUncheckedCreateWithoutContactsInput>
+  connectOrCreate?: Prisma.EventCreateOrConnectWithoutContactsInput
+  upsert?: Prisma.EventUpsertWithoutContactsInput
+  disconnect?: Prisma.EventWhereInput | boolean
+  delete?: Prisma.EventWhereInput | boolean
+  connect?: Prisma.EventWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EventUpdateToOneWithWhereWithoutContactsInput, Prisma.EventUpdateWithoutContactsInput>, Prisma.EventUncheckedUpdateWithoutContactsInput>
+}
+
 export type EventCreateNestedOneWithoutGuestbookMessagesInput = {
   create?: Prisma.XOR<Prisma.EventCreateWithoutGuestbookMessagesInput, Prisma.EventUncheckedCreateWithoutGuestbookMessagesInput>
   connectOrCreate?: Prisma.EventCreateOrConnectWithoutGuestbookMessagesInput
@@ -1009,6 +1032,7 @@ export type EventCreateWithoutUserInput = {
   templateCopy?: Prisma.TemplateCreateNestedOneWithoutEventInput
   guestbookMessages?: Prisma.GuestbookMessageCreateNestedManyWithoutEventInput
   photos?: Prisma.EventPhotoCreateNestedManyWithoutEventInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutUserInput = {
@@ -1042,6 +1066,7 @@ export type EventUncheckedCreateWithoutUserInput = {
   templateCopy?: Prisma.TemplateUncheckedCreateNestedOneWithoutEventInput
   guestbookMessages?: Prisma.GuestbookMessageUncheckedCreateNestedManyWithoutEventInput
   photos?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutEventInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutUserInput = {
@@ -1133,6 +1158,7 @@ export type EventCreateWithoutTemplateCopyInput = {
   collaborators?: Prisma.EventCollaboratorCreateNestedManyWithoutEventInput
   guestbookMessages?: Prisma.GuestbookMessageCreateNestedManyWithoutEventInput
   photos?: Prisma.EventPhotoCreateNestedManyWithoutEventInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutTemplateCopyInput = {
@@ -1166,6 +1192,7 @@ export type EventUncheckedCreateWithoutTemplateCopyInput = {
   collaborators?: Prisma.EventCollaboratorUncheckedCreateNestedManyWithoutEventInput
   guestbookMessages?: Prisma.GuestbookMessageUncheckedCreateNestedManyWithoutEventInput
   photos?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutEventInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutTemplateCopyInput = {
@@ -1215,6 +1242,7 @@ export type EventUpdateWithoutTemplateCopyInput = {
   collaborators?: Prisma.EventCollaboratorUpdateManyWithoutEventNestedInput
   guestbookMessages?: Prisma.GuestbookMessageUpdateManyWithoutEventNestedInput
   photos?: Prisma.EventPhotoUpdateManyWithoutEventNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutTemplateCopyInput = {
@@ -1248,6 +1276,7 @@ export type EventUncheckedUpdateWithoutTemplateCopyInput = {
   collaborators?: Prisma.EventCollaboratorUncheckedUpdateManyWithoutEventNestedInput
   guestbookMessages?: Prisma.GuestbookMessageUncheckedUpdateManyWithoutEventNestedInput
   photos?: Prisma.EventPhotoUncheckedUpdateManyWithoutEventNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutCollaboratorsInput = {
@@ -1281,6 +1310,7 @@ export type EventCreateWithoutCollaboratorsInput = {
   templateCopy?: Prisma.TemplateCreateNestedOneWithoutEventInput
   guestbookMessages?: Prisma.GuestbookMessageCreateNestedManyWithoutEventInput
   photos?: Prisma.EventPhotoCreateNestedManyWithoutEventInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutCollaboratorsInput = {
@@ -1314,6 +1344,7 @@ export type EventUncheckedCreateWithoutCollaboratorsInput = {
   templateCopy?: Prisma.TemplateUncheckedCreateNestedOneWithoutEventInput
   guestbookMessages?: Prisma.GuestbookMessageUncheckedCreateNestedManyWithoutEventInput
   photos?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutEventInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutCollaboratorsInput = {
@@ -1363,6 +1394,7 @@ export type EventUpdateWithoutCollaboratorsInput = {
   templateCopy?: Prisma.TemplateUpdateOneWithoutEventNestedInput
   guestbookMessages?: Prisma.GuestbookMessageUpdateManyWithoutEventNestedInput
   photos?: Prisma.EventPhotoUpdateManyWithoutEventNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutCollaboratorsInput = {
@@ -1396,6 +1428,7 @@ export type EventUncheckedUpdateWithoutCollaboratorsInput = {
   templateCopy?: Prisma.TemplateUncheckedUpdateOneWithoutEventNestedInput
   guestbookMessages?: Prisma.GuestbookMessageUncheckedUpdateManyWithoutEventNestedInput
   photos?: Prisma.EventPhotoUncheckedUpdateManyWithoutEventNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutGuestsInput = {
@@ -1429,6 +1462,7 @@ export type EventCreateWithoutGuestsInput = {
   templateCopy?: Prisma.TemplateCreateNestedOneWithoutEventInput
   guestbookMessages?: Prisma.GuestbookMessageCreateNestedManyWithoutEventInput
   photos?: Prisma.EventPhotoCreateNestedManyWithoutEventInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutGuestsInput = {
@@ -1462,6 +1496,7 @@ export type EventUncheckedCreateWithoutGuestsInput = {
   templateCopy?: Prisma.TemplateUncheckedCreateNestedOneWithoutEventInput
   guestbookMessages?: Prisma.GuestbookMessageUncheckedCreateNestedManyWithoutEventInput
   photos?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutEventInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutGuestsInput = {
@@ -1511,6 +1546,7 @@ export type EventUpdateWithoutGuestsInput = {
   templateCopy?: Prisma.TemplateUpdateOneWithoutEventNestedInput
   guestbookMessages?: Prisma.GuestbookMessageUpdateManyWithoutEventNestedInput
   photos?: Prisma.EventPhotoUpdateManyWithoutEventNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutGuestsInput = {
@@ -1540,6 +1576,159 @@ export type EventUncheckedUpdateWithoutGuestsInput = {
   photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  collaborators?: Prisma.EventCollaboratorUncheckedUpdateManyWithoutEventNestedInput
+  templateCopy?: Prisma.TemplateUncheckedUpdateOneWithoutEventNestedInput
+  guestbookMessages?: Prisma.GuestbookMessageUncheckedUpdateManyWithoutEventNestedInput
+  photos?: Prisma.EventPhotoUncheckedUpdateManyWithoutEventNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutEventNestedInput
+}
+
+export type EventCreateWithoutContactsInput = {
+  id?: string
+  title: string
+  description?: string | null
+  eventDate?: Date | string | null
+  location?: string | null
+  itinerary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  time?: string | null
+  dressCode?: string | null
+  customMessage?: string | null
+  contactPhone?: string | null
+  animationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  invitationTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  emailTemplate?: string | null
+  status?: string
+  autoSend?: boolean
+  checkInToken?: string | null
+  publicToken?: string | null
+  publicLinkEnabled?: boolean
+  publicMaxSeats?: number
+  publicMaxGuests?: number | null
+  guestListToken?: string | null
+  guestbookEnabled?: boolean
+  photosEnabled?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutEventsInput
+  guests?: Prisma.GuestCreateNestedManyWithoutEventInput
+  collaborators?: Prisma.EventCollaboratorCreateNestedManyWithoutEventInput
+  templateCopy?: Prisma.TemplateCreateNestedOneWithoutEventInput
+  guestbookMessages?: Prisma.GuestbookMessageCreateNestedManyWithoutEventInput
+  photos?: Prisma.EventPhotoCreateNestedManyWithoutEventInput
+}
+
+export type EventUncheckedCreateWithoutContactsInput = {
+  id?: string
+  userId: string
+  title: string
+  description?: string | null
+  eventDate?: Date | string | null
+  location?: string | null
+  itinerary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  time?: string | null
+  dressCode?: string | null
+  customMessage?: string | null
+  contactPhone?: string | null
+  animationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  invitationTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  emailTemplate?: string | null
+  status?: string
+  autoSend?: boolean
+  checkInToken?: string | null
+  publicToken?: string | null
+  publicLinkEnabled?: boolean
+  publicMaxSeats?: number
+  publicMaxGuests?: number | null
+  guestListToken?: string | null
+  guestbookEnabled?: boolean
+  photosEnabled?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  guests?: Prisma.GuestUncheckedCreateNestedManyWithoutEventInput
+  collaborators?: Prisma.EventCollaboratorUncheckedCreateNestedManyWithoutEventInput
+  templateCopy?: Prisma.TemplateUncheckedCreateNestedOneWithoutEventInput
+  guestbookMessages?: Prisma.GuestbookMessageUncheckedCreateNestedManyWithoutEventInput
+  photos?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutEventInput
+}
+
+export type EventCreateOrConnectWithoutContactsInput = {
+  where: Prisma.EventWhereUniqueInput
+  create: Prisma.XOR<Prisma.EventCreateWithoutContactsInput, Prisma.EventUncheckedCreateWithoutContactsInput>
+}
+
+export type EventUpsertWithoutContactsInput = {
+  update: Prisma.XOR<Prisma.EventUpdateWithoutContactsInput, Prisma.EventUncheckedUpdateWithoutContactsInput>
+  create: Prisma.XOR<Prisma.EventCreateWithoutContactsInput, Prisma.EventUncheckedCreateWithoutContactsInput>
+  where?: Prisma.EventWhereInput
+}
+
+export type EventUpdateToOneWithWhereWithoutContactsInput = {
+  where?: Prisma.EventWhereInput
+  data: Prisma.XOR<Prisma.EventUpdateWithoutContactsInput, Prisma.EventUncheckedUpdateWithoutContactsInput>
+}
+
+export type EventUpdateWithoutContactsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itinerary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  time?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dressCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  animationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  invitationTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  emailTemplate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  autoSend?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkInToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
+  publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutEventsNestedInput
+  guests?: Prisma.GuestUpdateManyWithoutEventNestedInput
+  collaborators?: Prisma.EventCollaboratorUpdateManyWithoutEventNestedInput
+  templateCopy?: Prisma.TemplateUpdateOneWithoutEventNestedInput
+  guestbookMessages?: Prisma.GuestbookMessageUpdateManyWithoutEventNestedInput
+  photos?: Prisma.EventPhotoUpdateManyWithoutEventNestedInput
+}
+
+export type EventUncheckedUpdateWithoutContactsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itinerary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  time?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dressCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  animationConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  invitationTemplate?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  emailTemplate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  autoSend?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  checkInToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publicToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publicLinkEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publicMaxSeats?: Prisma.IntFieldUpdateOperationsInput | number
+  publicMaxGuests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestListToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestbookEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  photosEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  guests?: Prisma.GuestUncheckedUpdateManyWithoutEventNestedInput
   collaborators?: Prisma.EventCollaboratorUncheckedUpdateManyWithoutEventNestedInput
   templateCopy?: Prisma.TemplateUncheckedUpdateOneWithoutEventNestedInput
   guestbookMessages?: Prisma.GuestbookMessageUncheckedUpdateManyWithoutEventNestedInput
@@ -1577,6 +1766,7 @@ export type EventCreateWithoutGuestbookMessagesInput = {
   collaborators?: Prisma.EventCollaboratorCreateNestedManyWithoutEventInput
   templateCopy?: Prisma.TemplateCreateNestedOneWithoutEventInput
   photos?: Prisma.EventPhotoCreateNestedManyWithoutEventInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutGuestbookMessagesInput = {
@@ -1610,6 +1800,7 @@ export type EventUncheckedCreateWithoutGuestbookMessagesInput = {
   collaborators?: Prisma.EventCollaboratorUncheckedCreateNestedManyWithoutEventInput
   templateCopy?: Prisma.TemplateUncheckedCreateNestedOneWithoutEventInput
   photos?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutEventInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutGuestbookMessagesInput = {
@@ -1659,6 +1850,7 @@ export type EventUpdateWithoutGuestbookMessagesInput = {
   collaborators?: Prisma.EventCollaboratorUpdateManyWithoutEventNestedInput
   templateCopy?: Prisma.TemplateUpdateOneWithoutEventNestedInput
   photos?: Prisma.EventPhotoUpdateManyWithoutEventNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutGuestbookMessagesInput = {
@@ -1692,6 +1884,7 @@ export type EventUncheckedUpdateWithoutGuestbookMessagesInput = {
   collaborators?: Prisma.EventCollaboratorUncheckedUpdateManyWithoutEventNestedInput
   templateCopy?: Prisma.TemplateUncheckedUpdateOneWithoutEventNestedInput
   photos?: Prisma.EventPhotoUncheckedUpdateManyWithoutEventNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutPhotosInput = {
@@ -1725,6 +1918,7 @@ export type EventCreateWithoutPhotosInput = {
   collaborators?: Prisma.EventCollaboratorCreateNestedManyWithoutEventInput
   templateCopy?: Prisma.TemplateCreateNestedOneWithoutEventInput
   guestbookMessages?: Prisma.GuestbookMessageCreateNestedManyWithoutEventInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutPhotosInput = {
@@ -1758,6 +1952,7 @@ export type EventUncheckedCreateWithoutPhotosInput = {
   collaborators?: Prisma.EventCollaboratorUncheckedCreateNestedManyWithoutEventInput
   templateCopy?: Prisma.TemplateUncheckedCreateNestedOneWithoutEventInput
   guestbookMessages?: Prisma.GuestbookMessageUncheckedCreateNestedManyWithoutEventInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutPhotosInput = {
@@ -1807,6 +2002,7 @@ export type EventUpdateWithoutPhotosInput = {
   collaborators?: Prisma.EventCollaboratorUpdateManyWithoutEventNestedInput
   templateCopy?: Prisma.TemplateUpdateOneWithoutEventNestedInput
   guestbookMessages?: Prisma.GuestbookMessageUpdateManyWithoutEventNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutPhotosInput = {
@@ -1840,6 +2036,7 @@ export type EventUncheckedUpdateWithoutPhotosInput = {
   collaborators?: Prisma.EventCollaboratorUncheckedUpdateManyWithoutEventNestedInput
   templateCopy?: Prisma.TemplateUncheckedUpdateOneWithoutEventNestedInput
   guestbookMessages?: Prisma.GuestbookMessageUncheckedUpdateManyWithoutEventNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateManyUserInput = {
@@ -1901,6 +2098,7 @@ export type EventUpdateWithoutUserInput = {
   templateCopy?: Prisma.TemplateUpdateOneWithoutEventNestedInput
   guestbookMessages?: Prisma.GuestbookMessageUpdateManyWithoutEventNestedInput
   photos?: Prisma.EventPhotoUpdateManyWithoutEventNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutUserInput = {
@@ -1934,6 +2132,7 @@ export type EventUncheckedUpdateWithoutUserInput = {
   templateCopy?: Prisma.TemplateUncheckedUpdateOneWithoutEventNestedInput
   guestbookMessages?: Prisma.GuestbookMessageUncheckedUpdateManyWithoutEventNestedInput
   photos?: Prisma.EventPhotoUncheckedUpdateManyWithoutEventNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateManyWithoutUserInput = {
@@ -1974,6 +2173,7 @@ export type EventCountOutputType = {
   collaborators: number
   guestbookMessages: number
   photos: number
+  contacts: number
 }
 
 export type EventCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1981,6 +2181,7 @@ export type EventCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   collaborators?: boolean | EventCountOutputTypeCountCollaboratorsArgs
   guestbookMessages?: boolean | EventCountOutputTypeCountGuestbookMessagesArgs
   photos?: boolean | EventCountOutputTypeCountPhotosArgs
+  contacts?: boolean | EventCountOutputTypeCountContactsArgs
 }
 
 /**
@@ -2021,6 +2222,13 @@ export type EventCountOutputTypeCountPhotosArgs<ExtArgs extends runtime.Types.Ex
   where?: Prisma.EventPhotoWhereInput
 }
 
+/**
+ * EventCountOutputType without action
+ */
+export type EventCountOutputTypeCountContactsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContactWhereInput
+}
+
 
 export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2055,6 +2263,7 @@ export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   templateCopy?: boolean | Prisma.Event$templateCopyArgs<ExtArgs>
   guestbookMessages?: boolean | Prisma.Event$guestbookMessagesArgs<ExtArgs>
   photos?: boolean | Prisma.Event$photosArgs<ExtArgs>
+  contacts?: boolean | Prisma.Event$contactsArgs<ExtArgs>
   _count?: boolean | Prisma.EventCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["event"]>
 
@@ -2155,6 +2364,7 @@ export type EventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   templateCopy?: boolean | Prisma.Event$templateCopyArgs<ExtArgs>
   guestbookMessages?: boolean | Prisma.Event$guestbookMessagesArgs<ExtArgs>
   photos?: boolean | Prisma.Event$photosArgs<ExtArgs>
+  contacts?: boolean | Prisma.Event$contactsArgs<ExtArgs>
   _count?: boolean | Prisma.EventCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2173,6 +2383,7 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     templateCopy: Prisma.$TemplatePayload<ExtArgs> | null
     guestbookMessages: Prisma.$GuestbookMessagePayload<ExtArgs>[]
     photos: Prisma.$EventPhotoPayload<ExtArgs>[]
+    contacts: Prisma.$ContactPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2641,6 +2852,7 @@ export interface Prisma__EventClient<T, Null = never, ExtArgs extends runtime.Ty
   templateCopy<T extends Prisma.Event$templateCopyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$templateCopyArgs<ExtArgs>>): Prisma.Prisma__TemplateClient<runtime.Types.Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   guestbookMessages<T extends Prisma.Event$guestbookMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$guestbookMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GuestbookMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   photos<T extends Prisma.Event$photosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$photosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  contacts<T extends Prisma.Event$contactsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$contactsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3209,6 +3421,30 @@ export type Event$photosArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.EventPhotoScalarFieldEnum | Prisma.EventPhotoScalarFieldEnum[]
+}
+
+/**
+ * Event.contacts
+ */
+export type Event$contactsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Contact
+   */
+  select?: Prisma.ContactSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Contact
+   */
+  omit?: Prisma.ContactOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContactInclude<ExtArgs> | null
+  where?: Prisma.ContactWhereInput
+  orderBy?: Prisma.ContactOrderByWithRelationInput | Prisma.ContactOrderByWithRelationInput[]
+  cursor?: Prisma.ContactWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContactScalarFieldEnum | Prisma.ContactScalarFieldEnum[]
 }
 
 /**
