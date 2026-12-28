@@ -1920,6 +1920,7 @@
     "list_title": "Guests",
     "stats": {
       "guests": "Guests",
+      "max": "Limit: {max}",
       "confirmed": "Confirmed",
       "expected": "People expected",
       "arrived": "People arrived"

@@ -91,7 +91,7 @@ export default function SharedGuestList({ event, summary, guests }) {
     g(count > 1 ? "people_other" : "people_one").replace("{count}", String(count));
 
   const stats = [
-    { key: "total", value: summary.total, label: g("stats.guests") },
+    { key: "total", value: summary.total, max: summary.max, label: g("stats.guests") },
     { key: "confirmed", value: summary.confirmed, label: g("stats.confirmed") },
     { key: "expected", value: summary.expected, label: g("stats.expected") },
     { key: "arrived", value: summary.arrived, label: g("stats.arrived") },
@@ -130,6 +130,11 @@ export default function SharedGuestList({ event, summary, guests }) {
                 <dt className="text-xs text-ink-400">{stat.label}</dt>
                 <dd data-numeric className="mt-1 font-display text-2xl text-ink-50">
                   {stat.value}
+                  {stat.max && (
+                    <span className="mt-0.5 block font-sans text-xs text-gold">
+                      {g("stats.max").replace("{max}", String(stat.max))}
+                    </span>
+                  )}
                 </dd>
               </div>
             ))}
