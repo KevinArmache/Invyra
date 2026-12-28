@@ -24,6 +24,9 @@ import { useTranslation } from "@/lib/i18n/Context";
  * Suppression d'un événement, derrière une confirmation explicite qui nomme
  * l'événement visé — `confirm()` ne disait pas lequel, ce qui rend l'erreur
  * facile quand plusieurs cartes se ressemblent.
+ *
+ * @param {() => void} [props.onDeleted]  où aller ensuite, depuis la fiche de
+ *   l'événement supprimé ; sans lui, la liste affichée est relue sur place
  */
 export default function DeleteEventDialog({
   eventId,
@@ -42,10 +45,10 @@ export default function DeleteEventDialog({
         await deleteEvent(eventId);
         toast.success(t("portal.events.details.actions.event_deleted"));
         setIsOpen(false);
-        if (onDeleted) onDeleted();
         // Le serveur refait le rendu avec la liste à jour : pas d'état local
         // à resynchroniser.
-        router.refresh();
+        if (onDeleted) onDeleted();
+        else router.refresh();
       } catch (caught) {
         toast.error(caught.message || t("common.error"));
       }

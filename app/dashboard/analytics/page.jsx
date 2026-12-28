@@ -1,5 +1,6 @@
 import { Calendar, Eye, TrendingUp, Users } from "lucide-react";
 
+import { requirePermission } from "@/app/actions/auth";
 import { getEvents } from "@/app/actions/event";
 import { getTranslations } from "@/lib/i18n/server";
 import {
@@ -18,6 +19,7 @@ export async function generateMetadata() {
 }
 
 export default async function AnalyticsPage() {
+  await requirePermission("stats.view");
   const [events, { t, locale }] = await Promise.all([
     getEvents(),
     getTranslations(),

@@ -12,8 +12,9 @@ import Particles from "@/components/landing/Particles";
  * @param {object|null} props.nextEvent  `{ id, title, location, dateLabel, target }`
  *   ou null s'il n'y a aucun événement daté à venir
  * @param {number} props.now  horodatage serveur (premier rendu du compte à rebours)
+ * @param {boolean} props.canCreate  droit de créer un événement
  */
-export default function WelcomeBanner({ t, greeting, nextEvent, now }) {
+export default function WelcomeBanner({ t, greeting, nextEvent, now, canCreate }) {
   const words = greeting.split(" ").filter(Boolean);
 
   return (
@@ -51,17 +52,19 @@ export default function WelcomeBanner({ t, greeting, nextEvent, now }) {
           >
             {t("dashboard.welcome")}
           </p>
-          <div
-            className="animate-rise mt-6 flex flex-wrap gap-3"
-            style={{ "--rise-delay": "300ms" }}
-          >
-            <Button asChild size="lg" className="group">
-              <Link href="/dashboard/events/new">
-                <Plus className="transition-transform duration-300 group-hover:rotate-90" />
-                {t("dashboard.create_event")}
-              </Link>
-            </Button>
-          </div>
+          {canCreate && (
+            <div
+              className="animate-rise mt-6 flex flex-wrap gap-3"
+              style={{ "--rise-delay": "300ms" }}
+            >
+              <Button asChild size="lg" className="group">
+                <Link href="/dashboard/events/new">
+                  <Plus className="transition-transform duration-300 group-hover:rotate-90" />
+                  {t("dashboard.create_event")}
+                </Link>
+              </Button>
+            </div>
+          )}
         </div>
 
         <div

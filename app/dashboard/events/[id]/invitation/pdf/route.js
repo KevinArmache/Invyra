@@ -11,9 +11,8 @@ import { prisma } from "@/lib/prisma";
  * ou au nom d'un invité avec `?guest=<id>` (onglet « Invités »), avec son QR
  * code d'entrée. La version générique n'a pas de QR code.
  *
- * Ouverte au propriétaire, aux collaborateurs (lecture seule comprise) et aux
- * admins. proxy.js ne vérifie que la présence du cookie de session : l'accès
- * à l'événement se contrôle ici.
+ * Ouverte à toute l'équipe. proxy.js ne vérifie que la présence du cookie de
+ * session : l'accès à l'événement se contrôle ici.
  */
 
 // Lancement de Chrome, polices et photos du modèle : quelques secondes.

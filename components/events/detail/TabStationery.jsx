@@ -25,16 +25,17 @@ const PART_SIZE = 100;
 /**
  * Onglet « Papeterie » d'un événement : choisir une invitation papier, la
  * voir remplie avec les informations et les photos de l'événement, puis
- * télécharger le bon à tirer et demander l'impression. Les admins y
- * trouvent aussi les fichiers HD de l'imprimeur.
+ * télécharger le bon à tirer et demander l'impression. Les fichiers HD de
+ * l'imprimeur s'y ajoutent avec le droit « stationery.files ».
  *
  * @param {Array}  props.catalog       modèles papier (config normalisée)
  * @param {object} props.event         informations de l'événement
  * @param {object} [props.invitation]  invitation en ligne (ses photos sont reprises)
  * @param {object} props.publicLink    lien unique (getPublicLink)
  * @param {number} props.guestCount
+ * @param {boolean} props.canDownloadFiles  fichiers HD de l'imprimeur
  */
-export default function TabStationery({ eventId, event, invitation, catalog, publicLink, guestCount, isAdmin }) {
+export default function TabStationery({ eventId, event, invitation, catalog, publicLink, guestCount, canDownloadFiles }) {
   const { t, locale } = useTranslation();
   const k = (key) => t(`portal.events.details.stationery.${key}`);
   const s = (key) => t(`stationery.${key}`);
@@ -326,7 +327,7 @@ export default function TabStationery({ eventId, event, invitation, catalog, pub
                 {s("order_note").replace("{price}", unitPrice).replace("{min}", String(PRINT_MIN_QUANTITY))}
               </p>
 
-              {isAdmin && (
+              {canDownloadFiles && (
                 <div className="border-t border-border/60 pt-4">
                   <p className="eyebrow">{s("files_title")}</p>
                   <p className="mt-1 text-xs text-ink-400">{s("files_desc")}</p>

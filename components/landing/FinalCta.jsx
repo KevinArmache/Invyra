@@ -58,15 +58,12 @@ export default async function FinalCta() {
           {t("landing.cta.subtitle")}
         </p>
 
-        <div className="relative mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <div className="relative mt-10">
           <Button asChild size="lg" className="group h-12 w-full px-8 sm:w-auto">
-            <Link href="/register">
+            <Link href="/#pricing">
               {t("landing.cta.button")}
               <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
-          </Button>
-          <Button asChild size="lg" variant="outline" className="h-12 w-full px-8 sm:w-auto">
-            <Link href="/#pricing">{t("landing.cta.secondary")}</Link>
           </Button>
         </div>
       </div>

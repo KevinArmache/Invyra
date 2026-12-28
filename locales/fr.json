@@ -4,7 +4,6 @@
     "how_it_works": "Comment ça marche",
     "pricing": "Tarifs",
     "sign_in": "Se connecter",
-    "get_started": "Commencer",
     "dashboard": "Tableau de bord",
     "templates": "Modèles",
     "availability": "Disponibilités",
@@ -24,41 +23,37 @@
     "password_placeholder": "Entrez votre mot de passe",
     "submit": "Se connecter",
     "submitting": "Connexion...",
-    "no_account": "Vous n'avez pas de compte ?",
-    "create_one": "En créer un",
     "error_generic": "Email ou mot de passe invalide",
+    "error_suspended": "Ce compte a été suspendu. Contactez l'administrateur.",
+    "help": "Pas de compte ou mot de passe oublié ? Demandez un lien à l'administrateur.",
     "tagline": "Vos invitations vous attendent.",
     "meta_title": "Connexion",
     "meta_description": "Connectez-vous à Invyra pour gérer vos événements, vos invitations et les réponses de vos invités."
   },
-  "register": {
-    "title": "Créer un compte",
-    "subtitle": "Choisissez un modèle et envoyez vos invitations en quelques minutes.",
-    "name": "Nom complet",
-    "name_placeholder": "Votre nom",
-    "email": "Email",
+  "activate": {
+    "title": "Choisissez votre mot de passe",
+    "subtitle": "Bonjour {name}. Ce mot de passe vous servira à vous connecter à Invyra avec l'adresse ci-dessous.",
+    "subtitle_unnamed": "Ce mot de passe vous servira à vous connecter à Invyra avec l'adresse ci-dessous.",
+    "tagline": "L'équipe vous attend.",
     "password": "Mot de passe",
-    "password_placeholder": "Créez un mot de passe sécurisé",
-    "submit": "Créer mon compte",
-    "submitting": "Création...",
-    "has_account": "Vous avez déjà un compte ?",
-    "sign_in": "Se connecter",
-    "phone": "Numéro de téléphone",
-    "phone_placeholder": "+243 81 234 5678",
-    "phone_hint": "Nécessaire pour envoyer vos invitations par WhatsApp.",
-    "confirm_password": "Confirmer le mot de passe",
-    "password_mismatch": "Les mots de passe ne correspondent pas",
-    "password_too_short": "Le mot de passe doit contenir au moins 8 caractères",
-    "company": "Société",
-    "company_placeholder": "Optionnel",
-    "optional": "optionnel",
-    "tagline": "Composez votre première invitation en quelques minutes.",
-    "meta_title": "Créer un compte",
-    "meta_description": "Créez votre compte Invyra : invitations électroniques et papier pour mariage, anniversaire ou baptême, sans écrire de code."
+    "password_hint": "8 caractères au minimum.",
+    "confirm": "Confirmer le mot de passe",
+    "submit": "Enregistrer et me connecter",
+    "submitting": "Enregistrement...",
+    "invalid_title": "Ce lien ne fonctionne plus",
+    "invalid_desc": "Il a expiré, a déjà servi ou a été remplacé. Si vous avez déjà choisi votre mot de passe, connectez-vous. Sinon, demandez un nouveau lien à l'administrateur.",
+    "meta_title": "Activer votre accès",
+    "meta_description": "Choisissez votre mot de passe pour ouvrir votre espace Invyra.",
+    "errors": {
+      "length": "Le mot de passe doit contenir entre 8 et 128 caractères.",
+      "mismatch": "Les mots de passe ne correspondent pas.",
+      "expired": "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau à l'administrateur.",
+      "unknown": "Votre mot de passe n'a pas pu être enregistré. Réessayez dans un instant."
+    }
   },
   "settings": {
     "title": "Paramètres",
-    "subtitle": "Votre profil, votre formule et la sécurité de votre compte.",
+    "subtitle": "Votre profil, votre mot de passe et vos e-mails.",
     "profile_success": "Profil mis à jour",
     "profile_title": "Profil",
     "profile_desc": "Vos informations personnelles",
@@ -70,7 +65,7 @@
     "company_placeholder": "Votre entreprise",
     "phone": "Numéro de téléphone",
     "phone_placeholder": "+243 81 234 5678",
-    "phone_hint": "Nécessaire pour envoyer vos invitations par WhatsApp.",
+    "phone_hint": "Pour que l'administrateur puisse vous joindre sur WhatsApp.",
     "save": "Enregistrer les modifications",
     "saving": "Enregistrement...",
     "password_title": "Changer le mot de passe",
@@ -86,26 +81,6 @@
     "password_success": "Mot de passe modifié",
     "password_mismatch": "Les nouveaux mots de passe ne correspondent pas",
     "password_length": "Le mot de passe doit contenir au moins 8 caractères",
-    "plan_title": "Votre formule",
-    "plan_desc": "Ce que comprend votre compte",
-    "plan_free_name": "Formule à activer",
-    "plan_premium_name": "Formule activée",
-    "plan_free_limits": "Électronique 1 $ ou papier 2,50 $ par invitation",
-    "plan_premium_limits": "1 événement, invitations illimitées",
-    "plan_admin_limits": "Compte administrateur : aucune limite d'événements ni d'invités.",
-    "plan_upgrade": "Activer ma formule sur WhatsApp",
-    "plan_upgrade_hint": "Indiquez votre nombre d'invitations : nous vous donnons le montant et activons votre formule.",
-    "plan_upgrade_message": "Bonjour, je souhaite activer ma formule Invyra (électronique ou papier). Mon email : {email}",
-    "plan_premium_hint": "Ajoutez autant d'invités que nécessaire.",
-    "danger_zone": "Zone de danger",
-    "irreversible": "Actions irréversibles",
-    "delete_account": "Supprimer le compte",
-    "delete_desc": "La suppression efface vos événements, vos invités et leurs réponses. Elle est définitive. Invyra conserve les coordonnées des invités.",
-    "delete_confirm_word": "SUPPRIMER",
-    "delete_dialog_title": "Supprimer définitivement votre compte ?",
-    "delete_dialog_body": "Vos événements, vos invités et leurs réponses seront effacés. Cette action est irréversible. Invyra conserve les coordonnées des invités.",
-    "delete_type_to_confirm": "Tapez {word} pour confirmer",
-    "admin_cannot_delete": "Les comptes administrateur ne peuvent pas être supprimés depuis cette page.",
     "emails_title": "E-mails",
     "emails_desc": "Ce que vous recevez de la part d'Invyra",
     "marketing_label": "Nouveautés d'Invyra",
@@ -164,60 +139,171 @@
       "main_nav": "Navigation de l'espace",
       "admin": "Administration",
       "account": "Mon compte",
-      "new_event": "Nouvel événement",
-      "plan_premium": "Formule active",
-      "upgrade": "Activer ma formule"
+      "new_event": "Nouvel événement"
     },
     "admin": {
       "overview": "Vue d'ensemble",
       "overview_subtitle": "Les chiffres de la plateforme Invyra",
-      "users": "Utilisateurs",
+      "users": "Équipe",
+      "users_subtitle": "Vous créez les accès. Les éditeurs travaillent sur tous les événements, avec les droits que vous réglez dans Permissions.",
+      "group_admins": "Administrateurs",
+      "group_admins_desc": "Accès complet à la plateforme.",
+      "group_editors": "Éditeurs",
+      "group_editors_desc": "Tous les événements, avec les droits réglés dans Permissions.",
+      "group_suspended": "Comptes suspendus",
+      "group_suspended_desc": "Aucun accès. Leurs événements et leurs invités sont gardés.",
+      "no_editors": "Aucun éditeur pour l'instant",
+      "no_editors_desc": "Créez un accès pour confier les événements à une autre personne.",
+      "search_members": "Nom, e-mail, société ou téléphone",
+      "permissions": {
+        "title": "Permissions",
+        "subtitle": "Tout ce que chaque rôle peut faire. Un changement s'applique tout de suite, à tous les éditeurs.",
+        "caption": "Droits de l'administrateur et des éditeurs",
+        "col_permission": "Droit",
+        "col_admin_short": "Admin",
+        "always": "Toujours autorisé",
+        "locked": "Réservé à l'administrateur",
+        "granted": "{permission} : les éditeurs peuvent le faire",
+        "revoked": "{permission} : les éditeurs ne peuvent plus le faire",
+        "set_link": "Régler leurs droits",
+        "groups": {
+          "events": "Événements",
+          "guests": "Invités",
+          "day": "Jour J et souvenirs",
+          "follow": "Suivi et impression",
+          "admin": "Administration"
+        },
+        "items": {
+          "event": {
+            "create": {
+              "label": "Créer un événement",
+              "desc": "Ouvrir une nouvelle fiche et saisir ses informations."
+            },
+            "edit": {
+              "label": "Modifier un événement",
+              "desc": "Titre, date, lieu, programme, message et statut, archivage compris."
+            },
+            "design": {
+              "label": "Personnaliser l'invitation",
+              "desc": "Choisir un modèle, puis changer ses textes, ses photos, ses couleurs et sa musique."
+            },
+            "delete": {
+              "label": "Supprimer un événement",
+              "desc": "Efface aussi ses invités, leurs réponses et leurs souvenirs, définitivement."
+            }
+          },
+          "guest": {
+            "edit": {
+              "label": "Ajouter et modifier des invités",
+              "desc": "Un par un ou par fichier CSV, avec le nombre de places."
+            },
+            "delete": {
+              "label": "Supprimer un invité",
+              "desc": "Sa réponse et son billet sont effacés aussi."
+            },
+            "send": {
+              "label": "Envoyer les invitations",
+              "desc": "Par e-mail, à une personne ou à toute la liste, et par WhatsApp."
+            },
+            "link": {
+              "label": "Gérer le lien unique",
+              "desc": "Ouvrir les inscriptions, fixer leur nombre et partager la liste des invités."
+            },
+            "export": {
+              "label": "Télécharger la liste des invités",
+              "desc": "En PDF, avec les e-mails, les téléphones et les réponses."
+            }
+          },
+          "checkin": {
+            "manage": {
+              "label": "Gérer le lien d'accueil",
+              "desc": "Créer ou remplacer le lien qui sert à scanner les billets à l'entrée."
+            }
+          },
+          "memories": {
+            "manage": {
+              "label": "Gérer les souvenirs",
+              "desc": "Ouvrir ou fermer le livre d'or et les photos, masquer ou supprimer une publication."
+            }
+          },
+          "stats": {
+            "view": {
+              "label": "Voir les statistiques",
+              "desc": "La page qui réunit les ouvertures et les réponses de tous les événements."
+            }
+          },
+          "stationery": {
+            "files": {
+              "label": "Télécharger les fichiers pour l'imprimerie",
+              "desc": "Les PDF en haute définition, sans filigrane. Le bon à tirer reste ouvert à toute l'équipe."
+            }
+          },
+          "template": {
+            "manage": {
+              "label": "Gérer les modèles",
+              "desc": "Créer, modifier, publier ou supprimer ceux de la galerie, et écrire du code dans une invitation."
+            }
+          },
+          "contact": {
+            "manage": {
+              "label": "Gérer les contacts des invités",
+              "desc": "Voir, exporter et supprimer les e-mails et les téléphones gardés dans le répertoire."
+            }
+          },
+          "campaign": {
+            "send": {
+              "label": "Envoyer des e-mails d'annonce",
+              "desc": "À l'équipe et aux contacts des invités."
+            }
+          },
+          "team": {
+            "manage": {
+              "label": "Gérer l'équipe et les permissions",
+              "desc": "Créer un accès, changer un rôle, suspendre un compte et régler cette page."
+            }
+          }
+        }
+      },
       "events": "Événements",
       "templates": "Modèles",
-      "admins": "Admins",
       "quick_actions": "Actions rapides",
-      "manage_users": "Gérer les utilisateurs",
-      "users_management": "Gestion des utilisateurs",
-      "users_count": "{count} utilisateur(s) inscrit(s)",
-      "user": "Utilisateur",
-      "role": "Rôle",
-      "role_admin": "Admin",
-      "plan": "Formule",
-      "plan_free": "Essai",
-      "plan_premium": "Activée",
-      "set_premium": "Activer la formule",
-      "set_free": "Repasser en essai",
-      "plan_updated": "Formule de {name} : {plan}",
+      "manage_users": "Gérer l'équipe",
+      "user": "Membre",
+      "phone": "Téléphone",
+      "role_admin": "Administrateur",
+      "role_editor": "Éditeur",
       "status": "Statut",
-      "registered_on": "Inscrit le",
       "active": "Actif",
+      "pending": "À activer",
       "suspended": "Suspendu",
-      "standard_user": "Utilisateur",
       "role_updated": "Rôle de {name} : {role}",
       "account_suspended": "Compte suspendu",
       "account_reactivated": "Compte réactivé",
-      "delete_account_confirm": "Supprimer définitivement le compte de {name} ?",
-      "account_deleted": "Compte supprimé",
-      "demote_user": "Rétrograder en utilisateur",
-      "promote_admin": "Promouvoir admin",
+      "account_deleted": "Compte supprimé. Ses événements sont à votre nom.",
+      "promote_admin": "Nommer administrateur",
+      "demote_editor": "Repasser éditeur",
+      "renew_access": "Donner un nouvel accès",
+      "promote_confirm": "Nommer {name} administrateur ?",
+      "promote_body": "Cette personne aura les mêmes droits que vous : comptes, modèles, contacts et e-mails. Elle pourra aussi modifier votre propre accès.",
+      "reactivate_confirm": "Réactiver le compte de {name} ?",
+      "reactivate_body": "Cette personne verra tous les événements de la plateforme, avec les coordonnées de leurs invités. Si c'est un client et non un membre de l'équipe, laissez le compte suspendu.",
+      "delete_confirm": "Supprimer définitivement le compte de {name} ?",
+      "delete_body": "Ses événements, avec leurs invités, et ses modèles passent à votre nom. La personne ne pourra plus se connecter.",
       "reactivate_account": "Réactiver le compte",
       "suspend_account": "Suspendre le compte",
       "delete_forever": "Supprimer définitivement",
-      "no_users": "Aucun utilisateur",
       "you": "vous",
       "actions": "Actions",
       "actions_for": "Actions pour {name}",
-      "delete_account_body": "Ses événements, ses invités et leurs réponses seront supprimés. Les modèles qu'il a créés restent disponibles, et les coordonnées de ses invités restent dans Contacts.",
       "events_management": "Tous les événements",
       "events_count": "{count} événement(s) sur la plateforme",
       "view_events": "Voir les événements",
       "event": "Événement",
-      "owner": "Propriétaire",
       "date": "Date",
       "guests": "Invités",
       "created_on": "Créé le",
       "no_events": "Aucun événement pour l'instant",
-      "search_events": "Événement, lieu ou propriétaire…",
+      "search_events": "Événement, lieu ou créateur…",
       "filter_status": "Filtrer par statut",
       "all_statuses": "Tous",
       "view_event": "Voir l'événement",
@@ -229,7 +315,6 @@
       "contacts_count": "{count} contact(s) enregistré(s), avec l'événement où nous les avons obtenus",
       "contacts_found": "{count} résultat(s)",
       "contacts_search": "Nom, e-mail, téléphone ou événement",
-      "contacts_search_submit": "Rechercher",
       "contacts_show_all": "Voir tous les contacts",
       "contacts_empty": "Aucun contact pour l'instant",
       "contacts_empty_desc": "L'e-mail et le téléphone de chaque invité s'ajoutent ici dès son inscription.",
@@ -250,6 +335,51 @@
       "contacts_delete_confirm": "Supprimer le contact {name} ?",
       "contacts_delete_body": "Ses coordonnées sont effacées du répertoire. Si son événement existe encore, la personne reste dans la liste des invités.",
       "contacts_deleted": "Contact supprimé"
+    },
+    "access": {
+      "new": "Créer un accès",
+      "new_title": "Créer un accès",
+      "new_desc": "La personne devient éditeur : elle voit tous les événements de la plateforme et y travaille avec les droits réglés dans Permissions.",
+      "name": "Nom complet",
+      "email": "E-mail",
+      "phone": "Téléphone (facultatif)",
+      "phone_hint": "Avec l'indicatif du pays, WhatsApp s'ouvre directement sur cette personne.",
+      "method": "Comment transmettre l'accès ?",
+      "method_link": "Lien d'activation",
+      "method_link_desc": "La personne choisit son mot de passe. Le lien sert une seule fois, pendant 7 jours.",
+      "method_password": "Mot de passe généré",
+      "method_password_desc": "Vous le voyez une seule fois et vous le transmettez vous-même.",
+      "submit": "Créer l'accès",
+      "renew_title": "Nouvel accès pour {name}",
+      "renew_desc": "Pour un mot de passe oublié ou un lien expiré. Un mot de passe généré remplace l'ancien tout de suite et déconnecte la personne.",
+      "renew_submit": "Donner l'accès",
+      "ready_title": "L'accès de {name} est prêt",
+      "ready_link": "Envoyez ce lien à la personne. Il ne s'affiche qu'une fois : si vous le perdez, créez-en un autre.",
+      "ready_password": "Transmettez ces identifiants maintenant : le mot de passe ne s'affichera plus.",
+      "link_label": "Lien d'activation",
+      "password_label": "Mot de passe",
+      "copy_link": "Copier le lien",
+      "copy_password": "Copier les identifiants",
+      "copied": "Copié",
+      "whatsapp": "Envoyer sur WhatsApp",
+      "send_email": "Envoyer par e-mail",
+      "email_sent": "E-mail envoyé",
+      "emailed": "Lien envoyé à {email}",
+      "done": "Terminé",
+      "message_link": "Bonjour {name}, voici votre accès à Invyra. Ouvrez ce lien pour choisir votre mot de passe (valable 7 jours) :\n{url}",
+      "message_password": "Bonjour {name}, voici votre accès à Invyra.\nE-mail : {email}\nMot de passe : {password}\nConnexion : {url}",
+      "errors": {
+        "name": "Indiquez le nom de la personne.",
+        "email": "Cette adresse e-mail n'est pas valide.",
+        "phone": "Ce numéro de téléphone n'est pas valide.",
+        "exists": "Un compte utilise déjà cette adresse. Cherchez-le dans la liste pour lui donner un nouvel accès.",
+        "expired": "Ce lien n'est plus valable. Créez-en un nouveau.",
+        "mail": "L'e-mail n'est pas parti. Envoyez le lien par WhatsApp, ou réessayez.",
+        "self": "Vous ne pouvez pas modifier votre propre compte ici.",
+        "not_found": "Ce compte n'existe plus.",
+        "suspended": "Ce compte est suspendu. Réactivez-le d'abord.",
+        "unknown": "L'opération a échoué. Réessayez dans un instant."
+      }
     },
     "analytics": {
       "title": "Statistiques",
@@ -280,11 +410,12 @@
     "events": {
       "list": {
         "title": "Événements",
-        "subtitle": "Vos événements, leurs invitations et leurs invités",
+        "subtitle": "Tous les événements, leurs invitations et leurs invités",
         "create_btn": "Créer un événement",
-        "search_placeholder": "Rechercher un événement...",
+        "search_placeholder": "Événement, lieu ou créateur",
         "no_events_found": "Aucun événement trouvé",
         "try_different_search": "Essayez un autre terme de recherche",
+        "show_all": "Voir tous les événements",
         "no_events_yet": "Aucun événement",
         "create_first_event": "Créez votre premier événement pour commencer",
         "date_not_set": "Date non définie",
@@ -295,6 +426,7 @@
         "preview_btn": "Aperçu de l'invitation",
         "no_template": "Modèle à choisir"
       },
+      "created_by": "Créé par",
       "new": {
         "title": "Créer un événement",
         "subtitle": "Trois étapes : l'événement, son modèle, ses invités.",
@@ -386,9 +518,7 @@
         "error_email": "Ligne {line} : email invalide ({email})"
       },
       "details": {
-        "owner": "Propriétaire de cet événement",
         "actions": {
-          "back_to_admin_events": "Retour à tous les événements",
           "event_deleted": "Événement supprimé.",
           "sending": "Envoi...",
           "send_invitations": "Envoyer par email",
@@ -423,7 +553,7 @@
         "overview": {
           "stats_title": "Réponses des invités",
           "copy_link": "Copier le lien de cette page",
-          "copy_link_hint": "Pratique pour la partager avec un collaborateur.",
+          "copy_link_hint": "Pratique pour la partager avec un membre de l'équipe.",
           "link_copied": "Lien copié",
           "active_template": "L'invitation",
           "summary": "Informations",
@@ -536,7 +666,6 @@
             "qr_alt": "QR code du lien unique",
             "qr_hint": "À imprimer sur un faire-part ou une affiche",
             "qr_download": "Télécharger",
-            "viewer_hint": "Seuls le propriétaire et les éditeurs gèrent le lien unique.",
             "choice_hint": "Lien unique ou liste d'invités : un événement utilise l'un ou l'autre. Une fois le lien activé, les invités ne s'ajoutent plus à la main.",
             "limit_label": "Inscriptions maximum",
             "limit_hint": "Le lien se ferme dès que ce nombre est atteint.",
@@ -568,17 +697,6 @@
           },
           "subtitle_link": "Vos invités s'inscrivent eux-mêmes par le lien unique et apparaissent ici."
         },
-        "collaborators": "Collaborateurs",
-        "collaborators_hint": "La personne doit déjà avoir un compte Invyra.",
-        "no_collaborators": "Aucun collaborateur pour le moment",
-        "collaborator_added": "{name} a été ajouté",
-        "collaborator_removed": "Collaborateur retiré",
-        "role_updated": "Rôle mis à jour",
-        "role_editor": "Éditeur",
-        "role_viewer": "Lecteur",
-        "collaborator_placeholder": "proche@exemple.com",
-        "collaborator_add": "Ajouter le collaborateur",
-        "collaborator_remove": "Retirer {email}",
         "checkin": {
           "title": "Accueil le jour J",
           "subtitle": "Vos invités montrent leur billet à l'entrée, votre équipe le scanne.",
@@ -598,7 +716,6 @@
           "regenerate_title": "Régénérer le lien d'accueil ?",
           "regenerate_desc": "L'ancien lien cessera de fonctionner immédiatement. Pensez à envoyer le nouveau à votre équipe.",
           "regenerated": "Nouveau lien créé",
-          "viewer_hint": "Seuls le propriétaire et les éditeurs voient le lien d'accueil.",
           "arrivals": "Arrivées",
           "arrivals_empty": "Aucune arrivée pour l'instant. Elles s'afficheront ici le jour J.",
           "people_one": "1 personne",
@@ -863,7 +980,7 @@
       "status_sending": "En cours",
       "status_paused": "En pause",
       "status_sent": "Envoyé",
-      "audience_all": "Tous les utilisateurs",
+      "audience_all": "Tous les comptes actifs",
       "audience_free": "Comptes en essai",
       "audience_premium": "Comptes activés",
       "failed_count": "{count} échec(s)",
@@ -954,6 +1071,7 @@
     "cancel": "Annuler",
     "close": "Fermer",
     "search": "Rechercher...",
+    "search_submit": "Rechercher",
     "no_results": "Aucun résultat",
     "loading": "Chargement",
     "retry": "Réessayer",
@@ -1199,6 +1317,7 @@
   "template_feedback": {
     "vote_label": "Votre avis sur ce modèle",
     "vote_question": "Ce modèle vous plaît ?",
+    "votes": "Avis",
     "like": "J'aime",
     "dislike": "Je n'aime pas",
     "likes_count": "{count} j'aime",
@@ -1208,7 +1327,7 @@
     "see_likers": "Voir qui aime ce modèle",
     "see_votes": "Voir les votes",
     "likers_title": "Qui aime ce modèle",
-    "likers_empty": "Personne n'a encore aimé ce modèle. Soyez le premier.",
+    "likers_empty": "Personne n'a encore aimé ce modèle.",
     "dislikers_empty": "Aucun « je n'aime pas » pour l'instant.",
     "and_more": "et {count} autres",
     "public_note": "Votre « j'aime » est visible par tous, avec votre prénom et l'initiale de votre nom.",
@@ -1230,8 +1349,7 @@
     "count_one": "{count} modèle",
     "count_other": "{count} modèles",
     "empty_title": "La collection arrive bientôt",
-    "empty_desc": "Nous préparons notre sélection de modèles. En attendant, créez votre compte pour parcourir toute la galerie.",
-    "empty_cta": "Créer mon compte",
+    "empty_desc": "Nous préparons notre sélection de modèles. Revenez bientôt.",
     "empty_cta_dashboard": "Voir la galerie",
     "no_results": "Aucun modèle dans cette catégorie pour le moment.",
     "breadcrumb_label": "Fil d'Ariane",
@@ -1309,7 +1427,7 @@
     "duo_note": "Au dos, un QR code mène à votre invitation en ligne : vos invités confirment leur présence, trouvent l'itinéraire et reçoivent leur billet d'entrée.",
     "order_cta": "Commander l'impression",
     "proof_cta": "Télécharger le BAT",
-    "create_cta": "Créer mon événement",
+    "create_cta": "Créer un événement",
     "order_note": "Nous adaptons la carte à votre événement, vous validez le bon à tirer, puis nous imprimons et livrons. {price} par invitation, enveloppe et invitation en ligne comprises, à partir de {min} cartes.",
     "order_message": "Bonjour, je souhaite commander l'invitation papier « {name} » ({format}), à {price} par invitation. {url}",
     "watermark": "BON À TIRER",
@@ -1430,7 +1548,6 @@
       "title_highlight": "comme une lettre",
       "subtitle": "Choisissez un modèle, changez textes, photos et couleurs sans écrire de code, puis envoyez à chaque invité son lien personnel par email ou WhatsApp. Vous voyez qui l'a ouvert et qui a répondu.",
       "cta_primary": "Découvrir les modèles",
-      "cta_register": "Créer mon compte",
       "cta_secondary": "Voir comment ça marche",
       "free_note": "1 $ par invitation, sans abonnement",
       "facts": [
@@ -1540,8 +1657,8 @@
           "desc": "Chaque lien est unique et difficile à deviner. Les invitations ne sont pas référencées par les moteurs de recherche, et l'aperçu du lien montre la photo de l'invitation."
         },
         "team": {
-          "title": "À plusieurs",
-          "desc": "Invitez un proche qui a un compte Invyra comme éditeur, pour modifier et envoyer, ou comme lecteur, pour suivre."
+          "title": "Notre équipe vous accompagne",
+          "desc": "Un éditeur Invyra prépare votre événement et suit les réponses avec vous."
         }
       },
       "visual": {
@@ -1552,7 +1669,9 @@
         "opened": "Ouvertes",
         "confirmed": "Présents",
         "preview_title": "Invitation de Sophie",
-        "guestbook_note": "Quelle belle soirée, merci !"
+        "guestbook_note": "Quelle belle soirée, merci !",
+        "team_host": "Vous",
+        "team_editor": "Éditeur Invyra"
       }
     },
     "opening_demo": {
@@ -1655,7 +1774,7 @@
         },
         {
           "q": "Comment fonctionne l'envoi par WhatsApp ?",
-          "a": "Invyra ouvre WhatsApp avec un message prêt à partir, qui contient le lien personnel de l'invité : vous n'avez plus qu'à l'envoyer. Ajoutez votre numéro dans vos paramètres, et celui de l'invité dans votre liste."
+          "a": "Invyra ouvre WhatsApp avec un message prêt à partir, qui contient le lien personnel de l'invité : il ne reste qu'à l'envoyer. Il suffit que le numéro de l'invité soit dans la liste."
         },
         {
           "q": "Que montre le suivi ?",
@@ -1679,18 +1798,14 @@
         },
         {
           "q": "Comment payer ?",
-          "a": "Écrivez-nous sur WhatsApp avec votre nombre d'invitations : nous vous indiquons le montant et activons votre formule."
+          "a": "Écrivez-nous sur WhatsApp avec votre nombre d'invitations : nous vous indiquons le montant, puis nous préparons votre événement avec vous."
         },
         {
           "q": "Faites-vous aussi des cartes de visite ?",
           "a": "Oui. Dans la rubrique Cartes de visite, choisissez un modèle, saisissez vos informations et ajoutez votre logo : la carte se met à jour en direct. Envoyez la commande sur WhatsApp, nous vous transmettons le bon à tirer, puis nous imprimons."
         },
         {
-          "q": "Puis-je préparer l'événement à plusieurs ?",
-          "a": "Oui. Ajoutez un proche qui a un compte Invyra, comme éditeur (il modifie et envoie) ou comme lecteur (il suit les réponses)."
-        },
-        {
-          "q": "Mes invitations sont-elles privées ?",
+          "q": "Mes invitations sont-elles privées ?",
           "a": "Chaque lien est unique et difficile à deviner, et les pages d'invitation ne sont pas référencées par les moteurs de recherche."
         }
       ]
@@ -1698,9 +1813,8 @@
     "cta": {
       "title": "Votre invitation peut partir ",
       "title_highlight": "aujourd'hui",
-      "subtitle": "Créez votre événement, choisissez un modèle en ligne ou sur papier, puis ajoutez vos invités.",
-      "button": "Créer mon compte",
-      "secondary": "Voir les tarifs"
+      "subtitle": "Choisissez un modèle en ligne ou sur papier : notre équipe prépare votre événement et suit les réponses avec vous.",
+      "button": "Voir les tarifs"
     },
     "footer": {
       "brand": "Invyra",
@@ -1719,7 +1833,6 @@
         "pricing": "Tarifs",
         "faq": "Questions fréquentes",
         "sign_in": "Se connecter",
-        "register": "Créer un compte",
         "dashboard": "Tableau de bord",
         "whatsapp": "WhatsApp",
         "stationery": "Papeterie",

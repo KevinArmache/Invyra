@@ -47,6 +47,13 @@ export { Prisma }
  */
 export type User = Prisma.UserModel
 /**
+ * Model RolePermission
+ * Droit que l'administrateur a donné ou retiré à un rôle (Admin ›
+ * Permissions). Sans ligne, un droit garde sa valeur d'origine : la liste et
+ * les valeurs sont dans lib/auth/permissions.js.
+ */
+export type RolePermission = Prisma.RolePermissionModel
+/**
  * Model Session
  * 
  */

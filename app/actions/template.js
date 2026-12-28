@@ -1,8 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { getSession, isEventOwnerOrAdmin } from "@/app/actions/auth";
-import { getMyCollaboratorRole } from "@/app/actions/collaborator";
+import { canAccessEvent, getSession } from "@/app/actions/auth";
 import { validateTemplateConfig } from "@/lib/templates/validation";
 import { normalizeCategory } from "@/lib/templates/categories";
 import { validatePrintConfig } from "@/lib/print/config";
@@ -23,21 +22,12 @@ function assertTemplateStatus(value) {
 }
 
 /**
- * Seuls les administrateurs créent des modèles réutilisables (création et
- * duplication). Les clients choisissent un modèle puis personnalisent la
- * copie propre à leur événement.
+ * Les modèles réutilisables de la galerie demandent le droit
+ * « template.manage », qui permet aussi d'écrire du code. Sans lui, un éditeur
+ * choisit un modèle puis personnalise la copie propre à l'événement.
  */
-function assertCanCreateTemplate(session) {
-  if (session?.role !== "admin") {
-    throw new Error("Seuls les administrateurs peuvent créer des modèles");
-  }
-}
-
-/** Admin ou propriétaire du modèle réutilisable (userId) */
-function canManageReusableTemplate(session, template) {
-  if (!session || !template) return false;
-  if (session.role === "admin") return true;
-  return template.userId != null && template.userId === session.userId;
+function assertCanManageTemplates(session) {
+  if (!session?.permissions["template.manage"]) throw new Error("Accès refusé");
 }
 
 /**
@@ -55,19 +45,13 @@ const MEDIUMS = ["digital", "print", "card"];
 
 /**
  * Supports rendus par le moteur papier (lib/print/) : les invitations
- * papier et les cartes de visite (lib/cards/). Gérés par les admins seuls.
+ * papier et les cartes de visite (lib/cards/). Ils n'apparaissent dans la
+ * galerie qu'avec le droit « template.manage ».
  */
 const PAPER_MEDIUMS = ["print", "card"];
 
-/** Même règle que updateEvent : propriétaire, admin ou collaborateur éditeur. */
-async function assertCanEditEvent(eventId) {
-  if (await isEventOwnerOrAdmin(eventId)) return;
-  const role = await getMyCollaboratorRole(eventId);
-  if (role !== "editor") {
-    throw new Error(
-      "Seul le propriétaire ou un éditeur peut modifier l'invitation de cet événement.",
-    );
-  }
+async function assertCanDesign(eventId) {
+  if (!(await canAccessEvent(eventId, "event.design"))) throw new Error("Accès refusé");
 }
 
 // ──────────────────────────────────────────────
@@ -76,14 +60,12 @@ async function assertCanEditEvent(eventId) {
 export async function saveUserTemplate(name, templateConfig, status, category) {
   const user = await getSession();
   if (!user) throw new Error("Unauthorized");
-  assertCanCreateTemplate(user);
+  assertCanManageTemplates(user);
 
   if (!name) throw new Error("Template name is required");
 
   const safeStatus = assertTemplateStatus(status);
-  const config = validateTemplateConfig(templateConfig, {
-    allowCode: user.role === "admin",
-  });
+  const config = validateTemplateConfig(templateConfig, { allowCode: true });
 
   const tmpl = await prisma.template.create({
     data: {
@@ -138,8 +120,8 @@ export async function getTemplatesPage({ page = 1, category, query, medium } = {
     return { templates: [], total: 0, page: 1, pageCount: 1, categories: [], totalAll: 0, medium: "digital" };
   }
 
-  // Les modèles papier et les cartes de visite ne se gèrent que par un admin.
-  const safeMedium = PAPER_MEDIUMS.includes(medium) && user.role === "admin" ? medium : "digital";
+  const safeMedium =
+    PAPER_MEDIUMS.includes(medium) && user.permissions["template.manage"] ? medium : "digital";
   const visible = { ...VISIBLE_TEMPLATES_WHERE, medium: safeMedium };
   const safeCategory = normalizeCategory(category);
   const search = typeof query === "string" ? query.trim().slice(0, 100) : "";
@@ -185,16 +167,13 @@ export async function getTemplatesPage({ page = 1, category, query, medium } = {
 }
 
 export async function deleteTemplate(templateId) {
-  const user = await getSession();
-  if (!user) throw new Error("Unauthorized");
+  assertCanManageTemplates(await getSession());
 
   const existing = await prisma.template.findFirst({
     where: { id: templateId, eventId: null },
+    select: { id: true },
   });
   if (!existing) throw new Error("Modèle non trouvé");
-  if (!canManageReusableTemplate(user, existing)) {
-    throw new Error("Vous n'avez pas le droit de supprimer ce modèle");
-  }
 
   await prisma.$transaction(async (tx) => {
     // Detach event copies that still reference this source template
@@ -216,23 +195,18 @@ export async function deleteTemplate(templateId) {
 }
 
 export async function getUserTemplateById(templateId) {
-  const user = await getSession();
-  if (!user) throw new Error("Unauthorized");
+  assertCanManageTemplates(await getSession());
 
   const tmpl = await prisma.template.findFirst({
     where: { id: templateId, eventId: null },
   });
 
   if (!tmpl) throw new Error("Modèle non trouvé");
-  if (!canManageReusableTemplate(user, tmpl)) {
-    throw new Error("Vous n'avez pas le droit d'accéder à ce modèle");
-  }
   return tmpl;
 }
 
 export async function updateUserTemplate(templateId, name, templateConfig, status, category) {
-  const user = await getSession();
-  if (!user) throw new Error("Unauthorized");
+  assertCanManageTemplates(await getSession());
 
   if (!name) throw new Error("Le nom du modèle est requis");
 
@@ -242,14 +216,9 @@ export async function updateUserTemplate(templateId, name, templateConfig, statu
     where: { id: templateId, eventId: null },
   });
   if (!existing) throw new Error("Modèle non trouvé");
-  if (!canManageReusableTemplate(user, existing)) {
-    throw new Error("Vous n'avez pas le droit de modifier ce modèle");
-  }
 
-  // Seuls les admins écrivent du code ; les autres gardent l'éditeur visuel
-  // (textes, images, liens, couleurs).
   const config = validateTemplateConfig(templateConfig, {
-    allowCode: user.role === "admin",
+    allowCode: true,
     base: existing.config,
   });
 
@@ -268,15 +237,11 @@ export async function updateUserTemplate(templateId, name, templateConfig, statu
 
 /**
  * Enregistre un modèle papier de la galerie (lib/print/config.js), invitation
- * ou carte de visite. Réservé aux admins : ses faces sont du HTML et du CSS
- * écrits à la main.
+ * ou carte de visite. Ses faces sont du HTML et du CSS écrits à la main.
  */
 export async function updatePrintTemplate(templateId, name, printConfig, status, category) {
-  const user = await getSession();
-  if (!user) throw new Error("Unauthorized");
-  if (user.role !== "admin") {
-    throw new Error("Seul un administrateur peut modifier un modèle papier");
-  }
+  assertCanManageTemplates(await getSession());
+
   if (!name) throw new Error("Le nom du modèle est requis");
 
   const existing = await prisma.template.findFirst({
@@ -304,7 +269,7 @@ export async function updatePrintTemplate(templateId, name, printConfig, status,
 export async function duplicateTemplate(templateId) {
   const user = await getSession();
   if (!user) throw new Error("Unauthorized");
-  assertCanCreateTemplate(user);
+  assertCanManageTemplates(user);
 
   const source = await prisma.template.findFirst({
     where: { id: templateId, eventId: null, medium: { in: MEDIUMS } },
@@ -315,7 +280,7 @@ export async function duplicateTemplate(templateId) {
   const config =
     PAPER_MEDIUMS.includes(source.medium)
       ? validatePrintConfig(source.config)
-      : validateTemplateConfig(source.config, { allowCode: user.role === "admin" });
+      : validateTemplateConfig(source.config, { allowCode: true });
 
   return await prisma.template.create({
     data: {
@@ -329,16 +294,9 @@ export async function duplicateTemplate(templateId) {
   });
 }
 
-/**
- * Affiche ou retire un modèle de la vitrine de la page d'accueil. Réservé
- * aux admins : la vitrine est publique.
- */
+/** Affiche ou retire un modèle de la vitrine de la page d'accueil, publique. */
 export async function setTemplateFeatured(templateId, featured) {
-  const user = await getSession();
-  if (!user) throw new Error("Unauthorized");
-  if (user.role !== "admin") {
-    throw new Error("Seul un administrateur peut gérer la vitrine");
-  }
+  assertCanManageTemplates(await getSession());
 
   const existing = await prisma.template.findFirst({
     where: { id: templateId, eventId: null },
@@ -363,14 +321,14 @@ export async function setTemplateFeatured(templateId, featured) {
  * @param {string} eventId
  * @param {object} template  config à enregistrer
  * @param {string} [sourceTemplateId]  modèle de la galerie dont on part, s'il
- *   vient d'être choisi. Pour un modèle code choisi par un non-admin, le code
- *   envoyé doit être celui du modèle en base, textes, images, liens et
- *   couleurs mis à part (voir isVisualEdit).
+ *   vient d'être choisi. Sans le droit « template.manage », le code envoyé
+ *   doit être celui du modèle en base, textes, images, liens et couleurs mis
+ *   à part (voir isVisualEdit).
  */
 export async function saveTemplate(eventId, template, sourceTemplateId) {
   const user = await getSession();
   if (!user) throw new Error("Unauthorized");
-  await assertCanEditEvent(eventId);
+  await assertCanDesign(eventId);
 
   const event = await prisma.event.findFirst({
     where: { id: eventId },
@@ -386,18 +344,18 @@ export async function saveTemplate(eventId, template, sourceTemplateId) {
     if (!source) throw new Error("Modèle introuvable");
   }
 
-  // Un non-admin ne peut pas écrire de code. Un template code n'est accepté
-  // de sa part que s'il ne diffère du code en base (modèle choisi, sinon la
-  // copie actuelle) que par ses textes, images, liens et couleurs : c'est ce
-  // que produit l'éditeur visuel. Réglages d'ouverture et musique sont des
-  // données, validées comme telles.
+  // Écrire du code demande le droit « template.manage ». Sans lui, un template
+  // code n'est accepté que s'il ne diffère du code en base (modèle choisi,
+  // sinon la copie actuelle) que par ses textes, images, liens et couleurs :
+  // c'est ce que produit l'éditeur visuel. Réglages d'ouverture et musique
+  // sont des données, validées comme telles.
   const base =
     source?.config ??
     event.templateCopy?.config ??
     event.invitationTemplate ??
     null;
   const config = validateTemplateConfig(template, {
-    allowCode: user.role === "admin",
+    allowCode: user.permissions["template.manage"],
     base,
   });
 
@@ -431,7 +389,7 @@ export async function saveTemplate(eventId, template, sourceTemplateId) {
 export async function assignTemplateToEvent(eventId, templateId) {
   const user = await getSession();
   if (!user) throw new Error("Unauthorized");
-  await assertCanEditEvent(eventId);
+  await assertCanDesign(eventId);
 
   const event = await prisma.event.findFirst({
     where: { id: eventId },

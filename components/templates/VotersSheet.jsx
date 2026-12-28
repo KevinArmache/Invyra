@@ -74,6 +74,7 @@ function VoterList({ voters, total, empty }) {
  * dans un second onglet.
  *
  * @param {object} props.votes   voir getTemplateVotes
+ * @param {boolean} [props.readOnly]  visiteur : la liste, sans le vote
  * @param {React.RefObject<HTMLElement>} props.returnFocus  bouton qui a
  *   ouvert le panneau : il reprend le focus à la fermeture
  */
@@ -83,6 +84,7 @@ export default function VotersSheet({
   templateName,
   votes,
   onVote,
+  readOnly = false,
   returnFocus,
 }) {
   const { t } = useTranslation();
@@ -127,13 +129,17 @@ export default function VotersSheet({
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-5"
           style={{ paddingBottom: "max(1.5rem, env(safe-area-inset-bottom, 0px))" }}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-ink-300">{f("vote_question")}</p>
-            <VoteButtons {...votes} onVote={onVote} />
-          </div>
-          <p className="mt-3 text-xs leading-relaxed text-ink-400">{f("public_note")}</p>
+          {!readOnly && (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-ink-300">{f("vote_question")}</p>
+                <VoteButtons {...votes} onVote={onVote} />
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-ink-400">{f("public_note")}</p>
 
-          <hr className="rule-gold-left mt-5 mb-4 w-16" />
+              <hr className="rule-gold-left mt-5 mb-4 w-16" />
+            </>
+          )}
 
           {votes.isAdmin ? (
             <Tabs defaultValue="likes">

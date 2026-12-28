@@ -39,7 +39,7 @@ import {
  *   [ envoi       2 ][ suivi       2 ]
  *   [ billet      2 ][ accueil     2 ]
  *   [ itinéraire  2 ][ souvenirs   2 ]
- *   [ liens       2 ][ à plusieurs 2 ]
+ *   [ liens       2 ][ équipe      2 ]
  */
 const FEATURES = [
   { key: "opening", icon: MailOpen, span: "md:col-span-2 lg:row-span-2", tall: true },
@@ -140,8 +140,8 @@ export default async function FeaturesSection() {
     team: (
       <TeamVisual
         labels={{
-          editor: t("portal.events.details.role_editor"),
-          viewer: t("portal.events.details.role_viewer"),
+          host: visual("team_host"),
+          editor: visual("team_editor"),
         }}
       />
     ),

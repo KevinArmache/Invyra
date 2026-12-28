@@ -2,12 +2,10 @@ import { notFound } from "next/navigation";
 
 import { getEventById } from "@/app/actions/event";
 import { getGuests } from "@/app/actions/guest";
-import { getCollaborators } from "@/app/actions/collaborator";
-import { getSession } from "@/app/actions/auth";
+import { requireAuth } from "@/app/actions/auth";
 import { getCheckInLink } from "@/app/actions/checkin";
 import { getPublicLink } from "@/app/actions/public-link";
 import { getEventMemories } from "@/app/actions/memories";
-import { getEventOwnerAdmin } from "@/app/actions/admin";
 import { getStationeryCatalog } from "@/lib/landing/data";
 import { normalizePrintConfig } from "@/lib/print/config";
 import { countdownTarget } from "@/lib/invitation/document";
@@ -32,36 +30,32 @@ function requestTime() {
 
 export default async function EventDetailPage({ params }) {
   const { id } = await params;
+  // Hors du try : la redirection vers la connexion ne doit pas finir en 404.
+  const session = await requireAuth();
 
   // Les requêtes partent ensemble : en série, la page attendait
-  // l'événement avant de demander les invités, puis les collaborateurs.
+  // l'événement avant de demander les invités, puis les souvenirs.
   let data;
   try {
-    const [event, guests, collaborators, session, checkIn, publicLink, memories, catalog] =
+    const [event, guests, checkIn, publicLink, memories, catalog] =
       await Promise.all([
         getEventById(id),
         getGuests(id),
-        getCollaborators(id),
-        getSession(),
         getCheckInLink(id),
         getPublicLink(id),
         getEventMemories(id),
         getStationeryCatalog(),
       ]);
-    data = { event, guests, collaborators, session, checkIn, publicLink, memories, catalog };
+    data = { event, guests, checkIn, publicLink, memories, catalog };
   } catch {
     // getEventById lève aussi bien pour un identifiant inconnu que pour un
     // accès refusé : dans les deux cas l'utilisateur n'a rien à voir ici.
     notFound();
   }
 
-  // Un admin qui consulte l'événement d'un autre compte voit à qui il
-  // appartient. Hors du try : requireAdmin peut rediriger, ce qui ne doit
-  // pas finir en 404.
-  const owner =
-    data.session?.role === "admin" && data.event.userId !== data.session.userId
-      ? await getEventOwnerAdmin(id)
-      : null;
+  // Toute l'équipe travaille sur les mêmes événements : la fiche dit qui a
+  // créé celui-ci, sauf à son créateur.
+  const { creator } = data.event;
 
   // Compte à rebours seulement pour un événement daté, pas encore passé.
   const now = requestTime();
@@ -73,9 +67,8 @@ export default async function EventDetailPage({ params }) {
     <EventDetailView
       event={data.event}
       guests={data.guests}
-      collaborators={data.collaborators}
       countdown={countdown}
-      owner={owner}
+      creator={creator?.id === session.userId ? null : creator}
       checkIn={data.checkIn}
       publicLink={data.publicLink}
       memories={data.memories}
@@ -83,7 +76,7 @@ export default async function EventDetailPage({ params }) {
       stationery={data.catalog
         .map((template) => ({ ...template, config: normalizePrintConfig(template.config) }))
         .filter((template) => template.config)}
-      isAdmin={data.session?.role === "admin"}
+      can={session.permissions}
     />
   );
 }

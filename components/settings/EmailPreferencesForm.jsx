@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { updateMyEmailPreferences } from "@/app/actions/auth";
+import { Switch } from "@/components/ui/switch";
 import { useTranslation } from "@/lib/i18n/Context";
 
 /**
@@ -42,25 +43,14 @@ export default function EmailPreferencesForm({ marketingEmails }) {
         </p>
       </div>
 
-      <button
-        type="button"
-        role="switch"
-        aria-checked={enabled}
+      <Switch
+        checked={enabled}
         aria-labelledby="settings-marketing-label"
         aria-describedby="settings-marketing-desc"
         onClick={toggle}
         disabled={isPending}
-        className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-300 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-60 ${
-          enabled ? "border-gold/60 bg-gold/80" : "border-border bg-ink-800"
-        }`}
-      >
-        <span
-          aria-hidden="true"
-          className={`inline-block h-4.5 w-4.5 rounded-full shadow-sm transition-transform duration-300 ${
-            enabled ? "translate-x-[1.375rem] bg-ink-900" : "translate-x-0.5 bg-ink-300"
-          }`}
-        />
-      </button>
+        className="mt-0.5"
+      />
     </div>
   );
 }

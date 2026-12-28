@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -19,6 +18,7 @@ import { Panel } from "@/components/shell/primitives";
 import EventFields from "@/components/events/EventFields";
 import InvitationPreview from "@/components/invitation/InvitationPreview";
 import { updateEvent } from "@/app/actions/event";
+import { useLeaveAfterAction } from "@/hooks/useLeaveAfterAction";
 import { useTranslation } from "@/lib/i18n/Context";
 import { stopsOf } from "@/lib/itinerary";
 
@@ -42,7 +42,7 @@ function toLocalInputValue(date) {
 
 export default function EditEventForm({ event }) {
   const { t } = useTranslation();
-  const router = useRouter();
+  const leaveTo = useLeaveAfterAction();
   const [status, setStatus] = useState(event.status || "draft");
   const [isSaving, setIsSaving] = useState(false);
 
@@ -57,8 +57,7 @@ export default function EditEventForm({ event }) {
         status,
       });
       toast.success(t("portal.events.edit.success"));
-      router.push(`/dashboard/events/${event.id}`);
-      router.refresh();
+      leaveTo(`/dashboard/events/${event.id}`);
     } catch (caught) {
       toast.error(caught.message || t("common.error"));
       setIsSaving(false);

@@ -1,9 +1,8 @@
 import { cache } from "react";
 import Link from "next/link";
-import { headers } from "next/headers";
 import { ChevronRight, IdCard } from "lucide-react";
 
-import { auth } from "@/lib/auth/server";
+import { getSession } from "@/app/actions/auth";
 import { getBusinessCardCollection } from "@/lib/landing/data";
 import { withVoteCounts } from "@/lib/templates/feedback";
 import { cardQrSvg } from "@/lib/cards/vcard";
@@ -86,17 +85,13 @@ function structuredData(t, templates, locale) {
  * commande. Aucun compte n'est requis.
  */
 export default async function BusinessCardsPage() {
-  const [session, collection, { t, locale }] = await Promise.all([
-    auth.api.getSession({ headers: await headers() }),
+  const [viewer, collection, { t, locale }] = await Promise.all([
+    getSession(),
     loadCollection(),
     getTranslations(),
   ]);
 
-  const isAuthenticated = Boolean(session?.user);
-  const viewer =
-    session?.user && !session.user.suspended
-      ? { userId: session.user.id, role: session.user.role ?? "user" }
-      : null;
+  const isAuthenticated = Boolean(viewer);
   const [templates, qr] = await Promise.all([
     withVoteCounts(collection.templates, viewer),
     cardQrSvg(SAMPLE_CARD),
@@ -189,7 +184,7 @@ export default async function BusinessCardsPage() {
                   templates={templates}
                   qr={qr}
                   titleTag="h2"
-                  isAuthenticated={Boolean(viewer)}
+                  isAuthenticated={isAuthenticated}
                   medium="card"
                 />
               ) : (

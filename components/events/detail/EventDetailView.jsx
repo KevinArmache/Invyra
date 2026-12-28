@@ -1,8 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Calendar,
@@ -24,12 +23,12 @@ import { StatusBadge } from "@/components/shell/primitives";
 import AnimatedNumber from "@/components/common/AnimatedNumber";
 import Countdown from "@/components/common/Countdown";
 import DeleteEventDialog from "@/components/events/DeleteEventDialog";
-import CollaboratorModal from "@/components/events/detail/CollaboratorModal";
 import TabOverview from "@/components/events/detail/TabOverview";
 import TabGuests from "@/components/events/detail/TabGuests";
 import TabCheckIn from "@/components/events/detail/TabCheckIn";
 import TabMemories from "@/components/events/detail/TabMemories";
 import TabStationery from "@/components/events/detail/TabStationery";
+import { useLeaveAfterAction } from "@/hooks/useLeaveAfterAction";
 import { useTranslation } from "@/lib/i18n/Context";
 import { cleanItinerary } from "@/lib/itinerary";
 
@@ -38,31 +37,30 @@ import { cleanItinerary } from "@/lib/itinerary";
  *
  * @param {object} [props.countdown]  `{ target, now }` calculés côté serveur,
  *   ou absent si l'événement n'a pas de date à venir
- * @param {object} [props.owner]  `{ name, email }` du propriétaire, quand un
- *   admin consulte l'événement d'un autre compte
- * @param {{ canManage: boolean, url: string | null }} props.checkIn  lien
- *   de l'équipe d'accueil (voir getCheckInLink)
+ * @param {object} [props.creator]  `{ name, email }` du compte qui a créé
+ *   l'événement, quand ce n'est pas la personne qui le consulte
+ * @param {{ url: string | null }} props.checkIn  lien de l'équipe d'accueil
+ *   (voir getCheckInLink)
  * @param {object} props.publicLink  lien unique de l'invitation (voir
  *   getPublicLink)
  * @param {object} props.memories  livre d'or et photos (voir getEventMemories)
  * @param {Array} [props.stationery]  modèles papier proposés (onglet Papeterie)
- * @param {boolean} [props.isAdmin]   fichiers de l'imprimeur
+ * @param {Record<string, boolean>} props.can  droits de la personne connectée
+ *   (voir lib/auth/permissions.js) : un bouton interdit n'est pas affiché
  */
 export default function EventDetailView({
   event,
   guests,
-  collaborators,
   countdown,
-  owner = null,
+  creator = null,
   checkIn,
   publicLink,
   memories,
   stationery = [],
-  isAdmin = false,
+  can,
 }) {
   const { t, locale } = useTranslation();
-  const router = useRouter();
-  const [showCollaborators, setShowCollaborators] = useState(false);
+  const leaveTo = useLeaveAfterAction();
 
   const formattedDate = event.eventDate
     ? new Date(event.eventDate).toLocaleDateString(
@@ -121,17 +119,12 @@ export default function EventDetailView({
 
   return (
     <>
-      {/* Un admin arrive ici depuis la liste de tous les événements. */}
       <Link
-        href={owner ? "/admin/events" : "/dashboard/events"}
+        href="/dashboard/events"
         className="animate-fade-in group inline-flex items-center gap-1.5 text-sm text-ink-400 transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
-        {t(
-          owner
-            ? "portal.events.details.actions.back_to_admin_events"
-            : "portal.events.details.actions.back_to_events",
-        )}
+        {t("portal.events.details.actions.back_to_events")}
       </Link>
 
       <header className="mt-4 mb-8 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
@@ -151,17 +144,17 @@ export default function EventDetailView({
             style={{ "--rise-delay": "180ms" }}
           />
 
-          {owner && (
+          {creator && (
             <p
               className="animate-rise mt-4 inline-flex max-w-full items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-xs text-gold"
               style={{ "--rise-delay": "80ms" }}
             >
               <UserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">
-                {t("portal.events.details.owner")} :{" "}
-                <span className="text-ink-50">{owner.name || owner.email}</span>
-                {owner.name && (
-                  <span className="text-gold/80"> · {owner.email}</span>
+                {t("portal.events.created_by")}{" "}
+                <span className="text-ink-50">{creator.name || creator.email}</span>
+                {creator.name && (
+                  <span className="text-gold/80"> · {creator.email}</span>
                 )}
               </span>
             </p>
@@ -234,30 +227,31 @@ export default function EventDetailView({
           {/* L'invitation se modifie sur la copie propre à l'événement : le
               modèle d'origine n'est jamais touché. L'envoi en masse est dans
               la carte des invités. */}
-          <Button asChild className="group">
-            <Link href={`/dashboard/events/${event.id}/template`}>
-              <Palette className="transition-transform duration-500 group-hover:-rotate-12" />
-              {t("portal.events.details.actions.customize_invitation")}
-            </Link>
-          </Button>
+          {can["event.design"] && (
+            <Button asChild className="group">
+              <Link href={`/dashboard/events/${event.id}/template`}>
+                <Palette className="transition-transform duration-500 group-hover:-rotate-12" />
+                {t("portal.events.details.actions.customize_invitation")}
+              </Link>
+            </Button>
+          )}
 
-          <Button variant="outline" onClick={() => setShowCollaborators(true)}>
-            <Users />
-            {t("portal.events.details.collaborators")} ({collaborators.length})
-          </Button>
+          {can["event.edit"] && (
+            <Button variant="outline" asChild>
+              <Link href={`/dashboard/events/${event.id}/edit`}>
+                <Pencil />
+                {t("portal.events.details.actions.edit")}
+              </Link>
+            </Button>
+          )}
 
-          <Button variant="outline" asChild>
-            <Link href={`/dashboard/events/${event.id}/edit`}>
-              <Pencil />
-              {t("portal.events.details.actions.edit")}
-            </Link>
-          </Button>
-
-          <DeleteEventDialog
-            eventId={event.id}
-            eventTitle={event.title}
-            onDeleted={() => router.push("/dashboard/events")}
-          />
+          {can["event.delete"] && (
+            <DeleteEventDialog
+              eventId={event.id}
+              eventTitle={event.title}
+              onDeleted={() => leaveTo("/dashboard/events")}
+            />
+          )}
         </div>
       </header>
 
@@ -321,6 +315,7 @@ export default function EventDetailView({
             guests={guests}
             sampleEvent={sampleEvent}
             publicLink={publicLink}
+            can={can}
           />
         </TabsContent>
 
@@ -331,6 +326,7 @@ export default function EventDetailView({
             eventTitle={event.title}
             publicLink={publicLink}
             hasTemplate={Boolean(event.invitationTemplate)}
+            can={can}
           />
         </TabsContent>
 
@@ -340,11 +336,16 @@ export default function EventDetailView({
             eventTitle={event.title}
             guests={guests}
             checkIn={checkIn}
+            canManage={can["checkin.manage"]}
           />
         </TabsContent>
 
         <TabsContent value="memories" className="mt-6">
-          <TabMemories eventId={event.id} memories={memories} />
+          <TabMemories
+            eventId={event.id}
+            memories={memories}
+            canManage={can["memories.manage"]}
+          />
         </TabsContent>
 
         <TabsContent value="stationery" className="mt-6">
@@ -355,17 +356,10 @@ export default function EventDetailView({
             catalog={stationery}
             publicLink={publicLink}
             guestCount={guests.length}
-            isAdmin={isAdmin}
+            canDownloadFiles={can["stationery.files"]}
           />
         </TabsContent>
       </Tabs>
-
-      <CollaboratorModal
-        open={showCollaborators}
-        onClose={() => setShowCollaborators(false)}
-        eventId={event.id}
-        initialCollaborators={collaborators}
-      />
     </>
   );
 }

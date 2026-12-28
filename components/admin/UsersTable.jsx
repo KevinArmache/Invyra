@@ -6,16 +6,28 @@ import { useRouter } from "next/navigation";
 import {
   Ban,
   CheckCircle2,
-  Crown,
+  KeyRound,
   Mail,
   MoreVertical,
   Search,
   Shield,
   Trash2,
-  UserRound,
+  UserPlus,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import {
+  deleteUserAdmin,
+  suspendUser,
+  updateUserRole,
+} from "@/app/actions/admin";
+import AccessDialog from "@/components/admin/AccessDialog";
+import {
+  EmptyState,
+  MoreLink,
+  Panel,
+  StatusBadge,
+} from "@/components/shell/primitives";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,134 +47,236 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { EmptyState, Panel, StatusBadge } from "@/components/shell/primitives";
-import {
-  deleteUserAdmin,
-  suspendUser,
-  updateUserPlan,
-  updateUserRole,
-} from "@/app/actions/admin";
 import { useTranslation } from "@/lib/i18n/Context";
 
-function RoleBadge({ role }) {
+/** Groupes de la liste, dans l'ordre : l'administration, puis les éditeurs. */
+const GROUPS = ["admins", "editors", "suspended"];
+
+/** Un compte sans rôle dans l'équipe n'a pas plus d'accès qu'un compte suspendu. */
+function groupOf(user) {
+  if (user.suspended) return "suspended";
+  if (user.role === "admin") return "admins";
+  return user.role === "editor" ? "editors" : "suspended";
+}
+
+const displayName = (user) => user.name || user.email;
+
+/** Initiale, nom et adresse. */
+function Identity({ user, isSelf }) {
   const { t } = useTranslation();
-
-  if (role === "admin") {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-0.5 text-xs whitespace-nowrap text-gold">
-        <Shield className="h-3 w-3" aria-hidden="true" />
-        {t("portal.admin.role_admin")}
-      </span>
-    );
-  }
-
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs whitespace-nowrap text-ink-300">
-      <UserRound className="h-3 w-3" aria-hidden="true" />
-      {t("portal.admin.standard_user")}
-    </span>
+    <div className="flex min-w-0 items-center gap-3">
+      <span
+        aria-hidden="true"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/25 bg-gold/10 font-display text-sm text-gold"
+      >
+        {displayName(user).charAt(0).toUpperCase()}
+      </span>
+      <div className="min-w-0">
+        <p className="truncate text-ink-100">
+          {displayName(user)}
+          {isSelf && (
+            <span className="ml-2 text-xs text-ink-400">({t("portal.admin.you")})</span>
+          )}
+        </p>
+        <p className="truncate text-xs text-ink-400">{user.email}</p>
+      </div>
+    </div>
   );
 }
 
-/** Formule du compte : activée en or, essai en neutre. */
-function PlanBadge({ plan }) {
+function AccountStatus({ user }) {
   const { t } = useTranslation();
-
-  if (plan === "premium") {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-0.5 text-xs whitespace-nowrap text-gold">
-        <Crown className="h-3 w-3" aria-hidden="true" />
-        {t("portal.admin.plan_premium")}
-      </span>
-    );
+  if (groupOf(user) === "suspended") {
+    return <StatusBadge status="declined" label={t("portal.admin.suspended")} />;
   }
+  if (user.pending) {
+    return <StatusBadge status="pending" label={t("portal.admin.pending")} />;
+  }
+  return <StatusBadge status="active" label={t("portal.admin.active")} />;
+}
+
+/**
+ * Actions sur un compte. Un administrateur n'agit pas sur le sien : le menu
+ * n'a alors rien à proposer.
+ */
+function AccountMenu({ user, disabled, onAccess, onDemote, onSuspend, onConfirm }) {
+  const { t } = useTranslation();
+  const hasAccess = groupOf(user) !== "suspended";
 
   return (
-    <span className="inline-flex items-center rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs whitespace-nowrap text-ink-300">
-      {t("portal.admin.plan_free")}
-    </span>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="shrink-0 text-ink-400 hover:text-ink-50"
+          disabled={disabled}
+          aria-label={t("portal.admin.actions_for").replace("{name}", displayName(user))}
+        >
+          <MoreVertical className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent align="end" className="w-60">
+        {hasAccess ? (
+          <>
+            <DropdownMenuItem onClick={() => onAccess(user)}>
+              <KeyRound className="mr-2 h-4 w-4" />
+              {t("portal.admin.renew_access")}
+            </DropdownMenuItem>
+            {user.role === "admin" ? (
+              <DropdownMenuItem onClick={() => onDemote(user)}>
+                <Shield className="mr-2 h-4 w-4" />
+                {t("portal.admin.demote_editor")}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onClick={() => onConfirm("promote", user)}>
+                <Shield className="mr-2 h-4 w-4" />
+                {t("portal.admin.promote_admin")}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem asChild>
+              <Link href={`/admin/emails/new?user=${user.id}`}>
+                <Mail className="mr-2 h-4 w-4" />
+                {t("portal.admin.send_email")}
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onSuspend(user)}>
+              <Ban className="mr-2 h-4 w-4" />
+              {t("portal.admin.suspend_account")}
+            </DropdownMenuItem>
+          </>
+        ) : (
+          <DropdownMenuItem onClick={() => onConfirm("reactivate", user)}>
+            <CheckCircle2 className="mr-2 h-4 w-4" />
+            {t("portal.admin.reactivate_account")}
+          </DropdownMenuItem>
+        )}
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem
+          onClick={() => onConfirm("delete", user)}
+          className="text-destructive focus:text-destructive"
+        >
+          <Trash2 className="mr-2 h-4 w-4" />
+          {t("portal.admin.delete_forever")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
+/**
+ * Comptes de l'équipe : l'administration en haut, les éditeurs en dessous,
+ * les comptes suspendus à la fin. Sur grand écran, un tableau ; en dessous,
+ * des cartes empilées.
+ *
+ * @param {Array<object>} props.users      voir getAllUsers
+ * @param {string} props.currentUserId
+ */
 export default function UsersTable({ users, currentUserId }) {
   const { t, locale } = useTranslation();
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [pendingDelete, setPendingDelete] = useState(null);
+  const [accessFor, setAccessFor] = useState(null);
+  const [confirmation, setConfirmation] = useState(null);
   const [isPending, startTransition] = useTransition();
 
-  const filtered = useMemo(() => {
+  const groups = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    if (!needle) return users;
-    return users.filter(
-      (user) =>
-        (user.name || "").toLowerCase().includes(needle) ||
-        user.email.toLowerCase().includes(needle) ||
-        (user.company || "").toLowerCase().includes(needle),
+    const matching = needle
+      ? users.filter((user) =>
+          [user.name, user.email, user.company, user.phone]
+            .filter(Boolean)
+            .some((value) => value.toLowerCase().includes(needle)),
+        )
+      : users;
+    return GROUPS.map((key) => ({
+      key,
+      members: matching.filter((user) => groupOf(user) === key),
+    })).filter(
+      // Sans éditeur, le groupe reste affiché pour inviter à en créer un.
+      ({ key, members }) => members.length > 0 || (key === "editors" && !needle),
     );
   }, [users, query]);
 
-  /** Enveloppe commune : exécute l'action, signale, puis resynchronise. */
+  /** Exécute l'action, signale le résultat, puis resynchronise la liste. */
   function run(action, successMessage) {
     startTransition(async () => {
       try {
-        await action();
-        toast.success(successMessage);
+        const result = await action();
+        if (result.error) {
+          toast.error(t(`portal.access.errors.${result.error}`));
+        } else {
+          toast.success(successMessage);
+        }
         router.refresh();
-      } catch (caught) {
-        toast.error(caught.message || t("common.error"));
+      } catch {
+        toast.error(t("common.error"));
       }
     });
   }
 
-  function toggleRole(user) {
-    const nextRole = user.role === "admin" ? "user" : "admin";
+  function changeRole(user, role) {
     run(
-      () => updateUserRole(user.id, nextRole),
+      () => updateUserRole(user.id, role),
       t("portal.admin.role_updated")
-        .replace("{name}", user.name || user.email)
-        .replace(
-          "{role}",
-          nextRole === "admin" ? "admin" : t("portal.admin.standard_user"),
-        ),
+        .replace("{name}", displayName(user))
+        .replace("{role}", t(`portal.admin.role_${role}`)),
     );
   }
 
-  /** Active ou retire la formule payée (électronique ou papier) sur WhatsApp. */
-  function togglePlan(user) {
-    const nextPlan = user.plan === "premium" ? "free" : "premium";
-    run(
-      () => updateUserPlan(user.id, nextPlan),
-      t("portal.admin.plan_updated")
-        .replace("{name}", user.name || user.email)
-        .replace(
-          "{plan}",
-          t(nextPlan === "premium" ? "portal.admin.plan_premium" : "portal.admin.plan_free"),
-        ),
-    );
+  function handleConfirm() {
+    const { kind, user } = confirmation;
+    setConfirmation(null);
+    if (kind === "promote") changeRole(user, "admin");
+    if (kind === "reactivate") {
+      run(() => suspendUser(user.id, false), t("portal.admin.account_reactivated"));
+    }
+    if (kind === "delete") {
+      run(() => deleteUserAdmin(user.id), t("portal.admin.account_deleted"));
+    }
   }
 
-  function toggleSuspension(user) {
-    run(
-      () => suspendUser(user.id, !user.suspended),
-      user.suspended
-        ? t("portal.admin.account_reactivated")
-        : t("portal.admin.account_suspended"),
-    );
+  // En UTC : le rendu serveur et l'hydratation affichent le même jour.
+  function createdDay(date) {
+    return new Date(date).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-US", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
   }
 
-  function confirmDelete() {
-    const target = pendingDelete;
-    setPendingDelete(null);
-    run(
-      () => deleteUserAdmin(target.id),
-      t("portal.admin.account_deleted"),
-    );
-  }
+  const menu = (user) => (
+    <AccountMenu
+      user={user}
+      disabled={user.id === currentUserId || isPending}
+      onAccess={setAccessFor}
+      onDemote={(target) => changeRole(target, "editor")}
+      onSuspend={(target) =>
+        run(() => suspendUser(target.id, true), t("portal.admin.account_suspended"))
+      }
+      onConfirm={(kind, target) => setConfirmation({ kind, user: target })}
+    />
+  );
+
+  const noEditors = (
+    <EmptyState
+      icon={UserPlus}
+      title={t("portal.admin.no_editors")}
+      description={t("portal.admin.no_editors_desc")}
+    />
+  );
 
   return (
     <>
-      <div className="animate-rise relative mb-6 max-w-md" style={{ "--rise-delay": "100ms" }}>
+      <div
+        className="animate-rise relative mb-6 max-w-md"
+        style={{ "--rise-delay": "100ms" }}
+      >
         <Search
           className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-400"
           aria-hidden="true"
@@ -171,224 +285,167 @@ export default function UsersTable({ users, currentUserId }) {
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder={t("common.search")}
-          aria-label={t("common.search")}
+          placeholder={t("portal.admin.search_members")}
+          aria-label={t("portal.admin.search_members")}
           className="pl-9"
         />
       </div>
 
-      <Panel delay={180}>
-        {filtered.length === 0 ? (
-          <EmptyState
-            icon={users.length === 0 ? UserRound : Search}
-            title={
-              users.length === 0
-                ? t("portal.admin.no_users")
-                : t("common.no_results")
-            }
-          />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[52rem] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-border/60 text-left">
-                  <th scope="col" className="px-5 py-3 font-normal text-ink-400">
-                    {t("portal.admin.user")}
-                  </th>
-                  <th scope="col" className="px-3 py-3 font-normal text-ink-400">
-                    {t("portal.admin.role")}
-                  </th>
-                  <th scope="col" className="px-3 py-3 font-normal text-ink-400">
-                    {t("portal.admin.plan")}
-                  </th>
-                  <th scope="col" className="px-3 py-3 font-normal text-ink-400">
-                    {t("portal.admin.status")}
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-3 py-3 text-right font-normal text-ink-400"
-                  >
-                    {t("portal.admin.events")}
-                  </th>
-                  <th scope="col" className="px-3 py-3 font-normal text-ink-400">
-                    {t("portal.admin.registered_on")}
-                  </th>
-                  <th scope="col" className="px-5 py-3">
-                    <span className="sr-only">{t("portal.admin.actions")}</span>
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-border/60">
-                {filtered.map((user, index) => {
-                  const isSelf = user.id === currentUserId;
-
-                  return (
-                    <tr
-                      key={user.id}
-                      className="animate-rise transition-colors duration-300 hover:bg-ink-800/40"
-                      style={{ "--rise-delay": `${200 + Math.min(index, 12) * 40}ms` }}
-                    >
-                      <th
-                        scope="row"
-                        className="max-w-xs px-5 py-3.5 text-left font-normal"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/25 bg-gold/10 font-display text-sm text-gold">
-                            {(user.name || user.email).charAt(0).toUpperCase()}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate text-ink-100">
-                              {user.name || user.email}
-                              {isSelf && (
-                                <span className="ml-2 text-xs text-ink-400">
-                                  ({t("portal.admin.you")})
-                                </span>
-                              )}
-                            </p>
-                            <p className="truncate text-xs text-ink-400">
-                              {user.email}
-                            </p>
-                          </div>
+      {groups.length === 0 ? (
+        <Panel delay={180}>
+          <EmptyState icon={Search} title={t("common.no_results")} />
+        </Panel>
+      ) : (
+        <div className="space-y-6">
+          {groups.map(({ key, members }, groupIndex) => (
+            <Panel
+              key={key}
+              delay={180 + groupIndex * 80}
+              title={`${t(`portal.admin.group_${key}`)} (${members.length})`}
+              description={t(`portal.admin.group_${key}_desc`)}
+              action={
+                key === "editors" && (
+                  <MoreLink href="/admin/permissions">
+                    {t("portal.admin.permissions.set_link")}
+                  </MoreLink>
+                )
+              }
+            >
+              {members.length === 0 ? (
+                noEditors
+              ) : (
+                <>
+                  {/* Mobile et tablette : cartes empilées. */}
+                  <ul className="divide-y divide-border/60 lg:hidden">
+                    {members.map((user) => (
+                      <li key={user.id} className="p-4 sm:p-5">
+                        <div className="flex items-start justify-between gap-3">
+                          <Identity user={user} isSelf={user.id === currentUserId} />
+                          {menu(user)}
                         </div>
-                      </th>
+                        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-400">
+                          <AccountStatus user={user} />
+                          <span>
+                            {t("portal.admin.events")}{" "}
+                            <span data-numeric className="text-ink-100">
+                              {user.eventCount}
+                            </span>
+                          </span>
+                          {user.phone && <span data-numeric>{user.phone}</span>}
+                          <span>
+                            {t("portal.admin.created_on")} {createdDay(user.createdAt)}
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
 
-                      <td className="px-3 py-3.5">
-                        <RoleBadge role={user.role} />
-                      </td>
+                  {/* Grand écran : tableau, aux mêmes colonnes d'un groupe à
+                      l'autre. */}
+                  <div className="hidden lg:block">
+                    <table className="w-full table-fixed border-collapse text-sm">
+                      <thead>
+                        <tr className="border-b border-border/60 text-left">
+                          <th scope="col" className="w-[36%] px-5 py-3 font-normal text-ink-400">
+                            {t("portal.admin.user")}
+                          </th>
+                          <th scope="col" className="w-[18%] px-3 py-3 font-normal text-ink-400">
+                            {t("portal.admin.phone")}
+                          </th>
+                          <th scope="col" className="w-[14%] px-3 py-3 font-normal text-ink-400">
+                            {t("portal.admin.status")}
+                          </th>
+                          <th scope="col" className="w-[12%] px-3 py-3 text-right font-normal text-ink-400">
+                            {t("portal.admin.events")}
+                          </th>
+                          <th scope="col" className="w-[14%] px-3 py-3 font-normal text-ink-400">
+                            {t("portal.admin.created_on")}
+                          </th>
+                          <th scope="col" className="px-5 py-3">
+                            <span className="sr-only">{t("portal.admin.actions")}</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/60">
+                        {members.map((user) => (
+                          <tr
+                            key={user.id}
+                            className="transition-colors duration-300 hover:bg-ink-800/40"
+                          >
+                            <th scope="row" className="px-5 py-3.5 text-left font-normal">
+                              <Identity user={user} isSelf={user.id === currentUserId} />
+                            </th>
+                            <td data-numeric className="truncate px-3 py-3.5 text-ink-300">
+                              {user.phone}
+                            </td>
+                            <td className="px-3 py-3.5">
+                              <AccountStatus user={user} />
+                            </td>
+                            <td data-numeric className="px-3 py-3.5 text-right text-ink-100">
+                              {user.eventCount}
+                            </td>
+                            <td className="px-3 py-3.5 whitespace-nowrap text-ink-300">
+                              {createdDay(user.createdAt)}
+                            </td>
+                            <td className="px-5 py-3.5 text-right">{menu(user)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </Panel>
+          ))}
+        </div>
+      )}
 
-                      <td className="px-3 py-3.5">
-                        <PlanBadge plan={user.plan} />
-                      </td>
+      {/* Une seule fenêtre d'accès et un seul dialogue pour toute la liste. */}
+      <AccessDialog
+        open={Boolean(accessFor)}
+        onOpenChange={(open) => !open && setAccessFor(null)}
+        user={accessFor}
+      />
 
-                      <td className="px-3 py-3.5">
-                        <StatusBadge
-                          status={user.suspended ? "declined" : "active"}
-                          label={
-                            user.suspended
-                              ? t("portal.admin.suspended")
-                              : t("portal.admin.active")
-                          }
-                        />
-                      </td>
-
-                      <td
-                        data-numeric
-                        className="px-3 py-3.5 text-right text-ink-100"
-                      >
-                        {user._count?.events ?? 0}
-                      </td>
-
-                      <td className="px-3 py-3.5 whitespace-nowrap text-ink-300">
-                        {new Date(user.createdAt).toLocaleDateString(
-                          locale === "fr" ? "fr-FR" : "en-US",
-                          { day: "numeric", month: "short", year: "numeric" },
-                        )}
-                      </td>
-
-                      <td className="px-5 py-3.5 text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-ink-400 hover:text-ink-50"
-                              // Un admin ne peut agir ni sur son rôle, ni sur sa
-                              // suspension, ni sur sa propre suppression : le
-                              // menu entier n'a donc rien à proposer.
-                              disabled={isSelf || isPending}
-                              aria-label={t("portal.admin.actions_for").replace(
-                                "{name}",
-                                user.name || user.email,
-                              )}
-                            >
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-
-                          <DropdownMenuContent align="end" className="w-56">
-                            <DropdownMenuItem onClick={() => toggleRole(user)}>
-                              <Shield className="mr-2 h-4 w-4" />
-                              {user.role === "admin"
-                                ? t("portal.admin.demote_user")
-                                : t("portal.admin.promote_admin")}
-                            </DropdownMenuItem>
-
-                            <DropdownMenuItem onClick={() => togglePlan(user)}>
-                              <Crown className="mr-2 h-4 w-4" />
-                              {user.plan === "premium"
-                                ? t("portal.admin.set_free")
-                                : t("portal.admin.set_premium")}
-                            </DropdownMenuItem>
-
-                            <DropdownMenuItem
-                              onClick={() => toggleSuspension(user)}
-                            >
-                              {user.suspended ? (
-                                <CheckCircle2 className="mr-2 h-4 w-4" />
-                              ) : (
-                                <Ban className="mr-2 h-4 w-4" />
-                              )}
-                              {user.suspended
-                                ? t("portal.admin.reactivate_account")
-                                : t("portal.admin.suspend_account")}
-                            </DropdownMenuItem>
-
-                            <DropdownMenuItem asChild>
-                              <Link href={`/admin/emails/new?user=${user.id}`}>
-                                <Mail className="mr-2 h-4 w-4" />
-                                {t("portal.admin.send_email")}
-                              </Link>
-                            </DropdownMenuItem>
-
-                            <DropdownMenuSeparator />
-
-                            <DropdownMenuItem
-                              onClick={() => setPendingDelete(user)}
-                              className="text-destructive focus:text-destructive"
-                            >
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              {t("portal.admin.delete_forever")}
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Panel>
-
-      {/* Un seul dialogue pour toute la table : en instancier un par ligne
-          monterait autant de dialogues qu'il y a d'utilisateurs. */}
       <AlertDialog
-        open={Boolean(pendingDelete)}
-        onOpenChange={(open) => !open && setPendingDelete(null)}
+        open={Boolean(confirmation)}
+        onOpenChange={(open) => !open && setConfirmation(null)}
       >
         <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t("portal.admin.delete_account_confirm").replace(
-                "{name}",
-                pendingDelete?.name || pendingDelete?.email || "",
-              )}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("portal.admin.delete_account_body")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmDelete}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {t("portal.admin.delete_forever")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
+          {confirmation && (
+            <>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  {t(`portal.admin.${confirmation.kind}_confirm`).replace(
+                    "{name}",
+                    displayName(confirmation.user),
+                  )}
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  {t(`portal.admin.${confirmation.kind}_body`)}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleConfirm}
+                  className={
+                    confirmation.kind === "delete"
+                      ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      : undefined
+                  }
+                >
+                  {t(
+                    {
+                      promote: "portal.admin.promote_admin",
+                      reactivate: "portal.admin.reactivate_account",
+                      delete: "portal.admin.delete_forever",
+                    }[confirmation.kind],
+                  )}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </>
+          )}
         </AlertDialogContent>
       </AlertDialog>
     </>

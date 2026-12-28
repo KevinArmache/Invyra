@@ -16,9 +16,8 @@ import { expectedPeople } from "@/lib/tickets";
  * « Invités » de sa fiche. `?status=confirmed` ne garde que les confirmés ;
  * le récapitulatif compte toujours tous les invités.
  *
- * Ouverte au propriétaire, aux collaborateurs (lecture seule comprise) et aux
- * admins. proxy.js ne vérifie que la présence du cookie de session : l'accès
- * à l'événement se contrôle ici.
+ * Demande le droit « guest.export ». proxy.js ne vérifie que la présence du
+ * cookie de session : l'accès se contrôle ici.
  */
 
 const RSVP_STATUSES = new Set(["confirmed", "declined", "maybe"]);
@@ -28,7 +27,7 @@ export async function GET(request, { params }) {
   const onlyConfirmed =
     new URL(request.url).searchParams.get("status") === "confirmed";
 
-  if (!(await canAccessEvent(id))) {
+  if (!(await canAccessEvent(id, "guest.export"))) {
     return new Response("Forbidden", { status: 403 });
   }
 

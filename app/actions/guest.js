@@ -1,22 +1,11 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import {
-  getSession,
-  isEventOwnerOrAdmin,
-  canAccessEvent,
-} from "@/app/actions/auth";
-import { getMyCollaboratorRole } from "@/app/actions/collaborator";
+import { canAccessEvent } from "@/app/actions/auth";
 import { nanoid } from "nanoid";
 import { sendInvitationEmail, sendBulkInvitationEmails } from "./notify";
 import { recordContact } from "@/lib/guests/contacts";
-import { DIGITAL_PRICE_USD, FREE_GUEST_LIMIT, formatUsd } from "@/lib/site";
 import { clampSeats, newTicketCode } from "@/lib/tickets";
-
-const GUEST_LIMITS = {
-  free: FREE_GUEST_LIMIT,
-  premium: Infinity,
-};
 
 /**
  * Lien unique ou liste d'invités : un événement utilise l'un ou l'autre
@@ -26,16 +15,8 @@ const LINK_MODE_MESSAGE =
   "Cet événement utilise le lien unique : chaque invité s'y inscrit lui-même. Pour revenir à une liste d'invités, mettez le lien en pause et retirez les inscrits.";
 
 // ─── Helper de vérification des droits ───────────────────────────────────────
-async function checkEditorAccess(eventId) {
-  const isOwnerOrAdmin = await isEventOwnerOrAdmin(eventId);
-  if (!isOwnerOrAdmin) {
-    const role = await getMyCollaboratorRole(eventId);
-    if (role !== "editor") {
-      throw new Error(
-        "Accès refusé. Seul le propriétaire ou un éditeur peut modifier les invités.",
-      );
-    }
-  }
+async function assertCan(permission, eventId) {
+  if (!(await canAccessEvent(eventId, permission))) throw new Error("Accès refusé");
 }
 
 export async function getGuests(eventId) {
@@ -62,35 +43,7 @@ export async function getGuests(eventId) {
 
 export async function addGuest(eventId, data) {
   try {
-    await checkEditorAccess(eventId);
-
-    // 🔒 Vérification limite invités
-    const session = await getSession();
-
-    const user = await prisma.user.findUnique({
-      where: { id: session.userId },
-      select: { plan: true, role: true },
-    });
-
-    if (!user) throw new Error("User not found");
-
-    // 🚀 ADMIN = bypass
-    if (user.role !== "admin") {
-      const guestCount = await prisma.guest.count({
-        where: { eventId },
-      });
-
-      const limit = GUEST_LIMITS[user.plan] ?? 0;
-
-      if (guestCount >= limit) {
-        // Le seuil de l'essai n'est jamais cité : seul le tarif l'est.
-        throw new Error(
-          `Pour ajouter d'autres invités, activez votre formule (${formatUsd(DIGITAL_PRICE_USD)} par invitation) en nous écrivant sur WhatsApp.`,
-        );
-      }
-    }
-
-    //FIN Vérification limite invités
+    await assertCan("guest.edit", eventId);
 
     const event = await prisma.event.findUnique({
       where: { id: eventId },
@@ -173,7 +126,7 @@ export async function updateGuest(guestId, data) {
   });
   if (!guest) throw new Error("Invité introuvable");
 
-  await checkEditorAccess(guest.eventId);
+  await assertCan("guest.edit", guest.eventId);
 
   const name = String(data?.name ?? "").trim().slice(0, 120);
   const email = String(data?.email ?? "").trim().slice(0, 200);
@@ -228,7 +181,7 @@ export async function deleteGuest(guestId) {
     });
     if (!guest) throw new Error("Guest not found");
 
-    await checkEditorAccess(guest.eventId);
+    await assertCan("guest.delete", guest.eventId);
 
     await prisma.guest.delete({
       where: { id: guestId },
@@ -246,7 +199,7 @@ export async function deleteGuest(guestId) {
 // ──────────────────────────────────────────────
 export async function sendBulkInvitations(eventId) {
   try {
-    await checkEditorAccess(eventId);
+    await assertCan("guest.send", eventId);
     const result = await sendBulkInvitationEmails(eventId);
     return {
       success: true,

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Check,
@@ -23,12 +22,14 @@ import CSVImporter from "@/components/events/CSVImporter";
 import { createEvent } from "@/app/actions/event";
 import { addGuest } from "@/app/actions/guest";
 import { assignTemplateToEvent } from "@/app/actions/template";
+import { useLeaveAfterAction } from "@/hooks/useLeaveAfterAction";
 import { useTranslation } from "@/lib/i18n/Context";
 
+/** Une étape sans son droit (`permission`) est passée. */
 const STEPS = [
-  { id: 1, icon: FileText, key: "portal.events.new.steps.details" },
-  { id: 2, icon: LayoutTemplate, key: "portal.events.new.steps.template" },
-  { id: 3, icon: Users, key: "portal.events.new.steps.guests" },
+  { id: 1, icon: FileText, key: "portal.events.new.steps.details", permission: "event.create" },
+  { id: 2, icon: LayoutTemplate, key: "portal.events.new.steps.template", permission: "event.design" },
+  { id: 3, icon: Users, key: "portal.events.new.steps.guests", permission: "guest.edit" },
 ];
 
 /**
@@ -36,12 +37,12 @@ const STEPS = [
  * deux étapes se remplit d'or quand la première est franchie, et l'étape
  * courante est entourée d'un anneau qui appelle l'œil.
  */
-function Steps({ current }) {
+function Steps({ steps, current }) {
   const { t } = useTranslation();
 
   return (
     <ol className="animate-rise mb-8 flex items-center gap-2 sm:gap-4" style={{ "--rise-delay": "120ms" }}>
-      {STEPS.map((step, index) => {
+      {steps.map((step, index) => {
         const isDone = current > step.id;
         const isCurrent = current === step.id;
 
@@ -74,7 +75,7 @@ function Steps({ current }) {
               </span>
             </div>
 
-            {index < STEPS.length - 1 && (
+            {index < steps.length - 1 && (
               <span
                 aria-hidden="true"
                 className="relative h-px flex-1 overflow-hidden bg-border"
@@ -92,23 +93,31 @@ function Steps({ current }) {
   );
 }
 
-/**
- * @param {string} props.defaultContactPhone  téléphone du profil, proposé
- *   comme numéro de contact de l'événement.
- */
-export default function NewEventWizard({
-  templates,
-  isAdmin = false,
-  defaultContactPhone = "",
-}) {
+/** @param {Record<string, boolean>} props.can  droits de la personne connectée */
+export default function NewEventWizard({ templates, can }) {
   const { t } = useTranslation();
-  const router = useRouter();
+  const leaveTo = useLeaveAfterAction();
+  const steps = STEPS.filter(({ permission }) => can[permission]);
 
   const [step, setStep] = useState(1);
   const [eventId, setEventId] = useState(null);
   const [selectedTemplateId, setSelectedTemplateId] = useState(null);
   const [guests, setGuests] = useState([]);
   const [isPending, setIsPending] = useState(false);
+
+  /** Étape suivante ou, après la dernière, la fiche de l'événement. */
+  function goNext(id = eventId) {
+    const next = steps.find((item) => item.id > step);
+    if (!next) {
+      // Le bouton reste bloqué jusqu'à la sortie : un second clic à la
+      // première étape créerait un second événement.
+      setIsPending(true);
+      leaveTo(`/dashboard/events/${id}`);
+      return;
+    }
+    setStep(next.id);
+    setIsPending(false);
+  }
 
   // ── Étape 1 ──────────────────────────────────────────────────────────
   async function handleCreate(formEvent) {
@@ -120,10 +129,9 @@ export default function NewEventWizard({
       const created = await createEvent(Object.fromEntries(formData));
       setEventId(created.id);
       toast.success(t("portal.events.new.success_event"));
-      setStep(2);
+      goNext(created.id);
     } catch (caught) {
       toast.error(caught.message || t("common.error"));
-    } finally {
       setIsPending(false);
     }
   }
@@ -192,11 +200,6 @@ export default function NewEventWizard({
     }
   }
 
-  function finish() {
-    router.push(`/dashboard/events/${eventId}`);
-    router.refresh();
-  }
-
   return (
     <div className="max-w-4xl">
       <PageHeader
@@ -204,7 +207,7 @@ export default function NewEventWizard({
         subtitle={t("portal.events.new.subtitle")}
       />
 
-      <Steps current={step} />
+      {steps.length > 1 && <Steps steps={steps} current={step} />}
 
       {step === 1 && (
         <Panel
@@ -212,7 +215,7 @@ export default function NewEventWizard({
           description={t("portal.events.new.details_desc")}
         >
           <form onSubmit={handleCreate} className="p-5">
-            <EventFields defaults={{ contact_phone: defaultContactPhone }} />
+            <EventFields />
 
             <div className="mt-7 flex justify-end">
               <Button type="submit" size="lg" disabled={isPending} className="group">
@@ -241,9 +244,9 @@ export default function NewEventWizard({
                 title={t("portal.events.new.no_templates")}
                 description={t("portal.templates.list.no_templates_desc")}
                 action={
-                  // Seuls les admins créent des modèles : un client choisira
-                  // le sien plus tard, depuis la page de l'événement.
-                  isAdmin ? (
+                  // Sans le droit de créer un modèle, le choix se fera plus
+                  // tard, depuis la page de l'événement.
+                  can["template.manage"] ? (
                     <Button asChild variant="outline">
                       <Link href="/dashboard/templates/new" target="_blank">
                         {t("portal.events.new.buttons.first_template")}
@@ -261,12 +264,12 @@ export default function NewEventWizard({
             )}
 
             <div className="mt-7 flex flex-wrap justify-between gap-3">
-              <Button variant="ghost" onClick={() => setStep(3)}>
+              <Button variant="ghost" onClick={() => goNext()} disabled={isPending}>
                 {t("portal.events.new.buttons.skip")}
               </Button>
               <Button
                 size="lg"
-                onClick={() => setStep(3)}
+                onClick={() => goNext()}
                 disabled={isPending || !selectedTemplateId}
                 className="group"
               >
@@ -354,7 +357,7 @@ export default function NewEventWizard({
           </div>
 
           <div className="flex justify-end border-t border-border/60 px-5 py-4">
-            <Button size="lg" onClick={finish} className="group">
+            <Button size="lg" onClick={() => goNext()} disabled={isPending} className="group">
               {t("portal.events.new.buttons.finish")}
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Button>

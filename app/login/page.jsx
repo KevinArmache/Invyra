@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 
-import { auth } from "@/lib/auth/server";
+import { getSession } from "@/app/actions/auth";
 import { getTranslations } from "@/lib/i18n/server";
 import AuthShell from "@/components/auth/AuthShell";
 import LoginForm from "@/components/auth/LoginForm";
@@ -17,8 +16,9 @@ export async function generateMetadata() {
 }
 
 export default async function LoginPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (session?.user) redirect("/dashboard");
+  // Un compte suspendu garde son cookie mais n'a plus de session valable : il
+  // reste ici au lieu de tourner entre la connexion et le tableau de bord.
+  if (await getSession()) redirect("/dashboard");
 
   const { t } = await getTranslations();
 

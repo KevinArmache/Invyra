@@ -210,17 +210,9 @@ export default function Navbar({
               </Link>
             </Button>
           ) : (
-            <>
-              <Button asChild variant="ghost" size="sm">
-                <Link href="/login">{t("nav.sign_in")}</Link>
-              </Button>
-              <Button asChild size="sm" className="group">
-                <Link href="/register">
-                  {t("nav.get_started")}
-                  <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </Button>
-            </>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/login">{t("nav.sign_in")}</Link>
+            </Button>
           )}
         </div>
 
@@ -313,18 +305,11 @@ export default function Navbar({
                   </Link>
                 </Button>
               ) : (
-                <>
-                  <Button asChild variant="outline" className="w-full">
-                    <Link href="/login" onClick={close}>
-                      {t("nav.sign_in")}
-                    </Link>
-                  </Button>
-                  <Button asChild className="w-full">
-                    <Link href="/register" onClick={close}>
-                      {t("nav.get_started")}
-                    </Link>
-                  </Button>
-                </>
+                <Button asChild variant="outline" className="w-full sm:col-span-2">
+                  <Link href="/login" onClick={close}>
+                    {t("nav.sign_in")}
+                  </Link>
+                </Button>
               )}
             </div>
           </nav>

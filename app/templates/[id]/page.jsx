@@ -1,8 +1,7 @@
 import { cache } from "react";
-import { headers } from "next/headers";
 import { notFound, permanentRedirect } from "next/navigation";
 
-import { auth } from "@/lib/auth/server";
+import { getSession } from "@/app/actions/auth";
 import { getPublicTemplate } from "@/lib/landing/data";
 import { getTemplateVotes, publicName } from "@/lib/templates/feedback";
 import { SITE_URL } from "@/lib/site";
@@ -96,9 +95,9 @@ function structuredData(t, template, votes, locale) {
  */
 export default async function PublicTemplatePage({ params }) {
   const { id } = await params;
-  const [template, session, { t, locale }] = await Promise.all([
+  const [template, viewer, { t, locale }] = await Promise.all([
     loadTemplate(id),
-    auth.api.getSession({ headers: await headers() }),
+    getSession(),
     getTranslations(),
   ]);
   if (!template) notFound();
@@ -108,11 +107,6 @@ export default async function PublicTemplatePage({ params }) {
   if (template.medium === "card") permanentRedirect(`/business-cards/${template.id}`);
   if (template.medium !== "digital") notFound();
 
-  // Un compte suspendu garde un cookie valide : il est traité comme déconnecté.
-  const viewer =
-    session?.user && !session.user.suspended
-      ? { userId: session.user.id, role: session.user.role ?? "user" }
-      : null;
   const votes = await getTemplateVotes(template.id, viewer);
   const look = templateLook(toEditableConfig(template.config));
   // `<` échappé : une chaîne « </script> » dans un texte fermerait la balise.
@@ -137,7 +131,8 @@ export default async function PublicTemplatePage({ params }) {
         }
         votes={votes}
         isAuthenticated={Boolean(viewer)}
-        viewerName={viewer ? publicName(session.user.name) : null}
+        canCreate={Boolean(viewer?.permissions["event.create"])}
+        viewerName={viewer ? publicName(viewer.name) : null}
       />
     </>
   );

@@ -1,6 +1,4 @@
-import { headers } from "next/headers";
-
-import { auth } from "@/lib/auth/server";
+import { getSession } from "@/app/actions/auth";
 import {
   getBookedDates,
   getBusinessCardShowcase,
@@ -137,7 +135,7 @@ export default async function HomePage() {
   // Lue sur le serveur : la barre s'affiche d'emblée dans le bon état, au lieu
   // de basculer de « Se connecter » à « Tableau de bord » après l'hydratation.
   const [session, showcase, stationery, businessCards, bookedDates, { t }] = await Promise.all([
-    auth.api.getSession({ headers: await headers() }),
+    getSession(),
     getShowcaseTemplates(),
     getStationeryShowcase(),
     getBusinessCardShowcase(),
@@ -153,7 +151,7 @@ export default async function HomePage() {
     hasBusinessCards ? cardQrSvg(SAMPLE_CARD) : null,
   ]);
 
-  const isAuthenticated = Boolean(session?.user);
+  const isAuthenticated = Boolean(session);
   const hasShowcase = showcase.total > 0;
   // La collection /templates ne montre que les modèles mis en avant.
   const hasCollection = showcase.isFeatured;
@@ -194,7 +192,6 @@ export default async function HomePage() {
           today={todayKey()}
         />
         <PricingSection
-          hasTemplates={hasCollection}
           hasStationery={stationery.total > 0}
           hasBusinessCards={hasBusinessCards}
         />

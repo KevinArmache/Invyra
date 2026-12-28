@@ -13,9 +13,8 @@ const COLLECTION_PATH = {
 
 /**
  * Pages publiques à indexer : l'accueil, les collections des modèles
- * (électroniques, papier, cartes de visite), l'inscription, la connexion et
- * la page de chaque modèle publié. Les invitations sont personnelles :
- * jamais ici.
+ * (électroniques, papier, cartes de visite), la connexion et la page de
+ * chaque modèle publié. Les invitations sont personnelles : jamais ici.
  */
 export default async function sitemap() {
   const lastModified = new Date();
@@ -52,12 +51,6 @@ export default async function sitemap() {
       changeFrequency: "monthly",
       priority: 0.7,
     })),
-    {
-      url: `${SITE_URL}/register`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
     {
       url: `${SITE_URL}/login`,
       lastModified,

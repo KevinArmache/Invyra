@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
@@ -27,14 +26,20 @@ export default function LoginForm() {
     const formData = new FormData(event.currentTarget);
 
     try {
-      await login(formData.get("email"), formData.get("password"));
+      const result = await login(formData.get("email"), formData.get("password"));
+      if (result.error) {
+        setError(t(result.error === "suspended" ? "login.error_suspended" : "login.error_generic"));
+        setIsPending(false);
+        return;
+      }
       // Le filtre d'entrée range la destination d'origine dans `redirect` :
       // on y revient plutôt que de toujours retomber sur le tableau de bord.
       const target = searchParams.get("redirect");
       router.push(target?.startsWith("/") ? target : "/dashboard");
       router.refresh();
-    } catch (caught) {
-      setError(caught.message || t("login.error_generic"));
+    } catch {
+      // Panne du serveur ou du réseau : ce n'est pas un mauvais mot de passe.
+      setError(t("common.error"));
       setIsPending(false);
     }
   }
@@ -74,17 +79,13 @@ export default function LoginForm() {
         </Button>
       </div>
 
+      {/* Les comptes sont créés par l'administrateur (components/admin/
+          AccessDialog) : c'est lui aussi qui redonne un accès perdu. */}
       <p
-        className="animate-fade-in pt-2 text-center text-sm text-ink-400"
+        className="animate-fade-in pt-2 text-center text-sm leading-relaxed text-balance text-ink-400"
         style={{ "--rise-delay": "480ms" }}
       >
-        {t("login.no_account")}{" "}
-        <Link
-          href="/register"
-          className="text-gold transition-colors hover:text-gold-bright"
-        >
-          {t("login.create_one")}
-        </Link>
+        {t("login.help")}
       </p>
     </form>
   );

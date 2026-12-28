@@ -115,7 +115,13 @@ export default function StationeryGrid({
                 </div>
                 {template.votes && (
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/60 pt-4">
-                    <p className="truncate text-xs text-ink-400">{t("template_feedback.vote_question")}</p>
+                    <p className="truncate text-xs text-ink-400">
+                      {t(
+                        isAuthenticated
+                          ? "template_feedback.vote_question"
+                          : "template_feedback.votes",
+                      )}
+                    </p>
                     <CardVotes
                       templateId={template.id}
                       initial={template.votes}

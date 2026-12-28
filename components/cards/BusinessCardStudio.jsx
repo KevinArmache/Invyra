@@ -45,13 +45,13 @@ const WIDE_FIELDS = new Set(["name", "tagline", "email", "email2", "address"]);
  *
  * Tant que rien n'est saisi, la carte montre le titulaire d'exemple.
  *
- * Un admin voit en plus les fichiers d'imprimerie de cette carte (bon à
- * tirer, fichier HD, planche), logo et photo compris.
+ * Avec le droit « stationery.files », les fichiers d'imprimerie de cette
+ * carte s'y ajoutent (bon à tirer, fichier HD, planche), logo et photo compris.
  *
  * @param {object} props.template     `{ id, name, config }` (config normalisée)
  * @param {object} [props.initialCard]  informations lues dans l'adresse
  * @param {object} [props.votes]      `{ likes, dislikes, myVote }`
- * @param {boolean} [props.isAdmin]
+ * @param {boolean} [props.canDownloadFiles]
  * @param {string} props.pageUrl      adresse publique de la page, sans paramètres
  */
 export default function BusinessCardStudio({
@@ -59,7 +59,7 @@ export default function BusinessCardStudio({
   initialCard = null,
   votes = null,
   isAuthenticated = false,
-  isAdmin = false,
+  canDownloadFiles = false,
   pageUrl,
 }) {
   const { t, locale } = useTranslation();
@@ -434,7 +434,7 @@ export default function BusinessCardStudio({
                 <p className="text-xs leading-relaxed text-ink-400">{c("order_note")}</p>
               </div>
 
-              {isAdmin && (
+              {canDownloadFiles && (
                 <div className="rounded-xl border border-dashed border-gold/30 p-4">
                   <p className="eyebrow">{c("admin_files_title")}</p>
                   <p className="mt-1 text-xs text-ink-400">{c("admin_files_desc")}</p>

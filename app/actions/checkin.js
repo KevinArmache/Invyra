@@ -3,8 +3,7 @@
 import { nanoid } from "nanoid";
 
 import { prisma } from "@/lib/prisma";
-import { getSession, isEventOwnerOrAdmin } from "@/app/actions/auth";
-import { getMyCollaboratorRole } from "@/app/actions/collaborator";
+import { canAccessEvent } from "@/app/actions/auth";
 import { SITE_URL } from "@/lib/site";
 import {
   MAX_SEATS,
@@ -27,37 +26,29 @@ import {
 
 // ─── Côté hôte ──────────────────────────────────────────────────────────────
 
-async function canManage(eventId) {
-  const session = await getSession();
-  if (!session) return false;
-  if (await isEventOwnerOrAdmin(eventId)) return true;
-  return (await getMyCollaboratorRole(eventId)) === "editor";
-}
-
 function checkInUrl(token) {
   return token ? `${SITE_URL}/check-in/${token}` : null;
 }
 
 /**
- * Lien d'accueil de l'événement, s'il existe. Un collaborateur en lecture
- * seule ne le voit pas (`canManage: false`).
+ * Lien d'accueil de l'événement, s'il existe. Il suffit à enregistrer des
+ * arrivées : sans le droit « checkin.manage », il n'est pas donné.
  *
- * @returns {Promise<{ canManage: boolean, url: string | null }>}
+ * @returns {Promise<{ url: string | null }>}
  */
 export async function getCheckInLink(eventId) {
-  if (!(await canManage(eventId))) return { canManage: false, url: null };
+  if (!(await canAccessEvent(eventId))) throw new Error("Accès refusé");
+  if (!(await canAccessEvent(eventId, "checkin.manage"))) return { url: null };
   const event = await prisma.event.findUnique({
     where: { id: eventId },
     select: { checkInToken: true },
   });
-  return { canManage: true, url: checkInUrl(event?.checkInToken) };
+  return { url: checkInUrl(event?.checkInToken) };
 }
 
 /** Crée le lien d'accueil, ou le remplace : l'ancien ne fonctionne plus. */
 export async function regenerateCheckInLink(eventId) {
-  if (!(await canManage(eventId))) {
-    throw new Error("Seul le propriétaire ou un éditeur peut gérer l'accueil.");
-  }
+  if (!(await canAccessEvent(eventId, "checkin.manage"))) throw new Error("Accès refusé");
   const event = await prisma.event.update({
     where: { id: eventId },
     data: { checkInToken: nanoid(24) },

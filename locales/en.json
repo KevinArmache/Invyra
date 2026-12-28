@@ -4,7 +4,6 @@
     "how_it_works": "How it works",
     "pricing": "Pricing",
     "sign_in": "Sign in",
-    "get_started": "Get started",
     "dashboard": "Dashboard",
     "templates": "Templates",
     "availability": "Availability",
@@ -24,41 +23,37 @@
     "password_placeholder": "Enter your password",
     "submit": "Sign in",
     "submitting": "Signing in...",
-    "no_account": "Don't have an account?",
-    "create_one": "Create one",
     "error_generic": "Invalid email or password",
+    "error_suspended": "This account has been suspended. Contact the administrator.",
+    "help": "No account or forgotten password? Ask the administrator for a link.",
     "tagline": "Your invitations are waiting.",
     "meta_title": "Sign in",
     "meta_description": "Sign in to Invyra to manage your events, your invitations and your guests' replies."
   },
-  "register": {
-    "title": "Create an account",
-    "subtitle": "Choose a design and send your invitations in a few minutes.",
-    "name": "Full name",
-    "name_placeholder": "Your name",
-    "email": "Email",
+  "activate": {
+    "title": "Choose your password",
+    "subtitle": "Hello {name}. You will use this password to sign in to Invyra with the address below.",
+    "subtitle_unnamed": "You will use this password to sign in to Invyra with the address below.",
+    "tagline": "The team is waiting for you.",
     "password": "Password",
-    "password_placeholder": "Create a strong password",
-    "submit": "Create my account",
-    "submitting": "Creating...",
-    "has_account": "Already have an account?",
-    "sign_in": "Sign in",
-    "phone": "Phone number",
-    "phone_placeholder": "+1 234 567 8900",
-    "phone_hint": "Needed to send your invitations on WhatsApp.",
-    "confirm_password": "Confirm password",
-    "password_mismatch": "Passwords do not match",
-    "password_too_short": "Password must be at least 8 characters",
-    "company": "Company",
-    "company_placeholder": "Optional",
-    "optional": "optional",
-    "tagline": "Compose your first invitation in minutes.",
-    "meta_title": "Create an account",
-    "meta_description": "Create your Invyra account: digital and printed invitations for weddings, birthdays or christenings, no code to write."
+    "password_hint": "At least 8 characters.",
+    "confirm": "Confirm password",
+    "submit": "Save and sign in",
+    "submitting": "Saving...",
+    "invalid_title": "This link no longer works",
+    "invalid_desc": "It has expired, has already been used or was replaced. If you have already chosen your password, sign in. Otherwise, ask the administrator for a new link.",
+    "meta_title": "Activate your access",
+    "meta_description": "Choose your password to open your Invyra workspace.",
+    "errors": {
+      "length": "The password must be between 8 and 128 characters long.",
+      "mismatch": "The passwords do not match.",
+      "expired": "This link has expired or has already been used. Ask the administrator for a new one.",
+      "unknown": "Your password could not be saved. Please try again in a moment."
+    }
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Your profile, your plan and your account security.",
+    "subtitle": "Your profile, your password and your emails.",
     "profile_success": "Profile updated",
     "profile_title": "Profile",
     "profile_desc": "Your personal information",
@@ -70,7 +65,7 @@
     "company_placeholder": "Your company",
     "phone": "Phone number",
     "phone_placeholder": "+1 234 567 8900",
-    "phone_hint": "Needed to send your invitations on WhatsApp.",
+    "phone_hint": "So the administrator can reach you on WhatsApp.",
     "save": "Save changes",
     "saving": "Saving...",
     "password_title": "Change password",
@@ -86,26 +81,6 @@
     "password_success": "Password changed",
     "password_mismatch": "New passwords do not match",
     "password_length": "Password must be at least 8 characters",
-    "plan_title": "Your plan",
-    "plan_desc": "What your account includes",
-    "plan_free_name": "Plan to activate",
-    "plan_premium_name": "Plan activated",
-    "plan_free_limits": "Digital $1 or printed $2.50 per invitation",
-    "plan_premium_limits": "1 event, unlimited invitations",
-    "plan_admin_limits": "Admin account: no limit on events or guests.",
-    "plan_upgrade": "Activate my plan on WhatsApp",
-    "plan_upgrade_hint": "Tell us how many invitations you need: we give you the amount and activate your plan.",
-    "plan_upgrade_message": "Hello, I would like to activate my Invyra plan (digital or printed). My email: {email}",
-    "plan_premium_hint": "Add as many guests as you need.",
-    "danger_zone": "Danger zone",
-    "irreversible": "Irreversible actions",
-    "delete_account": "Delete account",
-    "delete_desc": "Deleting your account erases your events, your guests and their replies. It cannot be undone. Invyra keeps the guests' contact details.",
-    "delete_confirm_word": "DELETE",
-    "delete_dialog_title": "Permanently delete your account?",
-    "delete_dialog_body": "Your events, guests and their replies will be erased. This cannot be undone. Invyra keeps the guests' contact details.",
-    "delete_type_to_confirm": "Type {word} to confirm",
-    "admin_cannot_delete": "Admin accounts cannot be deleted from this page.",
     "emails_title": "Emails",
     "emails_desc": "What you receive from Invyra",
     "marketing_label": "Invyra news",
@@ -164,60 +139,171 @@
       "main_nav": "Workspace navigation",
       "admin": "Admin panel",
       "account": "My account",
-      "new_event": "New event",
-      "plan_premium": "Active plan",
-      "upgrade": "Activate my plan"
+      "new_event": "New event"
     },
     "admin": {
       "overview": "Overview",
       "overview_subtitle": "The numbers of the Invyra platform",
-      "users": "Users",
+      "users": "Team",
+      "users_subtitle": "You create the accesses. Editors work on every event, with the rights you set in Permissions.",
+      "group_admins": "Administrators",
+      "group_admins_desc": "Full access to the platform.",
+      "group_editors": "Editors",
+      "group_editors_desc": "Every event, with the rights set in Permissions.",
+      "group_suspended": "Suspended accounts",
+      "group_suspended_desc": "No access. Their events and guests are kept.",
+      "no_editors": "No editors yet",
+      "no_editors_desc": "Create an access to entrust the events to someone else.",
+      "search_members": "Name, email, company or phone",
+      "permissions": {
+        "title": "Permissions",
+        "subtitle": "Everything each role can do. A change applies right away, to all editors.",
+        "caption": "Rights of administrators and editors",
+        "col_permission": "Right",
+        "col_admin_short": "Admin",
+        "always": "Always allowed",
+        "locked": "Administrators only",
+        "granted": "{permission}: editors can do this",
+        "revoked": "{permission}: editors can no longer do this",
+        "set_link": "Set their rights",
+        "groups": {
+          "events": "Events",
+          "guests": "Guests",
+          "day": "Event day and memories",
+          "follow": "Tracking and printing",
+          "admin": "Administration"
+        },
+        "items": {
+          "event": {
+            "create": {
+              "label": "Create an event",
+              "desc": "Open a new event and fill in its details."
+            },
+            "edit": {
+              "label": "Edit an event",
+              "desc": "Title, date, venue, schedule, message and status, archiving included."
+            },
+            "design": {
+              "label": "Customize the invitation",
+              "desc": "Pick a template, then change its texts, photos, colors and music."
+            },
+            "delete": {
+              "label": "Delete an event",
+              "desc": "Also erases its guests, their replies and their memories, for good."
+            }
+          },
+          "guest": {
+            "edit": {
+              "label": "Add and edit guests",
+              "desc": "One by one or from a CSV file, with the number of seats."
+            },
+            "delete": {
+              "label": "Delete a guest",
+              "desc": "Their reply and their ticket are erased too."
+            },
+            "send": {
+              "label": "Send invitations",
+              "desc": "By email, to one person or the whole list, and by WhatsApp."
+            },
+            "link": {
+              "label": "Manage the shared link",
+              "desc": "Open sign-ups, set how many are accepted and share the guest list."
+            },
+            "export": {
+              "label": "Download the guest list",
+              "desc": "As a PDF, with emails, phone numbers and replies."
+            }
+          },
+          "checkin": {
+            "manage": {
+              "label": "Manage the check-in link",
+              "desc": "Create or replace the link used to scan tickets at the door."
+            }
+          },
+          "memories": {
+            "manage": {
+              "label": "Manage memories",
+              "desc": "Open or close the guestbook and photos, hide or delete a post."
+            }
+          },
+          "stats": {
+            "view": {
+              "label": "See the statistics",
+              "desc": "The page that gathers opens and replies for every event."
+            }
+          },
+          "stationery": {
+            "files": {
+              "label": "Download the print files",
+              "desc": "High-definition PDFs, without watermark. The proof stays open to the whole team."
+            }
+          },
+          "template": {
+            "manage": {
+              "label": "Manage templates",
+              "desc": "Create, edit, publish or delete the gallery ones, and write code in an invitation."
+            }
+          },
+          "contact": {
+            "manage": {
+              "label": "Manage guest contacts",
+              "desc": "See, export and delete the emails and phone numbers kept in the directory."
+            }
+          },
+          "campaign": {
+            "send": {
+              "label": "Send announcement emails",
+              "desc": "To the team and to guest contacts."
+            }
+          },
+          "team": {
+            "manage": {
+              "label": "Manage the team and permissions",
+              "desc": "Create an access, change a role, suspend an account and set this page."
+            }
+          }
+        }
+      },
       "events": "Events",
       "templates": "Templates",
-      "admins": "Admins",
       "quick_actions": "Quick actions",
-      "manage_users": "Manage users",
-      "users_management": "Users management",
-      "users_count": "{count} registered user(s)",
-      "user": "User",
-      "role": "Role",
-      "role_admin": "Admin",
-      "plan": "Plan",
-      "plan_free": "Trial",
-      "plan_premium": "Activated",
-      "set_premium": "Activate plan",
-      "set_free": "Back to trial",
-      "plan_updated": "{name}'s plan: {plan}",
+      "manage_users": "Manage the team",
+      "user": "Member",
+      "phone": "Phone",
+      "role_admin": "Administrator",
+      "role_editor": "Editor",
       "status": "Status",
-      "registered_on": "Registered on",
       "active": "Active",
+      "pending": "To activate",
       "suspended": "Suspended",
-      "standard_user": "User",
       "role_updated": "{name}'s role: {role}",
       "account_suspended": "Account suspended",
       "account_reactivated": "Account reactivated",
-      "delete_account_confirm": "Permanently delete account for {name}?",
-      "account_deleted": "Account deleted",
-      "demote_user": "Demote to user",
-      "promote_admin": "Promote to admin",
+      "account_deleted": "Account deleted. Its events are now under your name.",
+      "promote_admin": "Make administrator",
+      "demote_editor": "Make editor",
+      "renew_access": "Give a new access",
+      "promote_confirm": "Make {name} an administrator?",
+      "promote_body": "This person will have the same rights as you: accounts, templates, contacts and emails. They will also be able to change your own access.",
+      "reactivate_confirm": "Reactivate the account of {name}?",
+      "reactivate_body": "This person will see every event on the platform, with their guests' contact details. If they are a client rather than a team member, leave the account suspended.",
+      "delete_confirm": "Permanently delete the account of {name}?",
+      "delete_body": "Their events, with their guests, and their templates move to your name. This person will no longer be able to sign in.",
       "reactivate_account": "Reactivate account",
       "suspend_account": "Suspend account",
       "delete_forever": "Delete permanently",
-      "no_users": "No users",
       "you": "you",
       "actions": "Actions",
       "actions_for": "Actions for {name}",
-      "delete_account_body": "Their events, guests and replies will be deleted. Templates they created stay available, and their guests' contact details stay in Contacts.",
       "events_management": "All events",
       "events_count": "{count} event(s) on the platform",
       "view_events": "View events",
       "event": "Event",
-      "owner": "Owner",
       "date": "Date",
       "guests": "Guests",
       "created_on": "Created on",
       "no_events": "No events yet",
-      "search_events": "Event, venue or owner…",
+      "search_events": "Event, venue or creator…",
       "filter_status": "Filter by status",
       "all_statuses": "All",
       "view_event": "View event",
@@ -229,7 +315,6 @@
       "contacts_count": "{count} contact(s) saved, with the event where we got them",
       "contacts_found": "{count} result(s)",
       "contacts_search": "Name, email, phone or event",
-      "contacts_search_submit": "Search",
       "contacts_show_all": "See all contacts",
       "contacts_empty": "No contacts yet",
       "contacts_empty_desc": "Each guest's email and phone number are added here as soon as they register.",
@@ -250,6 +335,51 @@
       "contacts_delete_confirm": "Delete contact {name}?",
       "contacts_delete_body": "Their details are erased from the directory. If their event still exists, they stay in its guest list.",
       "contacts_deleted": "Contact deleted"
+    },
+    "access": {
+      "new": "Create an access",
+      "new_title": "Create an access",
+      "new_desc": "This person becomes an editor: they see every event on the platform and work on them with the rights set in Permissions.",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone (optional)",
+      "phone_hint": "With the country code, WhatsApp opens directly on this person.",
+      "method": "How do you want to share the access?",
+      "method_link": "Activation link",
+      "method_link_desc": "The person chooses their password. The link works once, for 7 days.",
+      "method_password": "Generated password",
+      "method_password_desc": "You see it only once and pass it on yourself.",
+      "submit": "Create the access",
+      "renew_title": "New access for {name}",
+      "renew_desc": "For a forgotten password or an expired link. A generated password replaces the old one right away and signs the person out.",
+      "renew_submit": "Give access",
+      "ready_title": "The access for {name} is ready",
+      "ready_link": "Send this link to the person. It is shown only once: if you lose it, create another one.",
+      "ready_password": "Pass on these details now: the password will not be shown again.",
+      "link_label": "Activation link",
+      "password_label": "Password",
+      "copy_link": "Copy link",
+      "copy_password": "Copy details",
+      "copied": "Copied",
+      "whatsapp": "Send on WhatsApp",
+      "send_email": "Send by email",
+      "email_sent": "Email sent",
+      "emailed": "Link sent to {email}",
+      "done": "Done",
+      "message_link": "Hello {name}, here is your access to Invyra. Open this link to choose your password (valid for 7 days):\n{url}",
+      "message_password": "Hello {name}, here is your access to Invyra.\nEmail: {email}\nPassword: {password}\nSign in: {url}",
+      "errors": {
+        "name": "Enter the person's name.",
+        "email": "This email address is not valid.",
+        "phone": "This phone number is not valid.",
+        "exists": "An account already uses this address. Find it in the list to give it a new access.",
+        "expired": "This link is no longer valid. Create a new one.",
+        "mail": "The email was not sent. Send the link on WhatsApp, or try again.",
+        "self": "You cannot change your own account here.",
+        "not_found": "This account no longer exists.",
+        "suspended": "This account is suspended. Reactivate it first.",
+        "unknown": "Something went wrong. Please try again in a moment."
+      }
     },
     "analytics": {
       "title": "Analytics",
@@ -280,11 +410,12 @@
     "events": {
       "list": {
         "title": "Events",
-        "subtitle": "Your events, their invitations and their guests",
+        "subtitle": "All events, their invitations and their guests",
         "create_btn": "Create event",
-        "search_placeholder": "Search events...",
+        "search_placeholder": "Event, venue or creator",
         "no_events_found": "No events found",
         "try_different_search": "Try a different search term",
+        "show_all": "Show all events",
         "no_events_yet": "No events yet",
         "create_first_event": "Create your first event to get started",
         "date_not_set": "Date not set",
@@ -295,6 +426,7 @@
         "preview_btn": "Preview invitation",
         "no_template": "Template to choose"
       },
+      "created_by": "Created by",
       "new": {
         "title": "Create an event",
         "subtitle": "Three steps: the event, its template, its guests.",
@@ -386,9 +518,7 @@
         "error_email": "Line {line}: invalid email ({email})"
       },
       "details": {
-        "owner": "Owner of this event",
         "actions": {
-          "back_to_admin_events": "Back to all events",
           "event_deleted": "Event deleted.",
           "sending": "Sending...",
           "send_invitations": "Send by email",
@@ -423,7 +553,7 @@
         "overview": {
           "stats_title": "Guest replies",
           "copy_link": "Copy this page's link",
-          "copy_link_hint": "Handy to share it with a collaborator.",
+          "copy_link_hint": "Handy to share it with a team member.",
           "link_copied": "Link copied",
           "active_template": "The invitation",
           "summary": "Details",
@@ -536,7 +666,6 @@
             "qr_alt": "QR code of the shared link",
             "qr_hint": "To print on an invitation card or a poster",
             "qr_download": "Download",
-            "viewer_hint": "Only the owner and editors manage the shared link.",
             "choice_hint": "Shared link or guest list: an event uses one or the other. Once the link is on, guests can no longer be added by hand.",
             "limit_label": "Maximum sign-ups",
             "limit_hint": "The link closes as soon as this number is reached.",
@@ -568,17 +697,6 @@
           },
           "subtitle_link": "Your guests sign up themselves through the shared link and appear here."
         },
-        "collaborators": "Collaborators",
-        "collaborators_hint": "The person must already have an Invyra account.",
-        "no_collaborators": "No collaborators yet",
-        "collaborator_added": "{name} was added",
-        "collaborator_removed": "Collaborator removed",
-        "role_updated": "Role updated",
-        "role_editor": "Editor",
-        "role_viewer": "Viewer",
-        "collaborator_placeholder": "someone@example.com",
-        "collaborator_add": "Add collaborator",
-        "collaborator_remove": "Remove {email}",
         "checkin": {
           "title": "Event-day check-in",
           "subtitle": "Guests show their ticket at the entrance, your team scans it.",
@@ -598,7 +716,6 @@
           "regenerate_title": "Regenerate the check-in link?",
           "regenerate_desc": "The old link will stop working immediately. Remember to send the new one to your team.",
           "regenerated": "New link created",
-          "viewer_hint": "Only the owner and editors can see the check-in link.",
           "arrivals": "Arrivals",
           "arrivals_empty": "No arrivals yet. They will show up here on the day.",
           "people_one": "1 person",
@@ -863,7 +980,7 @@
       "status_sending": "Sending",
       "status_paused": "Paused",
       "status_sent": "Sent",
-      "audience_all": "All users",
+      "audience_all": "All active accounts",
       "audience_free": "Trial accounts",
       "audience_premium": "Activated accounts",
       "failed_count": "{count} failed",
@@ -954,6 +1071,7 @@
     "cancel": "Cancel",
     "close": "Close",
     "search": "Search...",
+    "search_submit": "Search",
     "no_results": "No results",
     "loading": "Loading",
     "retry": "Try again",
@@ -1199,6 +1317,7 @@
   "template_feedback": {
     "vote_label": "Your opinion of this template",
     "vote_question": "Do you like this template?",
+    "votes": "Votes",
     "like": "Like",
     "dislike": "Dislike",
     "likes_count": "{count} likes",
@@ -1208,7 +1327,7 @@
     "see_likers": "See who likes this template",
     "see_votes": "See the votes",
     "likers_title": "Who likes this template",
-    "likers_empty": "Nobody has liked this template yet. Be the first.",
+    "likers_empty": "Nobody has liked this template yet.",
     "dislikers_empty": "No dislikes yet.",
     "and_more": "and {count} more",
     "public_note": "Your like is visible to everyone, with your first name and the initial of your last name.",
@@ -1230,8 +1349,7 @@
     "count_one": "{count} template",
     "count_other": "{count} templates",
     "empty_title": "The collection is coming soon",
-    "empty_desc": "We are putting our selection together. In the meantime, create your account to browse the whole gallery.",
-    "empty_cta": "Create my account",
+    "empty_desc": "We are putting our selection together. Come back soon.",
     "empty_cta_dashboard": "Open the gallery",
     "no_results": "No template in this category yet.",
     "breadcrumb_label": "Breadcrumb",
@@ -1309,7 +1427,7 @@
     "duo_note": "On the back, a QR code leads to your online invitation: guests confirm, find directions and receive their entry ticket.",
     "order_cta": "Order printing",
     "proof_cta": "Download the proof",
-    "create_cta": "Create my event",
+    "create_cta": "Create an event",
     "order_note": "We adapt the card to your event, you approve the proof, then we print and deliver. {price} per invitation, envelope and online invitation included, from {min} cards.",
     "order_message": "Hello, I would like to order the printed invitation “{name}” ({format}), at {price} per invitation. {url}",
     "watermark": "PROOF",
@@ -1430,7 +1548,6 @@
       "title_highlight": "like a letter",
       "subtitle": "Pick a template, change the text, photos and colours without writing code, then send each guest their personal link by email or WhatsApp. You see who opened it and who replied.",
       "cta_primary": "Explore the templates",
-      "cta_register": "Create my account",
       "cta_secondary": "See how it works",
       "free_note": "$1 per invitation, no subscription",
       "facts": [
@@ -1540,8 +1657,8 @@
           "desc": "Each link is unique and hard to guess. Invitations are not listed by search engines, and the link preview shows the invitation's photo."
         },
         "team": {
-          "title": "Together",
-          "desc": "Invite someone who has an Invyra account as an editor, to edit and send, or as a viewer, to follow along."
+          "title": "Our team works with you",
+          "desc": "An Invyra editor prepares your event and follows the replies with you."
         }
       },
       "visual": {
@@ -1552,7 +1669,9 @@
         "opened": "Opened",
         "confirmed": "Attending",
         "preview_title": "Sophie's invitation",
-        "guestbook_note": "What a lovely evening, thank you!"
+        "guestbook_note": "What a lovely evening, thank you!",
+        "team_host": "You",
+        "team_editor": "Invyra editor"
       }
     },
     "opening_demo": {
@@ -1655,7 +1774,7 @@
         },
         {
           "q": "How does sending on WhatsApp work?",
-          "a": "Invyra opens WhatsApp with a ready-to-send message containing the guest's personal link: you only have to send it. Add your number in your settings, and the guest's number in your list."
+          "a": "Invyra opens WhatsApp with a ready-to-send message containing the guest's personal link: it only has to be sent. The guest's number just needs to be in the list."
         },
         {
           "q": "What does tracking show?",
@@ -1679,15 +1798,11 @@
         },
         {
           "q": "How do I pay?",
-          "a": "Message us on WhatsApp with your number of invitations: we give you the amount and activate your plan."
+          "a": "Message us on WhatsApp with your number of invitations: we give you the amount, then prepare your event with you."
         },
         {
           "q": "Do you also make business cards?",
           "a": "Yes. In the Business cards section, pick a design, type your details and add your logo: the card updates live. Send the order on WhatsApp, we send you the proof, then we print."
-        },
-        {
-          "q": "Can I prepare the event with others?",
-          "a": "Yes. Add someone who has an Invyra account, as an editor (they edit and send) or as a viewer (they follow the replies)."
         },
         {
           "q": "Are my invitations private?",
@@ -1698,9 +1813,8 @@
     "cta": {
       "title": "Your invitation can go out ",
       "title_highlight": "today",
-      "subtitle": "Create your event, pick an online or paper design, then add your guests.",
-      "button": "Create my account",
-      "secondary": "See pricing"
+      "subtitle": "Pick an online or paper design: our team prepares your event and follows the replies with you.",
+      "button": "See pricing"
     },
     "footer": {
       "brand": "Invyra",
@@ -1719,7 +1833,6 @@
         "pricing": "Pricing",
         "faq": "FAQ",
         "sign_in": "Sign in",
-        "register": "Create an account",
         "dashboard": "Dashboard",
         "whatsapp": "WhatsApp",
         "stationery": "Stationery",

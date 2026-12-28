@@ -31,7 +31,7 @@ function Words({ text, from = 0, className }) {
  * l'hydratation, le premier octet contient déjà le héros complet.
  *
  * @param {boolean} props.hasShowcase  la vitrine des modèles est affichée :
- *   l'appel principal y mène ; sinon, vers l'inscription
+ *   l'appel principal y mène ; sinon, vers la collection
  */
 export default async function HeroSection({ hasShowcase = true }) {
   const { t } = await getTranslations();
@@ -110,12 +110,8 @@ export default async function HeroSection({ hasShowcase = true }) {
             style={{ "--rise-delay": "580ms" }}
           >
             <Button asChild size="lg" className="group h-12 w-full px-7 text-[0.95rem] sm:w-auto">
-              <Link href={hasShowcase ? "#templates" : "/register"}>
-                {t(
-                  hasShowcase
-                    ? "landing.hero.cta_primary"
-                    : "landing.hero.cta_register",
-                )}
+              <Link href={hasShowcase ? "#templates" : "/templates"}>
+                {t("landing.hero.cta_primary")}
                 <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </Button>

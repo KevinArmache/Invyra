@@ -1,6 +1,6 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
-import { getSession } from "@/app/actions/auth";
+import { requireAuth } from "@/app/actions/auth";
 import { getEventById } from "@/app/actions/event";
 import { getTemplates } from "@/app/actions/template";
 import EventTemplateEditor from "@/components/events/detail/EventTemplateEditor";
@@ -13,18 +13,15 @@ export async function generateMetadata() {
 
 export default async function EventTemplatePage({ params }) {
   const { id } = await params;
+  const { permissions } = await requireAuth();
+  if (!permissions["event.design"]) redirect(`/dashboard/events/${id}`);
 
   let event;
   let templates;
-  let session;
   try {
     // La galerie est chargée en même temps que l'événement : elle n'a donc
     // plus à afficher son propre état de chargement à l'ouverture de l'onglet.
-    [event, templates, session] = await Promise.all([
-      getEventById(id),
-      getTemplates(),
-      getSession(),
-    ]);
+    [event, templates] = await Promise.all([getEventById(id), getTemplates()]);
   } catch {
     notFound();
   }
@@ -33,7 +30,7 @@ export default async function EventTemplatePage({ params }) {
     <EventTemplateEditor
       event={event}
       templates={templates}
-      isAdmin={session?.role === "admin"}
+      canCode={permissions["template.manage"]}
     />
   );
 }

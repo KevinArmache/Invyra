@@ -14,7 +14,7 @@ import { SITE_URL } from "@/lib/site";
 
 /**
  * Fichiers d'imprimerie d'un modèle papier de la galerie (invitation ou
- * carte de visite), réservés aux admins (brouillons compris) :
+ * carte de visite), brouillons compris, avec le droit « stationery.files » :
  *
  *   ?mode=print|proof          fichier HD ou bon à tirer filigrané
  *   ?layout=single|a4|a3|sra3  carte seule, ou planche de plusieurs cartes
@@ -37,10 +37,15 @@ const LAYERS = ["main", "foil", "emboss", "spot-uv"];
 /** Corps JSON du POST : informations, logo et photo (~1,5 Mo chacun au plus). */
 const MAX_BODY = 3_500_000;
 
-async function render(request, params, body = null) {
+/** `Response` 403 sans le droit de télécharger ces fichiers, sinon null. */
+async function refusal() {
   const session = await getSession();
-  if (session?.role !== "admin") return new Response("Forbidden", { status: 403 });
+  return session?.permissions["stationery.files"]
+    ? null
+    : new Response("Forbidden", { status: 403 });
+}
 
+async function render(request, params, body = null) {
   const { id } = await params;
   const template = await prisma.template.findFirst({
     where: { id, eventId: null, medium: { in: ["print", "card"] } },
@@ -108,13 +113,13 @@ async function render(request, params, body = null) {
 }
 
 export async function GET(request, { params }) {
-  return render(request, params);
+  return (await refusal()) ?? render(request, params);
 }
 
 export async function POST(request, { params }) {
-  // Le corps n'est lu que pour un admin.
-  const session = await getSession();
-  if (session?.role !== "admin") return new Response("Forbidden", { status: 403 });
+  // Le corps n'est lu qu'une fois le droit vérifié.
+  const refused = await refusal();
+  if (refused) return refused;
   const length = Number(request.headers.get("content-length") ?? 0);
   if (length > MAX_BODY) return new Response("Payload too large", { status: 413 });
   let body;

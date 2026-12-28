@@ -3,12 +3,7 @@
 import { del } from "@vercel/blob";
 
 import { prisma } from "@/lib/prisma";
-import {
-  canAccessEvent,
-  getSession,
-  isEventOwnerOrAdmin,
-} from "@/app/actions/auth";
-import { getMyCollaboratorRole } from "@/app/actions/collaborator";
+import { canAccessEvent } from "@/app/actions/auth";
 import { memoryPathKind } from "@/lib/media/memories";
 import {
   MAX_MESSAGES_PER_GUEST,
@@ -24,9 +19,8 @@ import {
  * écrivent, et chacun ne supprime que ce qu'il a publié. Les messages et les
  * photos sont visibles par tous les invités, sauf ceux que l'hôte a masqués.
  *
- * Côté hôte, le propriétaire et les éditeurs masquent, suppriment et
- * ouvrent ou ferment le livre d'or et le partage de photos ; un
- * collaborateur en lecture seule voit tout sans rien modifier.
+ * Côté hôte, toute l'équipe les voit ; masquer, supprimer, ouvrir ou fermer le
+ * livre d'or et le partage de photos demande le droit « memories.manage ».
  */
 
 const MESSAGE_MAX = 500;
@@ -285,24 +279,15 @@ export async function deleteMyPhoto(token, photoId) {
 
 // ─── Côté hôte ──────────────────────────────────────────────────────────────
 
-async function canManage(eventId) {
-  const session = await getSession();
-  if (!session) return false;
-  if (await isEventOwnerOrAdmin(eventId)) return true;
-  return (await getMyCollaboratorRole(eventId)) === "editor";
-}
-
 async function assertManage(eventId) {
-  if (!(await canManage(eventId))) {
-    throw new Error("Seul le propriétaire ou un éditeur peut modérer les souvenirs.");
-  }
+  if (!(await canAccessEvent(eventId, "memories.manage"))) throw new Error("Accès refusé");
 }
 
 /** Tous les souvenirs d'un événement, masqués compris. */
 export async function getEventMemories(eventId) {
   if (!(await canAccessEvent(eventId))) throw new Error("Accès refusé");
 
-  const [event, messages, photos, manage] = await Promise.all([
+  const [event, messages, photos] = await Promise.all([
     prisma.event.findUnique({
       where: { id: eventId },
       select: { guestbookEnabled: true, photosEnabled: true },
@@ -319,12 +304,10 @@ export async function getEventMemories(eventId) {
       orderBy: { createdAt: "desc" },
       take: LIST_LIMIT,
     }),
-    canManage(eventId),
   ]);
   if (!event) throw new Error("Événement introuvable");
 
   return {
-    canManage: manage,
     guestbookEnabled: event.guestbookEnabled,
     photosEnabled: event.photosEnabled,
     messages: messages.map((message) => messageView(message, null)),

@@ -1,9 +1,8 @@
 import { cache } from "react";
 import Link from "next/link";
-import { headers } from "next/headers";
 import { ChevronRight, Printer } from "lucide-react";
 
-import { auth } from "@/lib/auth/server";
+import { getSession } from "@/app/actions/auth";
 import { getStationeryCollection } from "@/lib/landing/data";
 import { withVoteCounts } from "@/lib/templates/feedback";
 import { linkQrSvg } from "@/lib/qr-svg";
@@ -105,17 +104,13 @@ function structuredData(t, collection, locale) {
  */
 export default async function StationeryPage({ searchParams }) {
   const query = await searchParams;
-  const [session, collection, { t, locale }] = await Promise.all([
-    auth.api.getSession({ headers: await headers() }),
+  const [viewer, collection, { t, locale }] = await Promise.all([
+    getSession(),
     loadCollection(param(query.category)),
     getTranslations(),
   ]);
 
-  const isAuthenticated = Boolean(session?.user);
-  const viewer =
-    session?.user && !session.user.suspended
-      ? { userId: session.user.id, role: session.user.role ?? "user" }
-      : null;
+  const isAuthenticated = Boolean(viewer);
   const [templates, qr] = await Promise.all([
     withVoteCounts(collection.templates, viewer),
     linkQrSvg(`${SITE_URL}/stationery`),
@@ -203,7 +198,7 @@ export default async function StationeryPage({ searchParams }) {
                   category={collection.category ?? ""}
                   categories={collection.categories}
                   qr={qr}
-                  isAuthenticated={Boolean(viewer)}
+                  isAuthenticated={isAuthenticated}
                 />
               ) : (
                 <div className="surface mx-auto max-w-lg rounded-xl px-6 py-14 text-center">

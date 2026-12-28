@@ -24,23 +24,28 @@ import {
  * contenu principal doit le suivre. Sa persistance vit dans
  * useSidebarCollapsed.
  *
+ * @param {Record<string, boolean>} props.permissions  droits de la personne :
+ *   les menus n'affichent que les pages qu'elle peut ouvrir
  * @param {"dashboard" | "admin"} [props.section]  menu affiché (voir
  *   navigation.js) : l'espace principal, ou l'administration avec un lien de
  *   retour vers l'espace principal.
  */
 export default function DashboardShell({
   user,
+  permissions,
   homeHref,
   section = "dashboard",
   logoutAction,
   children,
 }) {
   const isAdminSection = section === "admin";
-  const navigation = isAdminSection ? ADMIN_NAVIGATION : NAVIGATION;
+  const isAllowed = ({ permission }) => !permission || permissions[permission];
+  const navigation = (isAdminSection ? ADMIN_NAVIGATION : NAVIGATION).filter(isAllowed);
+  const adminEntry = ADMIN_NAVIGATION.find(isAllowed);
   const footerLink = isAdminSection
     ? DASHBOARD_LINK
-    : user?.role === "admin"
-      ? ADMIN_LINK
+    : adminEntry
+      ? { ...ADMIN_LINK, href: adminEntry.href }
       : null;
   const [isOpen, setIsOpen] = useState(false);
   const [isCollapsed, toggleCollapse] = useSidebarCollapsed();
@@ -81,7 +86,7 @@ export default function DashboardShell({
           navigation={navigation}
           homeHref={homeHref}
           footerLink={footerLink}
-          showQuickAction={!isAdminSection}
+          showQuickAction={!isAdminSection && permissions["event.create"]}
           isOpen={isOpen}
           isCollapsed={isCollapsed}
           onClose={close}

@@ -1,9 +1,9 @@
 # Invyra
 
-Plateforme de création et d'envoi d'invitations d'événement. L'organisateur
-choisit un modèle de la galerie, le personnalise sans code (textes, photos,
-couleurs, écran d'ouverture, musique), l'envoie par email ou WhatsApp avec un
-lien nominatif par invité, et suit les ouvertures et les réponses. L'invité qui
+Plateforme de création et d'envoi d'invitations d'événement. Un éditeur de
+l'équipe choisit un modèle de la galerie, le personnalise sans code (textes,
+photos, couleurs, écran d'ouverture, musique), l'envoie par email ou WhatsApp
+avec un lien nominatif par invité, et suit les ouvertures et les réponses. L'invité qui
 confirme reçoit un billet à QR code, scanné à l'entrée le jour J ; il retrouve
 l'itinéraire sur une carte et laisse ses photos, ses vidéos et un mot dans le
 livre d'or. Les modèles eux-mêmes sont écrits en HTML, CSS et JavaScript par
@@ -20,7 +20,8 @@ les administrateurs.
 
 ## Fonctionnalités
 
-**Organisateur** (`/dashboard`)
+**Équipe** (`/dashboard`) : l'administrateur et les éditeurs, sur tous les
+événements de la plateforme
 
 - Événement avec date, heure, code vestimentaire, numéro de contact et un
   itinéraire en plusieurs étapes placées sur une carte.
@@ -29,7 +30,7 @@ les administrateurs.
   (`nom,email,téléphone,places`), avec un nombre de places par invité.
 - Envoi par email, individuel ou groupé, ou par lien WhatsApp ; suivi des
   ouvertures et des réponses ; export PDF de la liste des invités.
-- Collaborateurs en édition ou en lecture seule, statistiques.
+- Statistiques de l'ensemble des événements.
 - Modération des souvenirs et préparation de l'accueil du jour J.
 
 **Invité** (`/invite/[token]`, sans compte)
@@ -50,20 +51,28 @@ les administrateurs.
 - Compteurs d'arrivées, correction du nombre de personnes, annulation d'une
   arrivée.
 
-**Administration** (`/admin`)
+**Administration** (`/admin`), fermée aux éditeurs sauf droit confié
 
-- Utilisateurs (rôle, formule, suspension) et ensemble des événements.
+- Permissions : tous les droits de chaque rôle au même endroit. Ceux des
+  éditeurs s'ouvrent ou se ferment d'un clic ; au départ, un éditeur gère un
+  événement de bout en bout mais ne peut pas le supprimer.
+
+- Équipe : création des accès (mot de passe généré ou lien d'activation),
+  rôles, suspension, suppression. Supprimer un compte garde ses événements.
+- Ensemble des événements, avec la personne qui les a créés.
 - Contacts : e-mail et téléphone de chaque invité, avec l'événement où ils
   ont été obtenus ; recherche, export CSV, suppression d'une fiche.
 - E-mails d'annonce aux comptes Invyra, à une personne, ou aux contacts des
   invités choisis selon leur origine.
-- Les admins créent et modifient aussi les modèles en code, depuis
+- Les admins créent et modifient aussi les modèles, en code, depuis
   *Modèles* dans l'espace connecté.
 
 **Site public**
 
 - Accueil, collection des modèles (`/templates`) et page de chaque modèle
   publié (`/templates/[id]`), toutes ouvertes sans compte.
+- Aucune inscription : un visiteur voit les compteurs de votes, mais seule
+  l'équipe connectée vote ou utilise un modèle.
 
 ---
 
@@ -73,8 +82,13 @@ les administrateurs.
 pnpm install              # génère aussi le client Prisma (postinstall)
 cp .env.example .env      # puis remplissez les valeurs
 npx prisma db push        # crée le schéma sur une base vide
+node --env-file=.env prisma/scripts/create-admin.mjs vous@exemple.com "Votre nom"
 pnpm dev                  # http://localhost:3000
 ```
+
+`create-admin.mjs` crée le premier compte et affiche son mot de passe ; les
+suivants se créent depuis *Admin › Équipe*. Il rend aussi son accès à un
+administrateur seul qui a perdu son mot de passe.
 
 Sur une base existante, n'utilisez pas `db push` : appliquez les migrations
 de `prisma/migrations-sql/` (voir [Base de données](#base-de-données)).
@@ -112,20 +126,37 @@ le résultat à un enfant client.
 
 Gérée par [better-auth](https://better-auth.com) (`lib/auth/server.js`).
 
-- Sessions en base, table `sessions` ; cookie en cache 5 minutes pour éviter
-  un aller-retour SQL à chaque server action.
+- **Deux rôles** (`User.role`) : `admin`, et `editor` en dessous. Toute autre
+  valeur, dont `user` (celle que la base donne par défaut), n'ouvre rien.
+- **Permissions** : la liste des droits et ce qu'un éditeur peut faire au
+  départ sont dans `lib/auth/permissions.js`. L'administrateur a toujours tous
+  les droits ; il règle ceux des éditeurs depuis *Admin › Permissions*, et
+  seuls ces changements sont en base (table `role_permissions`), relus à chaque
+  requête. La gestion de l'équipe ne se confie pas. Pour ajouter un droit :
+  une ligne dans ce fichier, ses textes dans
+  `portal.admin.permissions.items`, puis sa vérification dans l'action.
+- **Pas d'inscription** : `disableSignUp` ferme aussi l'API publique. L'admin
+  crée l'accès (`createAccess`, `app/actions/admin.js`) et le transmet par un
+  mot de passe généré, montré une seule fois, ou par un lien
+  `/activate/<jeton>` valable 7 jours et utilisable une fois, enregistré haché
+  (`lib/auth/access.js`). Le même geste sert pour un mot de passe oublié.
+- Sessions en base, table `sessions`. better-auth en garde une copie 5 minutes
+  dans un cookie : `getActiveUser` (`lib/auth/session.js`) relit donc la
+  session et le compte, une fois par requête. Une suspension, un changement de
+  rôle ou un nouveau mot de passe agissent aussitôt.
 - Les mots de passe sont hachés en **bcrypt** et non en scrypt : le hasher par
   défaut de better-auth est surchargé pour que les comptes créés avant la
   bascule restent valides.
 - `app/actions/auth.js` expose `getSession()` sous la forme historique
-  `{ userId, email, name, role, plan }`, ce qui permet au reste des actions de
-  ne rien savoir de better-auth.
+  `{ userId, email, name, role, permissions }`, ce qui permet au reste des
+  actions de ne rien savoir de better-auth.
 - `proxy.js` (le middleware de Next 16) ne vérifie que la **présence** du
-  cookie. L'autorisation réelle (rôle, suspension, propriété d'un événement)
-  est faite côté serveur par `requireAuth` / `requireAdmin` / `canAccessEvent`.
-- Chaque nouveau compte reçoit un e-mail de bienvenue, envoyé par un
-  `databaseHooks.user.create.after` dans `after()` : l'inscription n'attend
-  pas le serveur SMTP et un envoi raté ne la bloque jamais.
+  cookie. L'autorisation réelle (rôle, droits, suspension) est faite côté
+  serveur par `requireAuth`, `requirePermission`, `requireAdmin` et
+  `canAccessEvent(eventId, permission)`, seule règle d'accès aux événements.
+  Les écrans cachent les boutons interdits, ce qui ne remplace pas ce contrôle.
+- Chaque page de `/dashboard` appelle `requireAuth` elle-même : le layout
+  n'est pas rejoué quand on passe d'une page à l'autre.
 
 #### Migration depuis l'authentification JWT
 
@@ -163,8 +194,8 @@ Les deux fichiers de langue doivent avoir exactement les mêmes clés.
 - `app/opengraph-image.jsx` produit l'image de partage générale ; une page qui
   définit son propre `openGraph` doit la reprendre explicitement (voir
   `app/templates/page.jsx`).
-- `app/sitemap.js` liste l'accueil, la collection, les modèles publiés,
-  l'inscription et la connexion.
+- `app/sitemap.js` liste l'accueil, la collection, les modèles publiés et la
+  connexion. `/register` redirige définitivement vers `/login`.
 - `app/robots.js` exclut `/dashboard`, `/admin`, `/api/` et `/check-in/`.
 - Les pages d'invitation (`/invite/…`) portent `noindex` mais restent
   ouvertes aux robots : certains réseaux lisent `robots.txt` pour construire
@@ -228,8 +259,8 @@ réponse. Le QR code ne contient que ce code, sans adresse ni nom.
 
 L'accueil (`app/actions/checkin.js`, `components/checkin/CheckInStation.jsx`) :
 
-- L'hôte ou un éditeur crée le lien `/check-in/<jeton>` (`Event.checkInToken`)
-  depuis l'onglet *Jour J* de l'événement. Le régénérer coupe l'ancien
+- L'équipe crée le lien `/check-in/<jeton>` (`Event.checkInToken`) depuis
+  l'onglet *Jour J* de l'événement. Le régénérer coupe l'ancien
   aussitôt, même sur une page déjà ouverte : chaque action relit l'événement
   à partir du jeton.
 - Le scan renvoie `ok`, `already` (déjà entré), `not_confirmed` (billet
@@ -294,10 +325,8 @@ Livre d'or (`guestbook_messages`) et photos et vidéos des invités
 
 - Seuls les invités écrivent, chacun ne supprime que ce qu'il a publié, et
   tous les invités voient tout sauf ce que l'hôte a masqué.
-- Le propriétaire et les éditeurs masquent, suppriment, et ouvrent ou ferment
-  le livre d'or et le partage (`Event.guestbookEnabled`,
-  `Event.photosEnabled`) ; un collaborateur en lecture seule voit sans
-  modifier.
+- L'équipe masque, supprime, et ouvre ou ferme le livre d'or et le partage
+  (`Event.guestbookEnabled`, `Event.photosEnabled`).
 - Limites par invité dans `lib/site.js` : 30 médias dont 5 vidéos au plus,
   20 messages.
 - Supprimer un message ou un média le retire aussi de Vercel Blob (fichier et
@@ -312,8 +341,8 @@ avoir vérifié l'émetteur (le corps des fonctions Vercel est limité à 4,5 Mo
 
 | Dossier | Émetteur | Types | Poids max |
 |---|---|---|---|
-| `invitations/audio/` | Utilisateur connecté | Audio | 15 Mo |
-| `invitations/` | Utilisateur connecté | Images | 5 Mo |
+| `invitations/audio/` | Équipe connectée | Audio | 15 Mo |
+| `invitations/` | Équipe connectée | Images | 5 Mo |
 | `memories/<eventId>/` | Invité (jeton dans `clientPayload`), partage ouvert, limite non atteinte | Images | 5 Mo |
 | `memories/<eventId>/videos/` | Idem | MP4, MOV, WebM | 50 Mo |
 | `memories/<eventId>/posters/` | Idem | JPEG (aperçu d'une vidéo) | 1 Mo |
@@ -341,7 +370,7 @@ que depuis du code serveur.
 |---|---|
 | `invitation-email.js` | Invitation, avec les étapes de l'itinéraire et le lien vers la carte |
 | `ticket-email.js` | Billet d'entrée, envoyé à la confirmation |
-| `welcome-email.js` | Bienvenue, à la création d'un compte |
+| `access-email.js` | Lien d'activation d'un accès de l'équipe, jamais de mot de passe |
 | `layout.js` | Socle commun : mise en page en tableaux, styles en ligne, bouton compatible Outlook |
 
 Les clients mail ne comprennent ni les variables CSS ni oklch : les jetons du
@@ -429,6 +458,7 @@ app/                      Routes uniquement (pages, layouts, API) et actions
   actions/                Server actions : logique métier et accès DB
                           (checkin.js, memories.js, invitation.js…)
   dashboard/  admin/      Espace connecté et administration
+  activate/[token]/       Choix du mot de passe d'un nouvel accès
   templates/              Collection publique des modèles, page d'un modèle
   invite/[token]/         Invitation, billet (+ PDF), itinéraire, souvenirs
   check-in/[token]/       Accueil des invités le jour J
@@ -437,7 +467,8 @@ app/                      Routes uniquement (pages, layouts, API) et actions
 components/
   ui/                     Primitives shadcn/ui (seulement celles utilisées)
   common/                 Partagés partout : sélecteur de langue, pagination,
-                          marque, MotionRoot, AnimatedNumber, Countdown, 404
+                          recherche, marque, MotionRoot, AnimatedNumber,
+                          Countdown, 404
   dashboard/              Accueil de l'espace : bandeau, premiers pas, activité
   shell/                  Coquille de l'espace connecté : DashboardShell,
                           Sidebar, menus (navigation.js), primitives d'écran
@@ -445,7 +476,7 @@ components/
   events/                 Liste, création, édition, import CSV des invités,
                           saisie de l'itinéraire
     detail/               Fiche d'un événement : aperçu, invités, accueil,
-                          souvenirs, collaborateurs, modèle de l'invitation
+                          souvenirs, modèle de l'invitation
   templates/              Galerie, filtres par catégorie, formulaire de modèle
   editor/                 Éditeur de modèle : éditeur visuel, éditeur de
                           code, réglages de l'ouverture, aperçu
@@ -467,8 +498,10 @@ lib/
     look.js               Fond, photo et accent d'un modèle (pages invité,
                           aperçu des liens, e-mails)
     categories.js  code-starter.js
+  auth/                   Configuration better-auth (server.js), compte
+                          connecté (session.js), accès de l'équipe (access.js)
   email/                  Transport SMTP, socle commun, invitation, billet,
-                          bienvenue
+                          accès de l'équipe
   pdf/                    Liste des invités, billet
   media/                  Règles d'upload, préparation des photos et vidéos
   landing/                Données publiques et événement d'exemple de l'accueil
@@ -477,15 +510,15 @@ lib/
   itinerary.js            Étapes, validation, liens de navigation
   geocoding.js            Recherche de lieux (Photon, navigateur uniquement)
   site.js                 Adresse publique, contacts (email, WhatsApp), limites
-  auth/  i18n/  prisma.js  utils.js (cn)
+  i18n/  prisma.js  utils.js (cn)
 hooks/
 locales/                  Dictionnaires fr / en (mêmes clés)
 prisma/
   schema.prisma
   generated/              Client Prisma généré (ne pas modifier)
   migrations-sql/         Migrations SQL rejouables
-  scripts/                Scripts Node ponctuels (migrations, restauration
-                          des modèles)
+  scripts/                Scripts Node ponctuels (migrations, premier
+                          administrateur, restauration des modèles)
 public/
   brand/                  Logos et visuels des réseaux sociaux
 ```
@@ -516,7 +549,9 @@ node --env-file=.env prisma/scripts/apply-sql.mjs prisma/migrations-sql/008-temp
 | `008-template-feedback.sql` | J'aime / je n'aime pas sur les modèles |
 | `014-contacts.sql` | Répertoire des contacts invités, à appliquer avant le déploiement |
 | `015-contacts-backfill.sql` | Reprise des invités existants, une seule fois, après le déploiement |
+| `016-team-accounts.sql` | Comptes d'avant l'équipe : essai suspendu, formule activée en éditeur. Juste après le déploiement, liste des comptes vérifiée |
 | `017-contact-emails.sql` | E-mails aux contacts : origine choisie, adresses désabonnées |
+| `018-role-permissions.sql` | Droits des éditeurs réglés par l'administrateur, à appliquer avant le déploiement |
 
 Pour une nouvelle évolution : modifiez `schema.prisma`, écrivez le fichier
 SQL suivant en le rendant rejouable, appliquez-le, puis relancez
@@ -534,16 +569,16 @@ Tous ont le même format, du HTML, du CSS et du JavaScript :
 { type: "code", html, css, js, opening, openingCode, fonts, music }
 ```
 
-- **Création** : réservée aux admins, depuis *Modèles › Nouveau* (l'éditeur
-  de code démarre avec le code de départ, `lib/templates/code-starter.js`) ou
-  en dupliquant un modèle existant.
-- **Modification** : les admins ont l'éditeur de code ; les autres
-  utilisateurs ont l'éditeur visuel, qui ne change que les textes, les
-  images, les liens et les couleurs (contrôlé côté serveur par
-  `isVisualEdit`).
+- **Création** : avec le droit « Gérer les modèles » (l'administrateur seul, au
+  départ), depuis *Modèles › Nouveau* (l'éditeur de code démarre avec le code
+  de départ, `lib/templates/code-starter.js`) ou en dupliquant un modèle
+  existant.
+- **Modification** : avec le même droit, dans l'éditeur de code.
 - **Événements** : choisir un modèle pour un événement en copie la config
   dans une ligne rattachée à l'événement. Personnaliser l'invitation modifie
-  cette copie, jamais le modèle d'origine.
+  cette copie, jamais le modèle d'origine. Sans ce droit, on a l'éditeur visuel, qui
+  ne change que les textes, les images, les liens et les couleurs (contrôlé
+  côté serveur par `isVisualEdit`).
 - **Partage** : un modèle publié (terminé) ou mis en avant a une page
   publique, `/templates/[id]`, ouverte sans compte et listée dans le
   sitemap. Le bouton de partage (accueil, page Modèles) en donne le lien ;
@@ -603,8 +638,14 @@ node --env-file=.env prisma/scripts/restore-templates.mjs prisma/backups/<fichie
 - Les accès à la base passent par `app/actions/*`, jamais depuis un composant.
 - Chaque action vérifie ses droits elle-même : ne vous fiez pas à l'appelant.
   Côté invité et accueil, le jeton reçu est revérifié à chaque appel.
+- En production, le message d'une exception n'atteint pas le navigateur. Un
+  refus attendu se renvoie donc sous forme de code (`{ error: "exists" }`),
+  que l'écran traduit (voir `app/actions/admin.js`).
 - Après une mutation depuis un composant client, appelez `router.refresh()`
   plutôt que de maintenir une copie locale de l'état serveur.
+- Pour changer de page juste après une Server Action, passez par
+  `useLeaveAfterAction()` : enchaîner `router.push()` et `router.refresh()`
+  figerait l'écran (voir `hooks/useLeaveAfterAction.js`).
 - Les confirmations destructrices passent par `AlertDialog`, jamais par
   `confirm()`.
 - Un module partagé entre client et serveur (`lib/tickets.js`,

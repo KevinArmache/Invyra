@@ -108,7 +108,7 @@ function Choice({ active, onSelect, children, className = "" }) {
  * L'envoi lui-même se déroule sur la page de l'envoi (CampaignSender).
  *
  * @param {Array<{id: string, name: string, category: string|null}>} props.templates  modèles publics
- * @param {{all: number, free: number, premium: number}} props.audienceCounts
+ * @param {{all: number}} props.audienceCounts
  * @param {{total: number, origins: object[]}} props.contactAudience  contacts
  *   invités joignables et leurs événements (voir getContactAudience)
  * @param {"all"|"contacts"} [props.initialAudience]

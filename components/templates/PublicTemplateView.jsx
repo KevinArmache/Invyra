@@ -20,7 +20,8 @@ import { SAMPLE_GUEST_QR } from "@/lib/invitation/sample-qr";
  * en plein écran, telle qu'un invité la recevrait (écran d'ouverture
  * compris), sous une barre fine qui rappelle le nom du modèle, porte les
  * votes (j'aime / je n'aime pas, et qui aime le modèle) et propose de le
- * partager à son tour ou de l'utiliser.
+ * partager à son tour. Voter est réservé à l'équipe connectée ; utiliser le
+ * modèle, à qui peut créer un événement.
  *
  * Sur téléphone, les votes passent sur une seconde ligne de la barre : la
  * première n'a de place que pour le nom, le partage et « Utiliser ».
@@ -33,6 +34,7 @@ import { SAMPLE_GUEST_QR } from "@/lib/invitation/sample-qr";
  * @param {string} [props.categoryLabel]
  * @param {object} props.votes      votes du modèle (getTemplateVotes)
  * @param {boolean} props.isAuthenticated
+ * @param {boolean} props.canCreate  droit de créer un événement
  * @param {string|null} props.viewerName  nom public de la personne connectée
  */
 export default function PublicTemplateView({
@@ -42,6 +44,7 @@ export default function PublicTemplateView({
   categoryLabel,
   votes: initialVotes,
   isAuthenticated,
+  canCreate,
   viewerName,
 }) {
   const { t } = useTranslation();
@@ -49,7 +52,6 @@ export default function PublicTemplateView({
   const { votes, vote } = useTemplateVotes({
     templateId: template.id,
     initial: initialVotes,
-    isAuthenticated,
     viewerName,
   });
   const [votersOpen, setVotersOpen] = useState(false);
@@ -87,7 +89,7 @@ export default function PublicTemplateView({
 
           <div className="hidden shrink-0 items-center gap-3 md:flex">
             <LikersPreview votes={votes} onOpen={openVoters} />
-            <VoteButtons {...votes} onVote={vote} />
+            <VoteButtons {...votes} onVote={vote} readOnly={!isAuthenticated} />
           </div>
 
           <ShareTemplateButton template={share} className="sm:hidden" />
@@ -97,13 +99,15 @@ export default function PublicTemplateView({
             className="hidden sm:inline-flex"
           />
 
-          <Button asChild size="sm" className="group shrink-0">
-            <Link href="/register">
-              <span className="sm:hidden">{t("public_template.use_short")}</span>
-              <span className="hidden sm:inline">{t("public_template.use")}</span>
-              <ArrowRight className="transition-transform duration-300 group-hover:translate-x-0.5" />
-            </Link>
-          </Button>
+          {canCreate && (
+            <Button asChild size="sm" className="group shrink-0">
+              <Link href="/dashboard/events/new">
+                <span className="sm:hidden">{t("public_template.use_short")}</span>
+                <span className="hidden sm:inline">{t("public_template.use")}</span>
+                <ArrowRight className="transition-transform duration-300 group-hover:translate-x-0.5" />
+              </Link>
+            </Button>
+          )}
         </div>
 
         <div className="mt-2.5 flex items-center justify-between gap-3 md:hidden">
@@ -111,10 +115,15 @@ export default function PublicTemplateView({
             <LikersPreview votes={votes} onOpen={openVoters} withText />
           ) : (
             <p className="truncate text-xs text-ink-400">
-              {t("template_feedback.vote_question")}
+              {t(isAuthenticated ? "template_feedback.vote_question" : "template_feedback.votes")}
             </p>
           )}
-          <VoteButtons {...votes} onVote={vote} className="shrink-0" />
+          <VoteButtons
+            {...votes}
+            onVote={vote}
+            readOnly={!isAuthenticated}
+            className="shrink-0"
+          />
         </div>
       </header>
 
@@ -136,6 +145,7 @@ export default function PublicTemplateView({
         templateName={template.name}
         votes={votes}
         onVote={vote}
+        readOnly={!isAuthenticated}
         returnFocus={votersOpener}
       />
     </main>

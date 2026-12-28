@@ -4,7 +4,7 @@ import HeroScene from "@/components/landing/HeroScene";
 import Particles from "@/components/landing/Particles";
 
 /**
- * Cadre commun aux pages de connexion et d'inscription.
+ * Cadre commun aux pages de connexion et d'activation d'un accès.
  *
  * Deux colonnes : le formulaire à gauche, à droite la scène de l'accueil
  * (l'invitation qui s'ouvre et ses réponses) avec l'accroche de la page. Le

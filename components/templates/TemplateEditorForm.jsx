@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -21,6 +20,7 @@ import InvitationEditor from "@/components/editor/InvitationEditor";
 import LivePreview from "@/components/editor/LivePreview";
 import { emptyCodeConfig } from "@/lib/templates/config";
 import { TEMPLATE_CATEGORIES } from "@/lib/templates/categories";
+import { useLeaveAfterAction } from "@/hooks/useLeaveAfterAction";
 import { useTranslation } from "@/lib/i18n/Context";
 
 /** Valeur du Select pour « sans catégorie » (un Select n'accepte pas ""). */
@@ -58,7 +58,7 @@ export default function TemplateEditorForm({
   onSave,
 }) {
   const { t } = useTranslation();
-  const router = useRouter();
+  const leaveTo = useLeaveAfterAction();
 
   const [name, setName] = useState(initialName);
   const [status, setStatus] = useState(initialStatus || "draft");
@@ -86,8 +86,7 @@ export default function TemplateEditorForm({
         category === NO_CATEGORY ? null : category,
       );
       toast.success(t("portal.templates.editor.success"));
-      router.push("/dashboard/templates");
-      router.refresh();
+      leaveTo("/dashboard/templates");
     } catch (caught) {
       toast.error(caught.message || t("common.error"));
       setIsSaving(false);

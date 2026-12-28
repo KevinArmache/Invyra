@@ -37,10 +37,11 @@ import { expectedPeople } from "@/lib/tickets";
  * Onglet « Jour J » d'un événement : compteurs d'arrivées, lien secret de
  * l'équipe d'accueil (voir app/actions/checkin.js) et liste des arrivées.
  *
- * @param {{ canManage: boolean, url: string | null }} props.checkIn  le lien
- *   n'est donné qu'au propriétaire et aux éditeurs
+ * @param {{ url: string | null }} props.checkIn  le lien, s'il a été créé
+ * @param {boolean} props.canManage  droit de créer et de partager le lien ;
+ *   sans lui, seules les arrivées s'affichent
  */
-export default function TabCheckIn({ eventId, eventTitle, guests, checkIn }) {
+export default function TabCheckIn({ eventId, eventTitle, guests, checkIn, canManage }) {
   const { t, locale } = useTranslation();
   const k = (key) => t(`portal.events.details.checkin.${key}`);
   const [url, setUrl] = useState(checkIn.url);
@@ -111,72 +112,72 @@ export default function TabCheckIn({ eventId, eventTitle, guests, checkIn }) {
           />
         </div>
 
-        <Panel title={k("link_title")} description={k("link_desc")} delay={150}>
-          <div className="p-5">
-            {!checkIn.canManage ? (
-              <p className="text-sm text-ink-400">{k("viewer_hint")}</p>
-            ) : !url ? (
-              <Button onClick={handleRegenerate} disabled={regenerating}>
-                {regenerating ? <Loader2 className="animate-spin" /> : <ScanLine />}
-                {k("create")}
-              </Button>
-            ) : (
-              <div className="grid gap-3">
-                <Input
-                  readOnly
-                  value={url}
-                  aria-label={k("link_title")}
-                  onFocus={(event) => event.target.select()}
-                  className="font-mono text-xs"
-                />
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" onClick={handleCopy}>
-                    {copied ? <Check className="animate-pop text-positive" /> : <Copy />}
-                    {k("copy")}
-                  </Button>
-                  <Button size="sm" variant="outline" asChild>
-                    <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
-                      <MessageCircle />
-                      {k("whatsapp")}
-                    </a>
-                  </Button>
-                  <Button size="sm" variant="outline" asChild>
-                    <a href={url} target="_blank" rel="noopener noreferrer">
-                      <ExternalLink />
-                      {k("open")}
-                    </a>
-                  </Button>
+        {canManage && (
+          <Panel title={k("link_title")} description={k("link_desc")} delay={150}>
+            <div className="p-5">
+              {!url ? (
+                <Button onClick={handleRegenerate} disabled={regenerating}>
+                  {regenerating ? <Loader2 className="animate-spin" /> : <ScanLine />}
+                  {k("create")}
+                </Button>
+              ) : (
+                <div className="grid gap-3">
+                  <Input
+                    readOnly
+                    value={url}
+                    aria-label={k("link_title")}
+                    onFocus={(event) => event.target.select()}
+                    className="font-mono text-xs"
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm" variant="outline" onClick={handleCopy}>
+                      {copied ? <Check className="animate-pop text-positive" /> : <Copy />}
+                      {k("copy")}
+                    </Button>
+                    <Button size="sm" variant="outline" asChild>
+                      <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+                        <MessageCircle />
+                        {k("whatsapp")}
+                      </a>
+                    </Button>
+                    <Button size="sm" variant="outline" asChild>
+                      <a href={url} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink />
+                        {k("open")}
+                      </a>
+                    </Button>
 
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-ink-400 hover:text-foreground"
-                        disabled={regenerating}
-                      >
-                        {regenerating ? <Loader2 className="animate-spin" /> : <RefreshCw />}
-                        {k("regenerate")}
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>{k("regenerate_title")}</AlertDialogTitle>
-                        <AlertDialogDescription>{k("regenerate_desc")}</AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleRegenerate}>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-ink-400 hover:text-foreground"
+                          disabled={regenerating}
+                        >
+                          {regenerating ? <Loader2 className="animate-spin" /> : <RefreshCw />}
                           {k("regenerate")}
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>{k("regenerate_title")}</AlertDialogTitle>
+                          <AlertDialogDescription>{k("regenerate_desc")}</AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+                          <AlertDialogAction onClick={handleRegenerate}>
+                            {k("regenerate")}
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
-        </Panel>
+              )}
+            </div>
+          </Panel>
+        )}
       </div>
 
       <Panel title={k("arrivals")} description={k("subtitle")} delay={200}>

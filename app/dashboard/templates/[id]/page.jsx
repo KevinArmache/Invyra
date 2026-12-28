@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { getSession } from "@/app/actions/auth";
+import { requireAuth } from "@/app/actions/auth";
 import {
   getUserTemplateById,
   updatePrintTemplate,
@@ -25,22 +25,21 @@ export async function generateMetadata({ params }) {
 
 export default async function EditTemplatePage({ params }) {
   const { id } = await params;
+  await requireAuth();
 
   let template;
   try {
     template = await getUserTemplateById(id);
   } catch {
-    // Modèle inexistant, ou appartenant à quelqu'un d'autre.
+    // Modèle inexistant, ou droit « template.manage » absent.
     notFound();
   }
 
-  const session = await getSession();
-
-  // Invitation papier ou carte de visite : leur propre éditeur, réservé aux
-  // admins (voir updatePrintTemplate).
+  // Invitation papier ou carte de visite : leur propre éditeur (voir
+  // updatePrintTemplate).
   if (template.medium === "print" || template.medium === "card") {
     const config = normalizePrintConfig(template.config);
-    if (session?.role !== "admin" || !config) notFound();
+    if (!config) notFound();
     return (
       <PrintTemplateEditor
         initialName={template.name}
@@ -64,9 +63,7 @@ export default async function EditTemplatePage({ params }) {
       initialStatus={template.status ?? "draft"}
       initialCategory={template.category}
       initialConfig={toEditableConfig(template.config)}
-      // Le code est réservé aux admins (voir updateUserTemplate) ; les autres
-      // modifient textes, images, liens et couleurs dans l'éditeur visuel.
-      allowCode={session?.role === "admin"}
+      allowCode
       onSave={saveTemplate}
     />
   );

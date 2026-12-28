@@ -14,7 +14,8 @@ import { SITE_URL } from "@/lib/site";
  * Invitation papier d'un événement, en PDF : le modèle choisi rempli avec
  * les informations de l'événement et les photos de son invitation en ligne.
  *
- *   ?template=<id>              modèle papier (publié, ou tout modèle pour un admin)
+ *   ?template=<id>              modèle papier publié (ou brouillon, avec le
+ *                               droit de gérer les modèles)
  *   ?mode=proof|print           bon à tirer filigrané, ou fichier HD de l'imprimeur
  *   ?named=1                    une carte par invité, à son nom, avec son QR
  *                               personnel ; sinon une carte pour tous, avec le
@@ -23,8 +24,8 @@ import { SITE_URL } from "@/lib/site";
  *   ?layer=main|foil|emboss|spot-uv
  *   ?part=<n>                   lot de 100 cartes nominatives (fichier HD)
  *
- * Le bon à tirer est ouvert à l'équipe de l'événement ; le fichier HD est
- * réservé aux admins : Invyra imprime.
+ * Le bon à tirer est ouvert à toute l'équipe ; le fichier HD demande le droit
+ * « stationery.files » : Invyra imprime.
  */
 
 export const maxDuration = 60;
@@ -40,11 +41,13 @@ export async function GET(request, { params }) {
   const { id } = await params;
   const session = await getSession();
   if (!session || !(await canAccessEvent(id))) return new Response("Forbidden", { status: 403 });
-  const isAdmin = session.role === "admin";
+  const { permissions } = session;
 
   const query = new URL(request.url).searchParams;
   const mode = MODES.includes(query.get("mode")) ? query.get("mode") : "proof";
-  if (mode === "print" && !isAdmin) return new Response("Forbidden", { status: 403 });
+  if (mode === "print" && !permissions["stationery.files"]) {
+    return new Response("Forbidden", { status: 403 });
+  }
   const layout = mode === "print" && PRESS_SHEETS[query.get("layout")] ? query.get("layout") : "single";
   const layer = mode === "print" && LAYERS.includes(query.get("layer")) ? query.get("layer") : "main";
   const named = query.get("named") === "1";
@@ -53,7 +56,7 @@ export async function GET(request, { params }) {
   const templateId = String(query.get("template") ?? "");
   const [template, event] = await Promise.all([
     prisma.template.findFirst({
-      where: isAdmin
+      where: permissions["template.manage"]
         ? { id: templateId, eventId: null, medium: "print" }
         : { id: templateId, ...PUBLIC_TEMPLATE_WHERE, medium: "print" },
       select: { id: true, name: true, config: true },

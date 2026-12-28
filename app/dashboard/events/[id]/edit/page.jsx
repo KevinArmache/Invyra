@@ -1,5 +1,6 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
+import { requireAuth } from "@/app/actions/auth";
 import { getEventById } from "@/app/actions/event";
 import EditEventForm from "@/components/events/EditEventForm";
 import { getTranslations } from "@/lib/i18n/server";
@@ -11,6 +12,8 @@ export async function generateMetadata() {
 
 export default async function EditEventPage({ params }) {
   const { id } = await params;
+  const { permissions } = await requireAuth();
+  if (!permissions["event.edit"]) redirect(`/dashboard/events/${id}`);
 
   let event;
   try {

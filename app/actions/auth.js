@@ -4,104 +4,109 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
+import {
+  PASSWORD_MAX,
+  PASSWORD_MIN,
+  findActivation,
+  passwordMatches,
+} from "@/lib/auth/access";
 import { auth } from "@/lib/auth/server";
+import { getActiveUser, getPermissions, isActiveMember } from "@/lib/auth/session";
 
 /**
- * La session est portée par better-auth, mais tout le reste du code attend la
- * forme historique `{ userId, email, name, role, plan }`. On garde ce contrat
- * pour que les actions métier n'aient pas à changer.
+ * Session de la personne connectée, sous la forme qu'attend le reste du code :
+ * `{ userId, email, name, role, permissions }`, avec `role` « admin » ou
+ * « editor », et `permissions` ses droits (voir lib/auth/permissions.js) :
+ * `session.permissions["event.delete"]`.
+ *
+ * Null pour un compte suspendu ou sans rôle, même si son cookie est encore
+ * valide : il est traité comme déconnecté (voir getActiveUser).
  */
-function toLegacySession(session) {
-  if (!session?.user) return null;
-  const { user } = session;
+export async function getSession() {
+  const user = await getActiveUser();
+  if (!user) return null;
   return {
     userId: user.id,
     email: user.email,
     name: user.name,
-    role: user.role ?? "user",
-    plan: user.plan ?? "free",
+    role: user.role,
+    permissions: await getPermissions(),
   };
-}
-
-export async function getSession() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user) return null;
-  // Un compte suspendu garde un cookie valide : on le traite comme déconnecté.
-  if (session.user.suspended) return null;
-  return toLegacySession(session);
 }
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
+/**
+ * Connexion. Les refus reviennent sous forme de code (`{ error }`), traduits
+ * par le formulaire : en production, le message d'une exception n'atteint pas
+ * le navigateur.
+ *   "invalid"    email inconnu ou mot de passe faux, sans dire lequel
+ *   "suspended"  compte suspendu, ou sans rôle dans l'équipe
+ */
 export async function login(email, password) {
-  if (!email || !password) throw new Error("Email et mot de passe requis");
-
-  const normalized = email.toLowerCase();
+  const normalized = String(email ?? "").trim().toLowerCase();
+  if (!normalized || typeof password !== "string" || !password) {
+    return { error: "invalid" };
+  }
 
   const existing = await prisma.user.findUnique({
     where: { email: normalized },
-    select: { suspended: true },
+    select: { id: true, role: true, suspended: true },
   });
-  if (existing?.suspended) {
-    throw new Error("Ce compte a été suspendu. Contactez le support.");
+  if (existing && !isActiveMember(existing)) {
+    // Le motif n'est donné qu'à qui connaît le mot de passe : sinon,
+    // n'importe qui saurait si une adresse a un compte.
+    return {
+      error: (await passwordMatches(existing.id, password)) ? "suspended" : "invalid",
+    };
   }
 
   try {
-    const result = await auth.api.signInEmail({
+    await auth.api.signInEmail({
       body: { email: normalized, password },
       headers: await headers(),
     });
-
-    return {
-      id: result.user.id,
-      email: result.user.email,
-      name: result.user.name,
-      role: result.user.role ?? "user",
-      plan: result.user.plan ?? "free",
-    };
   } catch {
-    // On ne distingue jamais « email inconnu » de « mot de passe faux ».
-    throw new Error("Email ou mot de passe invalide");
+    return { error: "invalid" };
   }
+  return { success: true };
 }
 
-export async function register(name, email, password, company, phone) {
-  if (!email || !password || !name)
-    throw new Error("Nom, email et mot de passe requis");
-  if (password.length < 8)
-    throw new Error("Le mot de passe doit contenir au moins 8 caractères");
+/**
+ * Choix du mot de passe depuis un lien d'activation (/activate/<jeton>, voir
+ * lib/auth/access.js), puis connexion. Le lien ne sert qu'une fois.
+ *
+ * @returns {Promise<{ error: "length"|"expired"|"unknown" } | { success: true, signedIn: boolean }>}
+ */
+export async function activateAccess(token, password) {
+  if (
+    typeof password !== "string" ||
+    password.length < PASSWORD_MIN ||
+    password.length > PASSWORD_MAX
+  ) {
+    return { error: "length" };
+  }
 
-  const normalized = email.toLowerCase();
-
-  const existing = await prisma.user.findUnique({
-    where: { email: normalized },
-    select: { id: true },
-  });
-  if (existing) throw new Error("Un compte avec cet email existe déjà");
+  const user = await findActivation(token);
+  if (!user) return { error: "expired" };
 
   try {
-    const result = await auth.api.signUpEmail({
-      body: {
-        email: normalized,
-        password,
-        name,
-        company: company || undefined,
-        phone: phone || undefined,
-      },
-      headers: await headers(),
-    });
-
-    return {
-      id: result.user.id,
-      email: result.user.email,
-      name: result.user.name,
-      role: result.user.role ?? "user",
-      plan: result.user.plan ?? "free",
-    };
+    await auth.api.resetPassword({ body: { token, newPassword: password } });
   } catch (error) {
-    if (error?.body?.message) throw new Error(error.body.message);
-    throw new Error("Impossible de créer le compte");
+    // Lien utilisé entre-temps, dans un autre onglet par exemple.
+    if (error?.body?.code === "INVALID_TOKEN") return { error: "expired" };
+    console.error("[activate] Mot de passe non enregistré :", error);
+    return { error: "unknown" };
   }
+
+  // Le hash hérité ne doit plus servir de porte dérobée.
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { legacyPassword: null },
+  });
+
+  const result = await login(user.email, password);
+  return { success: true, signedIn: Boolean(result.success) };
 }
 
 export async function logout() {
@@ -109,25 +114,9 @@ export async function logout() {
   redirect("/login");
 }
 
+/** Profil complet de la personne connectée, ou null (mêmes règles que getSession). */
 export async function getCurrentUser() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user) return null;
-
-  return prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      company: true,
-      phone: true,
-      role: true,
-      plan: true,
-      suspended: true,
-      marketingEmails: true,
-      createdAt: true,
-    },
-  });
+  return getActiveUser();
 }
 
 // ─── Garde-fous ──────────────────────────────────────────────────────────────
@@ -141,44 +130,37 @@ export async function requireAuth() {
 export async function requireAdmin() {
   const session = await getSession();
   if (!session) redirect("/login");
-  // Le rôle du cookie peut être périmé : on retranche sur la base.
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { role: true, suspended: true },
-  });
-  if (!user || user.role !== "admin" || user.suspended) redirect("/dashboard");
+  if (session.role !== "admin") redirect("/dashboard");
   return session;
 }
 
-export async function canAccessEvent(eventId) {
-  const session = await getSession();
-  if (!session) return false;
-  if (session.role === "admin") return true;
-
-  const event = await prisma.event.findUnique({
-    where: { id: eventId },
-    select: { userId: true },
-  });
-  if (!event) return false;
-  if (event.userId === session.userId) return true;
-
-  const collab = await prisma.eventCollaborator.findFirst({
-    where: { eventId, userId: session.userId, accepted: true },
-    select: { id: true },
-  });
-  return !!collab;
+/**
+ * Page ou action qui demande un droit précis ; sans lui, retour au tableau de
+ * bord. L'administrateur a toujours tous les droits.
+ *
+ * @param {string} permission  voir lib/auth/permissions.js
+ */
+export async function requirePermission(permission) {
+  const session = await requireAuth();
+  if (!session.permissions[permission]) redirect("/dashboard");
+  return session;
 }
 
-export async function isEventOwnerOrAdmin(eventId) {
+/**
+ * Droit d'ouvrir un événement : toute l'équipe, sur tous les événements de la
+ * plateforme. Avec `permission`, droit d'y faire une chose précise.
+ *
+ * C'est la seule règle d'accès aux événements. Pour la restreindre un jour (à
+ * la personne qui a créé l'événement, par exemple), c'est ici.
+ *
+ * @param {string} eventId
+ * @param {string} [permission]  « event.delete », « guest.send »… ; absent
+ *   pour une simple lecture
+ */
+export async function canAccessEvent(eventId, permission) {
   const session = await getSession();
-  if (!session) return false;
-  if (session.role === "admin") return true;
-
-  const event = await prisma.event.findUnique({
-    where: { id: eventId },
-    select: { userId: true },
-  });
-  return event?.userId === session.userId;
+  if (!session || typeof eventId !== "string") return false;
+  return permission === undefined || Boolean(session.permissions[permission]);
 }
 
 // ─── Profil ──────────────────────────────────────────────────────────────────
@@ -239,55 +221,6 @@ export async function changePassword(currentPassword, newPassword) {
     where: { id: session.userId },
     data: { legacyPassword: null },
   });
-
-  return { success: true };
-}
-
-// ─── Suppression de compte ───────────────────────────────────────────────────
-
-export async function deleteMyAccount() {
-  const session = await getSession();
-  if (!session) throw new Error("Non authentifié");
-
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { id: true, role: true },
-  });
-  if (!user) throw new Error("Utilisateur introuvable");
-  if (user.role === "admin") {
-    throw new Error(
-      "Un compte administrateur ne peut pas être supprimé depuis les paramètres.",
-    );
-  }
-
-  // Les modèles partagés survivent à leur auteur : on les réassigne à un admin
-  // avant la suppression en cascade.
-  let admin = await prisma.user.findFirst({
-    where: { role: "admin", id: { not: user.id } },
-    select: { id: true },
-  });
-
-  if (!admin) {
-    admin = await prisma.user.create({
-      data: {
-        email: `ghost_${Date.now()}@invyra.local`,
-        name: "Invyra System",
-        role: "admin",
-        emailVerified: true,
-      },
-      select: { id: true },
-    });
-    // Compte technique sans identifiants : aucun Account n'est créé, il est
-    // donc impossible de s'y connecter.
-  }
-
-  await prisma.template.updateMany({
-    where: { userId: user.id },
-    data: { userId: admin.id },
-  });
-
-  await auth.api.signOut({ headers: await headers() });
-  await prisma.user.delete({ where: { id: user.id } });
 
   return { success: true };
 }

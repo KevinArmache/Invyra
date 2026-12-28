@@ -1,8 +1,7 @@
 import { cache } from "react";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
-import { auth } from "@/lib/auth/server";
+import { getSession } from "@/app/actions/auth";
 import { getPublicBusinessCard } from "@/lib/landing/data";
 import { getTemplateVotes } from "@/lib/templates/feedback";
 import { normalizePrintConfig, printTemplateImage } from "@/lib/print/config";
@@ -119,17 +118,14 @@ function structuredData(t, template, votes, locale) {
  */
 export default async function BusinessCardTemplatePage({ params, searchParams }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const [template, session, { t, locale }] = await Promise.all([
+  const [template, viewer, { t, locale }] = await Promise.all([
     loadTemplate(id),
-    auth.api.getSession({ headers: await headers() }),
+    getSession(),
     getTranslations(),
   ]);
   if (!template) notFound();
 
-  const viewer =
-    session?.user && !session.user.suspended
-      ? { userId: session.user.id, role: session.user.role ?? "user" }
-      : null;
+  const isAuthenticated = Boolean(viewer);
   const votes = await getTemplateVotes(template.id, viewer);
   const jsonLd = JSON.stringify(structuredData(t, template, votes, locale)).replace(/</g, "\\u003c");
 
@@ -137,7 +133,7 @@ export default async function BusinessCardTemplatePage({ params, searchParams })
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <Navbar
-        isAuthenticated={Boolean(session?.user)}
+        isAuthenticated={isAuthenticated}
         hasShowcase
         hasStationery
         hasBusinessCards
@@ -148,13 +144,13 @@ export default async function BusinessCardTemplatePage({ params, searchParams })
           template={{ id: template.id, name: template.name, config: template.config }}
           initialCard={cardFromQuery(query)}
           votes={{ likes: votes.likes, dislikes: votes.dislikes, myVote: votes.myVote }}
-          isAuthenticated={Boolean(viewer)}
-          isAdmin={viewer?.role === "admin"}
+          isAuthenticated={isAuthenticated}
+          canDownloadFiles={Boolean(viewer?.permissions["stationery.files"])}
           pageUrl={`${SITE_URL}/business-cards/${template.id}`}
         />
         <BusinessCardSteps />
       </main>
-      <Footer isAuthenticated={Boolean(session?.user)} hasShowcase hasCollection hasStationery hasBusinessCards />
+      <Footer isAuthenticated={isAuthenticated} hasShowcase hasCollection hasStationery hasBusinessCards />
     </>
   );
 }

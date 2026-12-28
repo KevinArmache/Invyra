@@ -24,8 +24,8 @@ export default async function AdminPage() {
       <StatGrid>
         <StatCard
           index={0}
-          label={t("portal.admin.users")}
-          value={stats.totalUsers}
+          label={t("portal.admin.group_editors")}
+          value={stats.editors}
           icon={Users}
         />
         <StatCard
@@ -42,7 +42,7 @@ export default async function AdminPage() {
         />
         <StatCard
           index={3}
-          label={t("portal.admin.admins")}
+          label={t("portal.admin.group_admins")}
           value={stats.admins}
           icon={Shield}
         />

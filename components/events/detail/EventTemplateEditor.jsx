@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Code2, Info, LayoutTemplate, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -16,6 +15,7 @@ import { emptyCodeConfig } from "@/lib/templates/config";
 import { MusicField } from "@/components/editor/fields";
 import { saveTemplate } from "@/app/actions/template";
 import { toEditableConfig } from "@/lib/templates/validation";
+import { useLeaveAfterAction } from "@/hooks/useLeaveAfterAction";
 import { useTranslation } from "@/lib/i18n/Context";
 
 /**
@@ -24,16 +24,19 @@ import { useTranslation } from "@/lib/i18n/Context";
  * modèle ne fait que remplacer l'état local.
  *
  * La personnalisation porte sur la copie propre à l'événement, de l'écran
- * d'ouverture au pied de page : sans code pour tous, dans le code pour les
- * admins (voir InvitationEditor), qui peuvent aussi partir d'une page vierge.
+ * d'ouverture au pied de page : sans code pour tous, et dans le code pour qui
+ * gère les modèles (voir InvitationEditor), qui peut aussi partir d'une page
+ * vierge.
+ *
+ * @param {boolean} [props.canCode]  droit « template.manage »
  */
 export default function EventTemplateEditor({
   event,
   templates,
-  isAdmin = false,
+  canCode = false,
 }) {
   const { t } = useTranslation();
-  const router = useRouter();
+  const leaveTo = useLeaveAfterAction();
   const [template, setTemplate] = useState(() =>
     toEditableConfig(event.invitationTemplate),
   );
@@ -45,11 +48,6 @@ export default function EventTemplateEditor({
   const selectedId = sourceId ?? event.templateSourceId ?? null;
   const sourceName = templates?.find((item) => item.id === selectedId)?.name;
 
-  function leave() {
-    router.push(`/dashboard/events/${event.id}`);
-    router.refresh();
-  }
-
   async function handleSave() {
     if (!template) return;
 
@@ -57,7 +55,7 @@ export default function EventTemplateEditor({
     try {
       await saveTemplate(event.id, template, sourceId ?? undefined);
       toast.success(t("portal.events.edit.template_saved"));
-      leave();
+      leaveTo(`/dashboard/events/${event.id}`);
     } catch (caught) {
       toast.error(caught.message || t("common.error"));
       setIsSaving(false);
@@ -83,7 +81,7 @@ export default function EventTemplateEditor({
               <Button onClick={() => setPane("gallery")}>
                 {t("portal.events.edit.select_template")}
               </Button>
-              {isAdmin && (
+              {canCode && (
                 <Button
                   variant="outline"
                   onClick={() => setTemplate(emptyCodeConfig())}
@@ -101,7 +99,7 @@ export default function EventTemplateEditor({
       <InvitationEditor
         value={template}
         onChange={setTemplate}
-        allowCode={isAdmin}
+        allowCode={canCode}
         preview={
           <LivePreview
             template={template}

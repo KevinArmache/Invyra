@@ -11,10 +11,10 @@ import { useTranslation } from "@/lib/i18n/Context";
 
 const STATUSES = ["draft", "active", "archived"];
 
-/** Pastille du propriétaire : initiale, nom, e-mail, « (vous) » si c'est soi. */
-function Owner({ owner, isSelf }) {
+/** Pastille du créateur : initiale, nom, e-mail, « (vous) » si c'est soi. */
+function Creator({ creator, isSelf }) {
   const { t } = useTranslation();
-  const label = owner?.name || owner?.email || "?";
+  const label = creator?.name || creator?.email || "?";
 
   return (
     <div className="flex min-w-0 items-center gap-3">
@@ -33,8 +33,8 @@ function Owner({ owner, isSelf }) {
             </span>
           )}
         </p>
-        {owner?.name && (
-          <p className="truncate text-xs text-ink-400">{owner.email}</p>
+        {creator?.name && (
+          <p className="truncate text-xs text-ink-400">{creator.email}</p>
         )}
       </div>
     </div>
@@ -79,9 +79,9 @@ function EventActions({ event }) {
 }
 
 /**
- * Tous les événements de la plateforme, chacun avec la mention de son
- * propriétaire. Recherche et filtre restent en mémoire, comme pour la liste
- * des utilisateurs.
+ * Tous les événements de la plateforme, chacun avec la personne qui l'a
+ * créé. Recherche et filtre restent en mémoire, comme pour la liste de
+ * l'équipe.
  *
  * Sur grand écran, un tableau ; en dessous, des cartes empilées.
  *
@@ -238,7 +238,7 @@ export default function AdminEventsTable({ events, currentUserId }) {
                   <p className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-0.5 text-xs text-gold">
                     <UserRound className="h-3 w-3 shrink-0" aria-hidden="true" />
                     <span className="truncate">
-                      {t("portal.admin.owner")} : {event.user?.name || event.user?.email}
+                      {t("portal.events.created_by")} {event.user?.name || event.user?.email}
                       {event.user?.id === currentUserId &&
                         ` (${t("portal.admin.you")})`}
                     </span>
@@ -271,7 +271,7 @@ export default function AdminEventsTable({ events, currentUserId }) {
                       {t("portal.admin.event")}
                     </th>
                     <th scope="col" className="px-3 py-3 font-normal text-ink-400">
-                      {t("portal.admin.owner")}
+                      {t("portal.events.created_by")}
                     </th>
                     <th scope="col" className="px-3 py-3 font-normal text-ink-400">
                       {t("portal.admin.date")}
@@ -321,8 +321,8 @@ export default function AdminEventsTable({ events, currentUserId }) {
                       </th>
 
                       <td className="max-w-[16rem] px-3 py-3.5">
-                        <Owner
-                          owner={event.user}
+                        <Creator
+                          creator={event.user}
                           isSelf={event.user?.id === currentUserId}
                         />
                       </td>

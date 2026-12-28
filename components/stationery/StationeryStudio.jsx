@@ -43,10 +43,11 @@ function viewOf(format, face) {
  * @param {object} props.event     événement fictif (samplePrintEvent)
  * @param {string} [props.qr]      SVG du QR code d'exemple
  * @param {object} [props.votes]   votes du modèle : `{ likes, dislikes, myVote }`
+ * @param {boolean} [props.canCreate]  droit de créer un événement
  * @param {string} props.pageUrl   adresse publique de la page, citée dans la
  *   demande de commande
  */
-export default function StationeryStudio({ template, event, qr, votes, isAuthenticated, categoryLabel, pageUrl }) {
+export default function StationeryStudio({ template, event, qr, votes, isAuthenticated, canCreate = false, categoryLabel, pageUrl }) {
   const { t, locale } = useTranslation();
   const s = (key) => t(`stationery.${key}`);
   const { format } = mainPiece(template.config);
@@ -298,17 +299,23 @@ export default function StationeryStudio({ template, event, qr, votes, isAuthent
                     {s("order_cta")}
                   </a>
                 </Button>
-                <Button asChild variant="outline" size="lg" className="h-11">
+                <Button
+                  asChild
+                  variant="outline"
+                  size="lg"
+                  className={`h-11 ${canCreate ? "" : "sm:col-span-2"}`}
+                >
                   <a href={`/stationery/${template.id}/proof`} download>
                     <FileDown />
                     {s("proof_cta")}
                   </a>
                 </Button>
-                <Button asChild variant="outline" size="lg" className="h-11">
-                  <Link href={isAuthenticated ? "/dashboard/events/new" : "/register"}>
-                    {s("create_cta")}
-                  </Link>
-                </Button>
+                {/* Seule l'équipe crée les événements. */}
+                {canCreate && (
+                  <Button asChild variant="outline" size="lg" className="h-11">
+                    <Link href="/dashboard/events/new">{s("create_cta")}</Link>
+                  </Button>
+                )}
               </div>
               <p className="text-xs text-ink-400">
                 {s("order_note").replace("{price}", price).replace("{min}", String(PRINT_MIN_QUANTITY))}

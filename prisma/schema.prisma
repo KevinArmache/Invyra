@@ -29,8 +29,8 @@ model User {
   phone   String?
 
   // Champs métier, exposés à better-auth via `user.additionalFields`.
-  role      String  @default("user") // "user" | "admin"
-  plan      String  @default("free") // "free" | "premium"
+  role      String  @default("user") // "admin" | "editor" ; « user » n'ouvre rien
+  plan      String  @default("free") // ancienne formule, plus lue par le site
   suspended Boolean @default(false)
 
   /// Accepte les e-mails d'annonce (nouveaux modèles…) envoyés depuis
@@ -57,6 +57,19 @@ model User {
   campaignDeliveries EmailCampaignRecipient[]
 
   @@map("users")
+}
+
+/// Droit que l'administrateur a donné ou retiré à un rôle (Admin ›
+/// Permissions). Sans ligne, un droit garde sa valeur d'origine : la liste et
+/// les valeurs sont dans lib/auth/permissions.js.
+model RolePermission {
+  role       String // "editor" : l'administrateur a toujours tous les droits
+  permission String // "event.delete"…
+  allowed    Boolean
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@id([role, permission])
+  @@map("role_permissions")
 }
 
 // ─── better-auth : sessions, comptes, vérifications ─────────────────────────

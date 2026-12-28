@@ -36,7 +36,8 @@ function SummaryField({ label, children, index = 0 }) {
   );
 }
 
-export default function TabOverview({ event, guests, sampleEvent, publicLink = null }) {
+/** @param {Record<string, boolean>} props.can  droits de la personne connectée */
+export default function TabOverview({ event, guests, sampleEvent, publicLink = null, can }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(null);
   const [downloading, setDownloading] = useState(false);
@@ -54,7 +55,7 @@ export default function TabOverview({ event, guests, sampleEvent, publicLink = n
     }
   }
 
-  // L'adresse de cette page de gestion, utile à un collaborateur : le
+  // L'adresse de cette page de gestion, utile à un membre de l'équipe : le
   // libellé le dit. Le lien à envoyer aux invités, quand l'hôte a activé le
   // lien unique, a son propre bouton.
   function copyPageLink() {
@@ -102,12 +103,14 @@ export default function TabOverview({ event, guests, sampleEvent, publicLink = n
                 />
               </div>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
-                <Button asChild variant="outline" size="sm" className="group">
-                  <Link href={`/dashboard/events/${event.id}/template`}>
-                    <Palette className="transition-transform duration-500 group-hover:-rotate-12" />
-                    {t("portal.events.details.actions.customize_invitation")}
-                  </Link>
-                </Button>
+                {can["event.design"] && (
+                  <Button asChild variant="outline" size="sm" className="group">
+                    <Link href={`/dashboard/events/${event.id}/template`}>
+                      <Palette className="transition-transform duration-500 group-hover:-rotate-12" />
+                      {t("portal.events.details.actions.customize_invitation")}
+                    </Link>
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   size="sm"
@@ -126,11 +129,13 @@ export default function TabOverview({ event, guests, sampleEvent, publicLink = n
               icon={LayoutTemplate}
               title={t("portal.events.edit.no_preview")}
               action={
-                <Button asChild>
-                  <Link href={`/dashboard/events/${event.id}/template`}>
-                    {t("portal.events.edit.select_template")}
-                  </Link>
-                </Button>
+                can["event.design"] && (
+                  <Button asChild>
+                    <Link href={`/dashboard/events/${event.id}/template`}>
+                      {t("portal.events.edit.select_template")}
+                    </Link>
+                  </Button>
+                )
               }
             />
           )}
@@ -141,7 +146,7 @@ export default function TabOverview({ event, guests, sampleEvent, publicLink = n
           title={t("portal.events.details.overview.summary")}
           action={
             <div className="flex flex-wrap items-center gap-1">
-              {publicLink?.enabled && publicLink.url && (
+              {can["guest.link"] && publicLink?.enabled && publicLink.url && (
                 <Button variant="ghost" size="sm" onClick={copyPublicLink}>
                   {copied === "public" ? (
                     <Check className="animate-pop h-3.5 w-3.5 text-positive" />

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import { findPublicEvent, joinCookieName } from "@/lib/guests/public-link";
-import { hasGuestCapacity, isLinkFull } from "@/lib/guests/capacity";
+import { isLinkFull } from "@/lib/guests/capacity";
 import { toEditableConfig } from "@/lib/templates/validation";
 import { templateLook } from "@/lib/templates/look";
 import { getTranslations } from "@/lib/i18n/server";
@@ -99,13 +99,8 @@ export default async function JoinPage({ params }) {
   const token = await returningToken(found.id);
   if (token) redirect(`/invite/${token}`);
 
-  // Complet : offre du propriétaire épuisée, ou limite d'inscriptions du
-  // lien atteinte.
-  const [capacity, linkFull] = await Promise.all([
-    hasGuestCapacity(found.id, found.owner),
-    isLinkFull(found.id, found.maxGuests),
-  ]);
-  const full = !capacity || linkFull;
+  // Complet : la limite d'inscriptions du lien est atteinte.
+  const full = await isLinkFull(found.id, found.maxGuests);
 
   return (
     <JoinExperience

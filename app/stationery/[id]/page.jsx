@@ -1,8 +1,7 @@
 import { cache } from "react";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
-import { auth } from "@/lib/auth/server";
+import { getSession } from "@/app/actions/auth";
 import { getPublicStationery } from "@/lib/landing/data";
 import { getTemplateVotes } from "@/lib/templates/feedback";
 import { normalizePrintConfig, printTemplateImage } from "@/lib/print/config";
@@ -114,17 +113,14 @@ function structuredData(t, template, votes, locale) {
  */
 export default async function StationeryTemplatePage({ params }) {
   const { id } = await params;
-  const [template, session, { t, locale }] = await Promise.all([
+  const [template, viewer, { t, locale }] = await Promise.all([
     loadTemplate(id),
-    auth.api.getSession({ headers: await headers() }),
+    getSession(),
     getTranslations(),
   ]);
   if (!template) notFound();
 
-  const viewer =
-    session?.user && !session.user.suspended
-      ? { userId: session.user.id, role: session.user.role ?? "user" }
-      : null;
+  const isAuthenticated = Boolean(viewer);
   const [votes, qr] = await Promise.all([
     getTemplateVotes(template.id, viewer),
     linkQrSvg(`${SITE_URL}/stationery/${template.id}`),
@@ -134,21 +130,22 @@ export default async function StationeryTemplatePage({ params }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <Navbar isAuthenticated={Boolean(session?.user)} hasShowcase hasStationery hasBusinessCards current="stationery" />
+      <Navbar isAuthenticated={isAuthenticated} hasShowcase hasStationery hasBusinessCards current="stationery" />
       <main id="main">
         <StationeryStudio
           template={{ id: template.id, name: template.name, category: template.category, config: template.config }}
           event={samplePrintEvent(template.category)}
           qr={qr}
           votes={{ likes: votes.likes, dislikes: votes.dislikes, myVote: votes.myVote }}
-          isAuthenticated={Boolean(viewer)}
+          isAuthenticated={isAuthenticated}
+          canCreate={Boolean(viewer?.permissions["event.create"])}
           categoryLabel={template.category ? t(`portal.templates.categories.${template.category}`) : null}
           pageUrl={`${SITE_URL}/stationery/${template.id}`}
         />
         <PrintReadySection />
         <FinalCta />
       </main>
-      <Footer isAuthenticated={Boolean(session?.user)} hasShowcase hasCollection hasStationery hasBusinessCards />
+      <Footer isAuthenticated={isAuthenticated} hasShowcase hasCollection hasStationery hasBusinessCards />
     </>
   );
 }

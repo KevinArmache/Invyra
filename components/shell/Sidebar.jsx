@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
-  Crown,
   LogOut,
   Plus,
   X,
@@ -21,7 +20,6 @@ import {
 import BrandMark from "@/components/common/BrandMark";
 import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
 import { useTranslation } from "@/lib/i18n/Context";
-import { whatsappLink } from "@/lib/site";
 
 function isActive(pathname, href, exact) {
   // Une racine de section (`/dashboard`, `/admin`) ne doit pas rester active
@@ -36,8 +34,7 @@ function isActive(pathname, href, exact) {
  *
  * Le repère de la page active est un filet or qui se déplie, l'icône prend
  * l'or ; au survol, l'icône avance d'un cran. En bas, la carte du compte
- * signale une formule activée et, pour un compte qui ne l'est pas encore,
- * propose de l'activer (l'essai n'est jamais nommé).
+ * rappelle le rôle de la personne : administrateur ou éditeur.
  *
  * @param {boolean} props.showQuickAction  bouton « Nouvel événement » en tête
  */
@@ -65,7 +62,6 @@ export default function Sidebar({
   const showLabels = !isCollapsed || isOpen;
 
   const initials = (user.name || user.email || "?").charAt(0).toUpperCase();
-  const isPremium = user.plan === "premium";
 
   /** Lien avec infobulle quand le panneau est replié. */
   function withTooltip(element, label, key) {
@@ -219,44 +215,23 @@ export default function Sidebar({
         <div
           className={`flex items-center gap-3 ${showLabels ? "px-2" : "justify-center"}`}
         >
-          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/25 bg-gold/10 font-display text-sm text-gold">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/25 bg-gold/10 font-display text-sm text-gold">
             {initials}
-            {isPremium && (
-              <span className="absolute -right-1 -bottom-1 flex h-4 w-4 items-center justify-center rounded-full border border-sidebar bg-gold text-primary-foreground">
-                <Crown className="h-2.5 w-2.5" strokeWidth={2.5} />
-              </span>
-            )}
           </span>
           {showLabels && (
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm text-ink-100">
                 {user.name || t("portal.sidebar.account")}
               </p>
-              <p className="flex items-center gap-1.5 truncate text-xs text-ink-400">
-                {isPremium && (
-                  <span className="shrink-0 rounded-full border border-gold/40 bg-gold/10 px-1.5 py-px text-[10px] leading-tight text-gold">
-                    {t("portal.sidebar.plan_premium")}
-                  </span>
-                )}
-                <span className="truncate">{user.email}</span>
+              <p title={user.email} className="truncate text-xs text-ink-400">
+                {user.email}
+              </p>
+              <p className="mt-1 text-[11px] leading-tight text-gold">
+                {t(`portal.admin.role_${user.role}`)}
               </p>
             </div>
           )}
         </div>
-
-        {showLabels && !isPremium && user.role !== "admin" && (
-          <a
-            href={whatsappLink(
-              t("settings.plan_upgrade_message").replace("{email}", user.email),
-            )}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex items-center gap-2 rounded-md border border-gold/20 bg-gold/5 px-3 py-2 text-xs text-gold transition-colors hover:border-gold/45 hover:bg-gold/10"
-          >
-            <Crown className="h-3.5 w-3.5 transition-transform duration-500 group-hover:-rotate-12" />
-            {t("portal.sidebar.upgrade")}
-          </a>
-        )}
 
         <div
           className={`flex gap-1 ${showLabels ? "items-center" : "flex-col items-stretch"}`}

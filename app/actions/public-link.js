@@ -6,10 +6,9 @@ import { redirect } from "next/navigation";
 import { nanoid } from "nanoid";
 
 import { prisma } from "@/lib/prisma";
-import { getSession, isEventOwnerOrAdmin } from "@/app/actions/auth";
-import { getMyCollaboratorRole } from "@/app/actions/collaborator";
+import { canAccessEvent } from "@/app/actions/auth";
 import { deliverInvitationEmail } from "@/lib/email/guest-invitation";
-import { hasGuestCapacity, isLinkFull } from "@/lib/guests/capacity";
+import { isLinkFull } from "@/lib/guests/capacity";
 import { recordContact } from "@/lib/guests/contacts";
 import { guestListUrl, newGuestListToken } from "@/lib/guests/guest-list";
 import {
@@ -55,23 +54,13 @@ import {
 
 // ─── Côté hôte ──────────────────────────────────────────────────────────────
 
-async function canManage(eventId) {
-  const session = await getSession();
-  if (!session) return false;
-  if (await isEventOwnerOrAdmin(eventId)) return true;
-  return (await getMyCollaboratorRole(eventId)) === "editor";
-}
-
 async function assertCanManage(eventId) {
-  if (!(await canManage(eventId))) {
-    throw new Error("Seul le propriétaire ou un éditeur peut gérer le lien unique.");
-  }
+  if (!(await canAccessEvent(eventId, "guest.link"))) throw new Error("Accès refusé");
 }
 
 /** Ce que le tableau de bord montre du lien. */
 function linkView(event) {
   return {
-    canManage: true,
     enabled: Boolean(event.publicLinkEnabled && event.publicToken),
     url: publicLinkUrl(event.publicToken),
     maxSeats: event.publicMaxSeats,
@@ -87,16 +76,6 @@ const LINK_SELECT = {
   publicMaxSeats: true,
   publicMaxGuests: true,
   guestListToken: true,
-};
-
-/** Lien que le tableau de bord ne montre pas (lecture seule, événement absent). */
-const NO_LINK = {
-  canManage: false,
-  enabled: false,
-  url: null,
-  maxSeats: 1,
-  maxGuests: null,
-  listUrl: null,
 };
 
 const LIST_MODE_MESSAGE =
@@ -140,19 +119,21 @@ async function assertCanOpen(eventId, current, maxGuests) {
 }
 
 /**
- * Lien unique de l'événement. Un collaborateur en lecture seule ne le voit
- * pas (`canManage: false`).
+ * Lien unique de l'événement, lu par toute l'équipe : la papeterie l'imprime
+ * en QR code. Le lien de la liste des invités, qui montre leurs noms sans
+ * compte, n'est donné qu'avec le droit « guest.link ».
  *
- * @returns {Promise<{ canManage: boolean, enabled: boolean, url: string | null, maxSeats: number, maxGuests: number | null, listUrl: string | null }>}
+ * @returns {Promise<{ enabled: boolean, url: string | null, maxSeats: number, maxGuests: number | null, listUrl: string | null }>}
  */
 export async function getPublicLink(eventId) {
-  if (!(await canManage(eventId))) return NO_LINK;
+  if (!(await canAccessEvent(eventId))) throw new Error("Accès refusé");
   const event = await prisma.event.findUnique({
     where: { id: eventId },
     select: LINK_SELECT,
   });
-  if (!event) return NO_LINK;
-  return linkView(event);
+  if (!event) throw new Error("Événement introuvable");
+  const canManage = await canAccessEvent(eventId, "guest.link");
+  return linkView(canManage ? event : { ...event, guestListToken: null });
 }
 
 /**
@@ -296,10 +277,6 @@ export async function joinEvent(_previousState, formData) {
   if (name.length < 2) return { error: "name", field: "name" };
   if (!phone) return { error: "phone", field: "phone" };
   if (email && !EMAIL_PATTERN.test(email)) return { error: "email", field: "email" };
-
-  if (!(await hasGuestCapacity(found.id, found.owner))) {
-    return { error: "full" };
-  }
 
   // Un même numéro peut avoir été écrit autrement par l'hôte (« 0812… »,
   // « +243 812… ») : on compare les derniers chiffres (voir phoneKey).

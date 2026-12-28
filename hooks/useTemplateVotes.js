@@ -39,15 +39,15 @@ function applyVote(current, next, viewerName) {
  *   (lib/templates/feedback.js)
  * @param {string|null} [options.viewerName]  nom public de la personne connectée
  */
-export function useTemplateVotes({ templateId, initial, isAuthenticated, viewerName }) {
+export function useTemplateVotes({ templateId, initial, viewerName }) {
   const { t } = useTranslation();
   const router = useRouter();
   const [votes, setVotes] = useState(initial);
   // Un vote à la fois : un double clic ne doit pas croiser deux requêtes.
   const voting = useRef(false);
 
-  // Après la connexion, retour à la page où l'on votait (modèle ou
-  // collection, avec son filtre et sa page).
+  // Session expirée pendant la visite. Après la connexion, retour à la page
+  // où l'on votait (modèle ou collection, avec son filtre et sa page).
   function promptLogin() {
     const here = `${window.location.pathname}${window.location.search}`;
     const loginHref = `/login?redirect=${encodeURIComponent(here)}`;
@@ -60,10 +60,6 @@ export function useTemplateVotes({ templateId, initial, isAuthenticated, viewerN
   }
 
   async function vote(kind) {
-    if (!isAuthenticated) {
-      promptLogin();
-      return;
-    }
     if (voting.current) return;
     voting.current = true;
 

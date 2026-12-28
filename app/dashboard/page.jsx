@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 import { getEvents, getRecentActivity } from "@/app/actions/event";
-import { getSession } from "@/app/actions/auth";
+import { requireAuth } from "@/app/actions/auth";
 import { getTranslations } from "@/lib/i18n/server";
 import { countdownTarget } from "@/lib/invitation/document";
 import { Button } from "@/components/ui/button";
@@ -61,42 +61,50 @@ function nextUpcoming(events, now) {
 
 /**
  * Les quatre étapes du parcours, cochées d'après les données. Chaque lien
- * mène là où l'étape se fait, sur l'événement le plus récent.
+ * mène là où l'étape se fait, sur l'événement le plus récent. Une étape que
+ * la personne n'a pas le droit de faire ne lui est pas proposée.
  */
-function checklist(events) {
+function checklist(events, can) {
   const latest = events[0];
+  // Sans événement, toutes les étapes commencent par en créer un.
+  if (!latest && !can["event.create"]) return [];
   const eventHref = latest ? `/dashboard/events/${latest.id}` : "/dashboard/events/new";
   return [
     {
       key: "create",
+      permission: "event.create",
       done: events.length > 0,
       href: "/dashboard/events/new",
     },
     {
       key: "template",
-      done: events.some((event) => event.invitationTemplate),
+      permission: "event.design",
+      done: events.some((event) => event.hasTemplate),
       href: latest ? `${eventHref}/template` : eventHref,
     },
     {
       key: "guests",
+      permission: "guest.edit",
       done: events.some((event) => event.guest_count > 0),
       href: eventHref,
     },
     {
       key: "send",
+      permission: "guest.send",
       done: events.some((event) => event.sent_count > 0),
       href: eventHref,
     },
-  ];
+  ].filter((step) => can[step.permission]);
 }
 
 export default async function DashboardPage() {
+  const session = await requireAuth();
+  const can = session.permissions;
   // Chargé sur le serveur : la page arrive peuplée, sans le passage par un
   // squelette que provoquait le fetch dans un effet client.
-  const [events, activity, session, { t, locale }] = await Promise.all([
+  const [events, activity, { t, locale }] = await Promise.all([
     getEvents(),
     getRecentActivity(8),
-    getSession(),
     getTranslations(),
   ]);
   const now = requestTime();
@@ -110,7 +118,7 @@ export default async function DashboardPage() {
     { guests: 0, views: 0, confirmed: 0 },
   );
 
-  const firstName = session?.name?.trim().split(/\s+/)[0];
+  const firstName = session.name?.trim().split(/\s+/)[0];
   const greeting = firstName
     ? t("dashboard.greeting").replace("{name}", firstName)
     : t("dashboard.greeting_anonymous");
@@ -131,14 +139,20 @@ export default async function DashboardPage() {
       }
     : null;
 
-  const steps = checklist(events);
+  const steps = checklist(events, can);
   const showChecklist = steps.some((step) => !step.done);
   const recentEvents = events.slice(0, 5);
   const statusLabel = (status) => t(`portal.events.edit.status_${status}`);
 
   return (
     <>
-      <WelcomeBanner t={t} greeting={greeting} nextEvent={nextEvent} now={now} />
+      <WelcomeBanner
+        t={t}
+        greeting={greeting}
+        nextEvent={nextEvent}
+        now={now}
+        canCreate={can["event.create"]}
+      />
 
       {showChecklist && <GettingStarted t={t} steps={steps} delay={150} />}
 
@@ -189,14 +203,16 @@ export default async function DashboardPage() {
             <EmptyState
               icon={Calendar}
               title={t("dashboard.no_events")}
-              description={t("dashboard.no_events_desc")}
+              description={can["event.create"] ? t("dashboard.no_events_desc") : undefined}
               action={
-                <Button asChild>
-                  <Link href="/dashboard/events/new">
-                    <Plus size={18} />
-                    {t("dashboard.create_event")}
-                  </Link>
-                </Button>
+                can["event.create"] && (
+                  <Button asChild>
+                    <Link href="/dashboard/events/new">
+                      <Plus size={18} />
+                      {t("dashboard.create_event")}
+                    </Link>
+                  </Button>
+                )
               }
             />
           ) : (

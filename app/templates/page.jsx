@@ -1,10 +1,9 @@
 import { cache } from "react";
 import Link from "next/link";
-import { headers } from "next/headers";
 import { permanentRedirect } from "next/navigation";
 import { ArrowRight, ChevronRight, LayoutTemplate } from "lucide-react";
 
-import { auth } from "@/lib/auth/server";
+import { getSession } from "@/app/actions/auth";
 import { getCollectionTemplates } from "@/lib/landing/data";
 import { sampleEvent } from "@/lib/landing/sample-event";
 import { normalizeCategory } from "@/lib/templates/categories";
@@ -152,18 +151,13 @@ export default async function TemplatesCollectionPage({ searchParams }) {
     );
   }
 
-  const [session, collection, { t, locale }] = await Promise.all([
-    auth.api.getSession({ headers: await headers() }),
+  const [viewer, collection, { t, locale }] = await Promise.all([
+    getSession(),
     loadCollection(param(query.category)),
     getTranslations(),
   ]);
 
-  const isAuthenticated = Boolean(session?.user);
-  // Un compte suspendu garde un cookie valide : il ne vote pas.
-  const viewer =
-    session?.user && !session.user.suspended
-      ? { userId: session.user.id, role: session.user.role ?? "user" }
-      : null;
+  const isAuthenticated = Boolean(viewer);
   const templates = await withVoteCounts(collection.templates, viewer);
   const hasCollection = collection.totalAll > 0;
   const countLabel = t(
@@ -272,7 +266,7 @@ export default async function TemplatesCollectionPage({ searchParams }) {
                   category={collection.category ?? ""}
                   categories={collection.categories}
                   sample={sampleEvent()}
-                  isAuthenticated={Boolean(viewer)}
+                  isAuthenticated={isAuthenticated}
                 />
               ) : (
                 <div className="surface mx-auto max-w-lg rounded-xl px-6 py-14 text-center">
@@ -285,16 +279,14 @@ export default async function TemplatesCollectionPage({ searchParams }) {
                   <p className="mt-3 text-sm leading-relaxed text-pretty text-ink-300">
                     {t("templates_page.empty_desc")}
                   </p>
-                  <Button asChild className="group mt-7">
-                    <Link href={isAuthenticated ? "/dashboard/templates" : "/register"}>
-                      {t(
-                        isAuthenticated
-                          ? "templates_page.empty_cta_dashboard"
-                          : "templates_page.empty_cta",
-                      )}
-                      <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
-                    </Link>
-                  </Button>
+                  {isAuthenticated && (
+                    <Button asChild className="group mt-7">
+                      <Link href="/dashboard/templates">
+                        {t("templates_page.empty_cta_dashboard")}
+                        <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
+                      </Link>
+                    </Button>
+                  )}
                 </div>
               )}
             </div>

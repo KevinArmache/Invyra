@@ -13,15 +13,9 @@ import {
 /**
  * Les deux modes tarifaires, facturés à l'invitation : électronique, et
  * physique (carte imprimée, enveloppe et invitation électronique comprises).
- * Le paiement passe par WhatsApp, puis l'équipe active le compte. L'essai
- * appliqué aux comptes non activés (FREE_GUEST_LIMIT) n'est volontairement
- * jamais annoncé ici.
+ * Le paiement passe par WhatsApp, puis l'équipe prépare l'événement. Les deux
+ * cartes invitent à choisir un modèle.
  *
- * Les deux cartes invitent à choisir un modèle : seuls les administrateurs
- * créent les modèles, les clients en choisissent un puis le personnalisent.
- *
- * @param {boolean} [props.hasTemplates] la collection /templates est en
- *   ligne : la carte « Électronique » y mène, sinon vers l'inscription.
  * @param {boolean} [props.hasStationery] la collection papier est en ligne :
  *   la carte « Physique » y mène, sinon elle ouvre WhatsApp.
  * @param {boolean} [props.hasBusinessCards] des cartes de visite sont en
@@ -29,7 +23,6 @@ import {
  *   voir BUSINESS_CARD_PRICES_USD).
  */
 export default async function PricingSection({
-  hasTemplates = false,
   hasStationery = false,
   hasBusinessCards = false,
 }) {
@@ -39,7 +32,7 @@ export default async function PricingSection({
     {
       key: "digital",
       price: DIGITAL_PRICE_USD,
-      href: hasTemplates ? "/templates" : "/register",
+      href: "/templates",
       featured: false,
     },
     {

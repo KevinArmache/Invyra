@@ -1,8 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
-import { getSession, isEventOwnerOrAdmin } from '@/app/actions/auth'
-import { getMyCollaboratorRole } from '@/app/actions/collaborator'
+import { canAccessEvent } from '@/app/actions/auth'
 import { sendMail } from '@/lib/email/transport'
 import {
   EVENT_FOR_EMAIL,
@@ -12,18 +11,13 @@ import {
 } from '@/lib/email/guest-invitation'
 
 // ──────────────────────────────────────────────
-// Droits : envoyer une invitation, ou récupérer son lien, est réservé au
-// propriétaire de l'événement, à un admin ou à un collaborateur éditeur.
-// Ces fonctions sont des server actions, appelables depuis le navigateur :
-// sans ce contrôle, n'importe quel compte pourrait envoyer des e-mails ou
-// lire le lien personnel d'un invité d'un autre événement.
+// Droits : envoyer une invitation, ou récupérer son lien, demande le droit
+// « guest.send ». Ces fonctions sont des server actions, appelables depuis le
+// navigateur : sans ce contrôle, n'importe qui pourrait envoyer des e-mails
+// ou lire le lien personnel d'un invité.
 // ──────────────────────────────────────────────
 async function assertCanSendForEvent(eventId) {
-  const session = await getSession()
-  if (!session) throw new Error('Non authentifié')
-  if (await isEventOwnerOrAdmin(eventId)) return
-  if ((await getMyCollaboratorRole(eventId)) === 'editor') return
-  throw new Error("Vous n'avez pas le droit d'envoyer les invitations de cet événement")
+  if (!(await canAccessEvent(eventId, 'guest.send'))) throw new Error('Accès refusé')
 }
 
 // ──────────────────────────────────────────────
@@ -109,18 +103,6 @@ export async function sendBulkInvitationEmails(eventId) {
 // WhatsApp — Génération du lien
 // ──────────────────────────────────────────────
 export async function generateWhatsAppLink(guestId) {
-  const session = await getSession()
-  if (!session) throw new Error('Non authentifié')
-
-  const currentUser = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { phone: true }
-  })
-
-  if (!currentUser?.phone) {
-    throw new Error('Veuillez renseigner votre numéro de téléphone dans les paramètres pour pouvoir envoyer des invitations WhatsApp')
-  }
-
   const guest = await prisma.guest.findUnique({
     where: { id: guestId },
     include: { event: true }

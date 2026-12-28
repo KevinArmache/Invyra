@@ -90,10 +90,11 @@ function statusKey(rsvpStatus) {
  * Le QR code du lien se télécharge en PNG, assez grand pour être imprimé sur
  * un faire-part ou une affiche.
  *
- * @param {{ canManage: boolean, enabled: boolean, url: string | null, maxSeats: number, maxGuests: number | null, listUrl: string | null }} props.link
+ * @param {{ enabled: boolean, url: string | null, maxSeats: number, maxGuests: number | null, listUrl: string | null }} props.link
  * @param {Array<object>} props.joined  invités inscrits par le lien
  * @param {number} props.listCount  invités ajoutés à la main
  * @param {boolean} props.hasTemplate  sans modèle, la page du lien serait vide
+ * @param {Record<string, boolean>} props.can  droits de la personne connectée
  */
 export default function PublicLinkPanel({
   eventId,
@@ -102,6 +103,7 @@ export default function PublicLinkPanel({
   joined = [],
   listCount = 0,
   hasTemplate,
+  can,
 }) {
   const { t } = useTranslation();
   const k = (key) => t(`portal.events.details.guests.public_link.${key}`);
@@ -433,7 +435,7 @@ export default function PublicLinkPanel({
         </div>
       )}
 
-      {joinedCount > 0 && (
+      {joinedCount > 0 && can["guest.export"] && (
         <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
           <span className="mr-2 text-xs text-ink-400">{k("list_files_hint")}</span>
           <Button size="sm" variant="ghost" onClick={handleShareList} disabled={busy !== null}>
@@ -465,7 +467,7 @@ export default function PublicLinkPanel({
       title={k("title")}
       description={k("desc")}
       action={
-        link.canManage && link.url ? (
+        link.url ? (
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs ${
               link.enabled
@@ -483,9 +485,7 @@ export default function PublicLinkPanel({
       }
     >
       <div className="p-5">
-        {!link.canManage ? (
-          <p className="text-sm text-ink-400">{k("viewer_hint")}</p>
-        ) : !link.url ? (
+        {!link.url ? (
           listMode ? (
             listModeNotice
           ) : (
@@ -512,7 +512,7 @@ export default function PublicLinkPanel({
                   {busy === "enable" ? <Loader2 className="animate-spin" /> : <Link2 />}
                   {k("enable")}
                 </Button>
-                {!hasTemplate && (
+                {!hasTemplate && can["event.design"] && (
                   <Link
                     href={`/dashboard/events/${eventId}/template`}
                     className="text-xs text-gold underline-offset-4 hover:underline"

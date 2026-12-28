@@ -387,7 +387,7 @@ export function MemoriesVisual({ labels }) {
   );
 }
 
-/** Un proche rejoint l'événement, comme éditeur ou comme lecteur. */
+/** Un éditeur d'Invyra rejoint les hôtes, dernière pastille à arriver. */
 export function TeamVisual({ labels }) {
   return (
     <Visual>
@@ -395,12 +395,11 @@ export function TeamVisual({ labels }) {
         <div className={styles.avatars}>
           <span>C</span>
           <span>A</span>
-          <span>M</span>
-          <span>+</span>
+          <span>I</span>
         </div>
         <div className={styles.roles}>
+          <span className={styles.role}>{labels.host}</span>
           <span className={styles.role}>{labels.editor}</span>
-          <span className={styles.role}>{labels.viewer}</span>
         </div>
       </div>
     </Visual>

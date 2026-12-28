@@ -26,7 +26,8 @@ import { MAX_PHOTOS_PER_GUEST, MAX_VIDEOS_PER_GUEST } from "@/lib/site";
  * vérifié qui envoie. Le type autorisé dépend du dossier demandé. Nécessite
  * la variable BLOB_READ_WRITE_TOKEN, d'un store **public**.
  *
- * - `invitations/…` : un utilisateur connecté (éditeur d'invitation) ;
+ * - `invitations/…` : un membre de l'équipe qui a le droit de personnaliser
+ *   une invitation ou de gérer les modèles ;
  * - `memories/<eventId>/…` : un invité, identifié par le jeton de son
  *   invitation (`clientPayload`), si l'hôte a ouvert le partage de photos et
  *   que l'invité n'a pas atteint sa limite (voir lib/media/memories.js pour
@@ -122,7 +123,12 @@ export async function POST(request) {
         }
 
         const session = await getSession();
-        if (!session) throw new Error("Unauthorized");
+        if (
+          !session?.permissions["event.design"] &&
+          !session?.permissions["template.manage"]
+        ) {
+          throw new Error("Unauthorized");
+        }
 
         // Le préfixe le plus précis d'abord (audio avant images).
         const prefix = Object.keys(RULES).find((key) =>

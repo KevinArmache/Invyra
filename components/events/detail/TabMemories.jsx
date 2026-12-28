@@ -12,6 +12,7 @@ import {
   updateMemoriesSettings,
 } from "@/app/actions/memories";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,16 +32,16 @@ import { useTranslation } from "@/lib/i18n/Context";
  * Onglet « Souvenirs » d'un événement : livre d'or, photos et vidéos
  * partagés par les invités (voir app/actions/memories.js).
  *
- * Le propriétaire et les éditeurs ouvrent ou ferment chaque espace, masquent
- * (l'élément disparaît pour les invités, réversible) ou suppriment. Un
- * collaborateur en lecture seule voit tout sans pouvoir agir.
+ * L'équipe ouvre ou ferme chaque espace, masque (l'élément disparaît pour les
+ * invités, réversible) ou supprime.
  *
  * @param {object} props.memories  résultat de getEventMemories
+ * @param {boolean} props.canManage  droit d'ouvrir, masquer et supprimer ;
+ *   sans lui, les souvenirs se consultent seulement
  */
-export default function TabMemories({ eventId, memories }) {
+export default function TabMemories({ eventId, memories, canManage }) {
   const { t, locale } = useTranslation();
   const k = (key) => t(`portal.events.details.memories.${key}`);
-  const { canManage } = memories;
   const [settings, setSettings] = useState({
     guestbookEnabled: memories.guestbookEnabled,
     photosEnabled: memories.photosEnabled,
@@ -122,15 +123,15 @@ export default function TabMemories({ eventId, memories }) {
             id="memories-guestbook"
             label={k("guestbook_toggle")}
             checked={settings.guestbookEnabled}
-            disabled={!canManage}
             onChange={() => toggleSetting("guestbookEnabled")}
+            disabled={!canManage}
           />
           <SwitchRow
             id="memories-photos"
             label={k("photos_toggle")}
             checked={settings.photosEnabled}
-            disabled={!canManage}
             onChange={() => toggleSetting("photosEnabled")}
+            disabled={!canManage}
           />
         </div>
         <p className="px-5 pb-5 text-xs leading-relaxed text-ink-400">{k("guest_access")}</p>
@@ -260,31 +261,14 @@ export default function TabMemories({ eventId, memories }) {
   );
 }
 
-/** Interrupteur : un réglage ouvert ou fermé. */
-function SwitchRow({ id, label, checked, disabled, onChange }) {
+/** Un réglage, avec son libellé et son interrupteur. */
+function SwitchRow({ id, label, checked, onChange, disabled }) {
   return (
     <div className="flex items-center justify-between gap-4 rounded-lg border border-border/60 bg-ink-800/30 px-4 py-3">
       <label htmlFor={id} className="text-sm text-ink-100">
         {label}
       </label>
-      <button
-        id={id}
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        disabled={disabled}
-        onClick={onChange}
-        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
-          checked ? "border-gold/60 bg-gold/80" : "border-border bg-ink-700"
-        }`}
-      >
-        <span
-          aria-hidden="true"
-          className={`inline-block h-4.5 w-4.5 rounded-full bg-ink-50 shadow transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            checked ? "translate-x-5.5" : "translate-x-0.5"
-          }`}
-        />
-      </button>
+      <Switch id={id} checked={checked} onClick={onChange} disabled={disabled} />
     </div>
   );
 }

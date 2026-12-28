@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/app/actions/auth";
+import { requirePermission } from "@/app/actions/auth";
 import { buildAnnouncementEmail } from "@/lib/email/announcement-email";
 import {
   countContactRecipients,
@@ -25,10 +25,11 @@ import { templateLook } from "@/lib/templates/look";
 import { toEditableConfig } from "@/lib/templates/validation";
 
 // ──────────────────────────────────────────────
-// E-mails d'annonce : un admin écrit à tous les utilisateurs (nouveau
-// modèle, nouveauté), ou aux contacts invités, choisis selon leur origine
-// (lib/email/contact-audience.js). Chaque action commence par requireAdmin() : une server
-// action est appelable depuis n'importe quel navigateur.
+// E-mails d'annonce, à toute l'équipe (nouveau modèle, nouveauté) ou aux
+// contacts invités, choisis selon leur origine
+// (lib/email/contact-audience.js). Chaque action commence par vérifier le
+// droit « campaign.send » : une server action est appelable depuis n'importe
+// quel navigateur.
 //
 // L'envoi part par lots, appelés l'un après l'autre par la page d'envoi
 // (CampaignSender) : une fonction serveur a une durée limitée, et Gmail
@@ -141,7 +142,7 @@ async function countByStatus(campaignId) {
 
 /** Nombre de destinataires de chaque audience de groupe. */
 export async function getAudienceCounts() {
-  await requireAdmin();
+  await requirePermission("campaign.send");
   const counts = await Promise.all(
     GROUP_AUDIENCES.map((audience) => prisma.user.count({ where: recipientsWhere(audience) })),
   );
@@ -155,7 +156,7 @@ export async function getAudienceCounts() {
  * événements ils viennent.
  */
 export async function getContactAudience() {
-  await requireAdmin();
+  await requirePermission("campaign.send");
   const [total, origins] = await Promise.all([
     countContactRecipients(normalizeContactFilter()),
     getContactOrigins(),
@@ -165,7 +166,7 @@ export async function getContactAudience() {
 
 /** Nombre de contacts d'une origine, pendant que l'admin la choisit. */
 export async function countContacts(filter) {
-  await requireAdmin();
+  await requirePermission("campaign.send");
   return countContactRecipients(normalizeContactFilter(filter));
 }
 
@@ -174,7 +175,6 @@ const RECIPIENT_SELECT = {
   id: true,
   name: true,
   email: true,
-  plan: true,
   marketingEmails: true,
   suspended: true,
 };
@@ -185,7 +185,7 @@ const RECIPIENT_SELECT = {
  * aussi, pour que l'admin voie pourquoi il ne peut pas les choisir.
  */
 export async function searchRecipients(query) {
-  await requireAdmin();
+  await requirePermission("campaign.send");
   const needle = String(query ?? "").trim().slice(0, 100);
   return prisma.user.findMany({
     where: {
@@ -205,7 +205,7 @@ export async function searchRecipients(query) {
 
 /** Un compte, pour préremplir le destinataire (?user=… depuis la liste des utilisateurs). */
 export async function getRecipient(userId) {
-  await requireAdmin();
+  await requirePermission("campaign.send");
   if (typeof userId !== "string" || !userId || userId.length > 64) return null;
   return prisma.user.findFirst({
     where: { id: userId, NOT: { email: { endsWith: TECHNICAL_EMAIL_DOMAIN } } },
@@ -215,7 +215,7 @@ export async function getRecipient(userId) {
 
 /** Modèles publics, ceux qu'un e-mail peut annoncer. Les plus récents d'abord. */
 export async function getAnnounceableTemplates() {
-  await requireAdmin();
+  await requirePermission("campaign.send");
   return prisma.template.findMany({
     where: PUBLIC_TEMPLATE_WHERE,
     select: { id: true, name: true, category: true },
@@ -225,10 +225,11 @@ export async function getAnnounceableTemplates() {
 }
 
 /**
- * L'admin en destinataire de l'aperçu et du test. Pour un e-mail aux
- * contacts, le pied de page est le leur, avec un des événements choisis.
+ * La personne qui écrit, en destinataire de l'aperçu et du test. Pour un
+ * e-mail aux contacts, le pied de page est le leur, avec un des événements
+ * choisis.
  */
-async function adminRecipient(session, input) {
+async function senderRecipient(session, input) {
   const recipient = { subject: session.userId, email: session.email, name: session.name };
   if (input?.audience !== "contacts") return recipient;
   const [origin] = await chosenOrigins(normalizeContactFilter(input.contactFilter));
@@ -244,24 +245,24 @@ async function chosenOrigins({ origins }) {
 }
 
 /**
- * Rendu de l'e-mail tel que le recevra l'admin, pour l'aperçu. Il marche
- * avant d'avoir choisi un destinataire.
+ * Rendu de l'e-mail pour l'aperçu. Il marche avant d'avoir choisi un
+ * destinataire.
  */
 export async function previewCampaign(input) {
-  const session = await requireAdmin();
+  const session = await requirePermission("campaign.send");
   const { campaign, template } = await prepare({ ...input, audience: "all" });
-  const { subject, html } = emailFor(campaign, template, await adminRecipient(session, input));
+  const { subject, html } = emailFor(campaign, template, await senderRecipient(session, input));
   return { subject, html };
 }
 
-/** Envoie l'e-mail à l'admin seul, pour le vérifier dans une vraie messagerie. */
+/** Envoie l'e-mail à qui l'écrit, pour le vérifier dans une vraie messagerie. */
 export async function sendCampaignTest(input) {
-  const session = await requireAdmin();
+  const session = await requirePermission("campaign.send");
   const { campaign, template } = await prepare({ ...input, audience: "all" });
   const { subject, text, html } = emailFor(
     campaign,
     template,
-    await adminRecipient(session, input),
+    await senderRecipient(session, input),
   );
 
   await sendMail({
@@ -300,7 +301,7 @@ async function findRecipients(audience, { recipientId, contactFilter }) {
  * fois.
  */
 export async function launchCampaign(input) {
-  const session = await requireAdmin();
+  const session = await requirePermission("campaign.send");
   const {
     campaign: { recipientId, contactFilter, ...campaign },
   } = await prepare(input);
@@ -349,7 +350,7 @@ export async function launchCampaign(input) {
  * @returns {Promise<{ status: string, processed: number, total: number, counts: Record<string, number>, done: boolean, paused: boolean, lastError: string | null }>}
  */
 export async function sendCampaignBatch(campaignId) {
-  await requireAdmin();
+  await requirePermission("campaign.send");
 
   const campaign = await prisma.emailCampaign.findUnique({ where: { id: campaignId } });
   if (!campaign) throw new Error("Envoi introuvable");
@@ -470,7 +471,7 @@ export async function sendCampaignBatch(campaignId) {
 
 /** Pause demandée par l'admin, une fois le lot en cours terminé. */
 export async function pauseCampaign(campaignId) {
-  await requireAdmin();
+  await requirePermission("campaign.send");
   await prisma.emailCampaign.updateMany({
     where: { id: campaignId, status: "sending" },
     data: { status: "paused" },
@@ -480,7 +481,7 @@ export async function pauseCampaign(campaignId) {
 
 /** Les destinataires en échec repassent en attente, pour un nouvel essai. */
 export async function retryFailedRecipients(campaignId) {
-  await requireAdmin();
+  await requirePermission("campaign.send");
   const { count } = await prisma.emailCampaignRecipient.updateMany({
     where: { campaignId, status: "failed" },
     data: { status: "pending", error: null },
@@ -498,7 +499,7 @@ export async function retryFailedRecipients(campaignId) {
 
 /** Les derniers envois, du plus récent au plus ancien. */
 export async function getCampaigns() {
-  await requireAdmin();
+  await requirePermission("campaign.send");
   return prisma.emailCampaign.findMany({
     orderBy: { createdAt: "desc" },
     take: 100,
@@ -523,7 +524,7 @@ export async function getCampaigns() {
 
 /** Un envoi, son avancement et ses derniers échecs. */
 export async function getCampaign(campaignId) {
-  await requireAdmin();
+  await requirePermission("campaign.send");
   if (typeof campaignId !== "string" || campaignId.length > 64) return null;
 
   const campaign = await prisma.emailCampaign.findUnique({

@@ -10,8 +10,8 @@ export async function generateMetadata() {
 }
 
 /**
- * Tous les événements de la plateforme, avec leur propriétaire. Le layout
- * admin vérifie déjà le rôle en base et exclut la page des moteurs de
+ * Tous les événements de la plateforme, avec la personne qui les a créés. Le
+ * layout admin vérifie déjà le rôle en base et exclut la page des moteurs de
  * recherche.
  */
 export default async function AdminEventsPage() {

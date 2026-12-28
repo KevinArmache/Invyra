@@ -2,52 +2,67 @@
 
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/prisma/generated/prisma/client";
-import {
-  getSession,
-  isEventOwnerOrAdmin,
-  canAccessEvent,
-} from "@/app/actions/auth";
-import { getMyCollaboratorRole } from "@/app/actions/collaborator";
+import { getSession, canAccessEvent } from "@/app/actions/auth";
 import { validateTemplateConfig } from "@/lib/templates/validation";
 import { deriveLocation, parseItineraryField } from "@/lib/itinerary";
 
-const PLAN_LIMITS = {
-  free: 1,
-  premium: 1,
-};
+/** Événements par page dans la liste (/dashboard/events). */
+const EVENTS_PAGE_SIZE = 9;
 
-/** Message montré quand la formule n'autorise pas un événement de plus. */
-const EVENT_LIMIT_MESSAGE =
-  "Votre formule comprend 1 événement. Écrivez-nous sur WhatsApp pour en créer un autre.";
+/** Compte qui a créé l'événement, montré à toute l'équipe. */
+const CREATOR_SELECT = { select: { id: true, name: true, email: true } };
 
-/** Ce qu'on lit des invités pour compter envois, ouvertures et réponses. */
-const GUEST_COUNTS_SELECT = {
-  rsvpStatus: true,
-  invitationViewedAt: true,
-  invitationSentAt: true,
+const NO_GUESTS = {
+  guest_count: 0,
+  confirmed_count: 0,
+  declined_count: 0,
+  maybe_count: 0,
+  viewed_count: 0,
+  sent_count: 0,
 };
 
 /**
- * Compteurs d'un événement à partir de ses invités. « Peut-être » est une
- * réponse à part entière : le tableau de bord et la fiche de l'événement
- * doivent compter la même chose.
+ * Invités, réponses, ouvertures et envois de plusieurs événements, comptés en
+ * base plutôt qu'en chargeant chaque invité. « Peut-être » est une réponse à
+ * part entière : le tableau de bord et la fiche de l'événement doivent
+ * compter la même chose.
+ *
+ * @param {string[]} [eventIds]  tous les événements si absent
+ * @returns {Promise<(eventId: string) => typeof NO_GUESTS>}
  */
-function guestCounts(guests) {
-  const counts = {
-    confirmed_count: 0,
-    declined_count: 0,
-    maybe_count: 0,
-    viewed_count: 0,
-    sent_count: 0,
+async function guestCounter(eventIds) {
+  const where = eventIds ? { eventId: { in: eventIds } } : {};
+  const total = { _count: { _all: true } };
+  const [answers, viewed, sent] = await Promise.all([
+    prisma.guest.groupBy({ by: ["eventId", "rsvpStatus"], where, ...total }),
+    prisma.guest.groupBy({
+      by: ["eventId"],
+      where: { ...where, invitationViewedAt: { not: null } },
+      ...total,
+    }),
+    prisma.guest.groupBy({
+      by: ["eventId"],
+      where: { ...where, invitationSentAt: { not: null } },
+      ...total,
+    }),
+  ]);
+
+  const byEvent = new Map();
+  const countsOf = (eventId) => {
+    if (!byEvent.has(eventId)) byEvent.set(eventId, { ...NO_GUESTS });
+    return byEvent.get(eventId);
   };
-  for (const guest of guests) {
-    if (guest.rsvpStatus === "confirmed") counts.confirmed_count += 1;
-    else if (guest.rsvpStatus === "declined") counts.declined_count += 1;
-    else if (guest.rsvpStatus === "maybe") counts.maybe_count += 1;
-    if (guest.invitationViewedAt) counts.viewed_count += 1;
-    if (guest.invitationSentAt) counts.sent_count += 1;
+  for (const row of answers) {
+    const counts = countsOf(row.eventId);
+    counts.guest_count += row._count._all;
+    if (["confirmed", "declined", "maybe"].includes(row.rsvpStatus)) {
+      counts[`${row.rsvpStatus}_count`] = row._count._all;
+    }
   }
-  return counts;
+  for (const row of viewed) countsOf(row.eventId).viewed_count = row._count._all;
+  for (const row of sent) countsOf(row.eventId).sent_count = row._count._all;
+
+  return (eventId) => byEvent.get(eventId) ?? NO_GUESTS;
 }
 
 /**
@@ -76,71 +91,114 @@ function itineraryData(raw) {
   };
 }
 
-async function canCreateEvent() {
-  const session = await getSession();
-  if (!session) throw new Error("Unauthorized");
-
-  // 🔒 Toujours récupérer depuis la DB (jamais depuis le frontend)
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { plan: true, role: true }, // 👈 important (admin ici)
-  });
-
-  if (!user) throw new Error("User not found");
-
-  // 🚀 ADMIN = bypass total
-  if (user.role === "admin") {
-    return true;
-  }
-
-  const eventCount = await prisma.event.count({
-    where: { userId: session.userId },
-  });
-
-  const limit = PLAN_LIMITS[user.plan] ?? 0;
-
-  return eventCount < limit;
-}
-
+/**
+ * Tous les événements de la plateforme avec leurs compteurs, pour le tableau
+ * de bord et les statistiques. Sans les modèles : un seul peut peser
+ * plusieurs centaines de Ko, `hasTemplate` dit seulement s'il y en a un.
+ */
 export async function getEvents() {
   try {
     const user = await getSession();
     if (!user) throw new Error("Unauthorized");
 
-    const events = await prisma.event.findMany({
-      where: {
-        OR: [
-          { userId: user.userId },
-          { collaborators: { some: { userId: user.userId, accepted: true } } },
-        ],
-      },
-      orderBy: { createdAt: "desc" },
-      include: {
-        templateCopy: {
-          select: { config: true },
+    const [events, countsOf] = await Promise.all([
+      prisma.event.findMany({
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          title: true,
+          eventDate: true,
+          time: true,
+          location: true,
+          status: true,
+          templateCopy: { select: { id: true } },
         },
-        _count: {
-          select: { guests: true },
-        },
-        guests: {
-          select: GUEST_COUNTS_SELECT,
-        },
-      },
-    });
+      }),
+      guestCounter(),
+    ]);
 
-    return events.map((e) => ({
-      ...e,
-      invitationTemplate: e.templateCopy?.config || e.invitationTemplate,
-      templateCopy: undefined,
-      checkInToken: undefined,
-      guest_count: e._count.guests,
-      ...guestCounts(e.guests),
-      guests: undefined,
+    return events.map(({ templateCopy, ...event }) => ({
+      ...event,
+      hasTemplate: Boolean(templateCopy),
+      ...countsOf(event.id),
     }));
   } catch (error) {
     console.error("Error fetching events:", error);
     throw new Error("Failed to fetch events");
   }
+}
+
+/**
+ * Une page de la liste des événements, les plus récents d'abord, avec leur
+ * modèle pour la vignette. La recherche porte sur le titre, le lieu et la
+ * personne qui a créé l'événement. Une page hors limites ramène à la dernière.
+ *
+ * @returns {Promise<{ events, total, totalAll, page, pageCount, query }>}
+ *   `totalAll` : événements sans filtre, pour distinguer « aucun événement »
+ *   de « aucun résultat »
+ */
+export async function getEventsPage({ query, page } = {}) {
+  const user = await getSession();
+  if (!user) throw new Error("Unauthorized");
+
+  const search =
+    typeof query === "string" ? query.replace(/\s+/g, " ").trim().slice(0, 100) : "";
+  const contains = { contains: search, mode: "insensitive" };
+  const where = search
+    ? {
+        OR: [
+          { title: contains },
+          { location: contains },
+          { user: { name: contains } },
+          { user: { email: contains } },
+        ],
+      }
+    : {};
+
+  const [total, totalAll] = await Promise.all([
+    prisma.event.count({ where }),
+    prisma.event.count(),
+  ]);
+  const pageCount = Math.max(1, Math.ceil(total / EVENTS_PAGE_SIZE));
+  const current = Math.min(Math.max(1, Math.trunc(Number(page)) || 1), pageCount);
+
+  const rows = await prisma.event.findMany({
+    where,
+    // `id` départage deux événements créés au même instant : sans lui, l'un
+    // d'eux pourrait apparaître sur deux pages.
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    skip: (current - 1) * EVENTS_PAGE_SIZE,
+    take: EVENTS_PAGE_SIZE,
+    select: {
+      id: true,
+      title: true,
+      eventDate: true,
+      time: true,
+      location: true,
+      dressCode: true,
+      contactPhone: true,
+      customMessage: true,
+      status: true,
+      invitationTemplate: true,
+      templateCopy: { select: { config: true } },
+      user: CREATOR_SELECT,
+    },
+  });
+  const countsOf = await guestCounter(rows.map((event) => event.id));
+
+  return {
+    events: rows.map(({ templateCopy, user: creator, ...event }) => ({
+      ...event,
+      invitationTemplate: templateCopy?.config || event.invitationTemplate,
+      creator,
+      ...countsOf(event.id),
+    })),
+    total,
+    totalAll,
+    page: current,
+    pageCount,
+    query: search,
+  };
 }
 
 export async function getEventById(id) {
@@ -151,35 +209,33 @@ export async function getEventById(id) {
     const hasAccess = await canAccessEvent(id);
     if (!hasAccess) throw new Error("Accès refusé");
 
-    const event = await prisma.event.findUnique({
-      where: { id },
-      include: {
-        templateCopy: {
-          select: { id: true, config: true, sourceTemplateId: true },
+    const [found, countsOf] = await Promise.all([
+      prisma.event.findUnique({
+        where: { id },
+        include: {
+          templateCopy: {
+            select: { id: true, config: true, sourceTemplateId: true },
+          },
+          user: CREATOR_SELECT,
         },
-        _count: {
-          select: { guests: true },
-        },
-        guests: {
-          select: GUEST_COUNTS_SELECT,
-        },
-      },
-    });
+      }),
+      guestCounter([id]),
+    ]);
 
-    if (!event) throw new Error("Event not found");
+    if (!found) throw new Error("Event not found");
+    const { user: creator, templateCopy, ...event } = found;
 
     return {
       ...event,
-      invitationTemplate:
-        event.templateCopy?.config || event.invitationTemplate,
-      templateSourceId: event.templateCopy?.sourceTemplateId ?? null,
-      templateCopy: undefined,
-      // Le lien d'accueil ne passe que par getCheckInLink, réservé à ceux
-      // qui peuvent modifier l'événement.
+      creator,
+      invitationTemplate: templateCopy?.config || event.invitationTemplate,
+      templateSourceId: templateCopy?.sourceTemplateId ?? null,
+      // Ces liens ne se lisent que par getCheckInLink et getPublicLink, selon
+      // les droits de la personne.
       checkInToken: undefined,
-      guest_count: event._count.guests,
-      ...guestCounts(event.guests),
-      guests: undefined,
+      publicToken: undefined,
+      guestListToken: undefined,
+      ...countsOf(id),
     };
   } catch (error) {
     console.error("Error fetching event:", error);
@@ -188,14 +244,10 @@ export async function getEventById(id) {
 }
 
 export async function createEvent(data) {
-  // Hors du try : ce message doit arriver tel quel à l'utilisateur, alors que
-  // les autres erreurs sont remplacées par un message générique.
-  const allowed = await canCreateEvent();
-  if (!allowed) throw new Error(EVENT_LIMIT_MESSAGE);
-
   try {
     const user = await getSession();
     if (!user) throw new Error("Unauthorized");
+    if (!user.permissions["event.create"]) throw new Error("Accès refusé");
 
     const {
       title,
@@ -243,14 +295,12 @@ export async function updateEvent(id, data) {
     const user = await getSession();
     if (!user) throw new Error("Unauthorized");
 
-    const isOwnerOrAdmin = await isEventOwnerOrAdmin(id);
-    if (!isOwnerOrAdmin) {
-      const role = await getMyCollaboratorRole(id);
-      if (role !== "editor") {
-        throw new Error(
-          "Seul le propriétaire ou un éditeur peut modifier cet événement.",
-        );
-      }
+    if (!(await canAccessEvent(id, "event.edit"))) throw new Error("Accès refusé");
+    if (
+      data.invitation_template !== undefined &&
+      !(await canAccessEvent(id, "event.design"))
+    ) {
+      throw new Error("Accès refusé");
     }
 
     const existing = await prisma.event.findUnique({
@@ -265,7 +315,7 @@ export async function updateEvent(id, data) {
 
     if (data.invitation_template !== undefined) {
       const config = validateTemplateConfig(data.invitation_template, {
-        allowCode: user.role === "admin",
+        allowCode: user.permissions["template.manage"],
       });
       if (existing.templateCopy?.id) {
         await prisma.template.update({
@@ -331,11 +381,7 @@ export async function deleteEvent(id) {
     const user = await getSession();
     if (!user) throw new Error("Unauthorized");
 
-    const isOwnerOrAdmin = await isEventOwnerOrAdmin(id);
-    if (!isOwnerOrAdmin)
-      throw new Error(
-        "Seul le propriétaire de l'événement ou un administrateur peut le supprimer.",
-      );
+    if (!(await canAccessEvent(id, "event.delete"))) throw new Error("Accès refusé");
 
     const existing = await prisma.event.findUnique({
       where: { id },
@@ -360,9 +406,7 @@ export async function deleteEvent(id) {
 }
 
 /**
- * Dernières ouvertures et réponses des invités, sur les événements que
- * l'utilisateur possède ou suit comme collaborateur (même règle que
- * getEvents).
+ * Dernières ouvertures et réponses des invités, sur tous les événements.
  *
  * Un invité peut produire deux entrées : son ouverture, puis sa réponse.
  *
@@ -377,12 +421,6 @@ export async function getRecentActivity(limit = 8) {
   const take = Math.min(Math.max(1, Number(limit) || 8), 30);
   const guests = await prisma.guest.findMany({
     where: {
-      event: {
-        OR: [
-          { userId: user.userId },
-          { collaborators: { some: { userId: user.userId, accepted: true } } },
-        ],
-      },
       OR: [
         { invitationViewedAt: { not: null } },
         { rsvpRespondedAt: { not: null } },

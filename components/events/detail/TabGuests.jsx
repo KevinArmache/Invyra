@@ -172,7 +172,7 @@ function SeatsBadge({ guest }) {
   );
 }
 
-function GuestRow({ guest, index, eventId, hasTemplate }) {
+function GuestRow({ guest, index, eventId, hasTemplate, can }) {
   const { t, locale } = useTranslation();
   const router = useRouter();
   const [sending, setSending] = useState(null);
@@ -292,7 +292,7 @@ function GuestRow({ guest, index, eventId, hasTemplate }) {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        {guest.email && (
+        {guest.email && can["guest.send"] && (
           <Button
             size="sm"
             variant="outline"
@@ -313,7 +313,7 @@ function GuestRow({ guest, index, eventId, hasTemplate }) {
           </Button>
         )}
 
-        {guest.phone && (
+        {guest.phone && can["guest.send"] && (
           <Button
             size="sm"
             variant="outline"
@@ -352,55 +352,61 @@ function GuestRow({ guest, index, eventId, hasTemplate }) {
           </Button>
         )}
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 text-ink-400 hover:text-gold"
-          onClick={() => setEditing(true)}
-          aria-label={`${t("portal.events.details.guests.edit")} ${guest.name}`}
-        >
-          <Pencil className="h-4 w-4" />
-        </Button>
-        <EditGuestDialog guest={guest} open={editing} onOpenChange={setEditing} />
-
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
+        {can["guest.edit"] && (
+          <>
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 text-ink-400 hover:bg-destructive/10 hover:text-destructive"
-              aria-label={`${t("portal.events.list.delete_btn")} ${guest.name}`}
+              className="h-8 w-8 text-ink-400 hover:text-gold"
+              onClick={() => setEditing(true)}
+              aria-label={`${t("portal.events.details.guests.edit")} ${guest.name}`}
             >
-              <Trash2 className="h-4 w-4" />
+              <Pencil className="h-4 w-4" />
             </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                {t("portal.events.list.delete_btn")} « {guest.name} » ?
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                {t("portal.events.details.guests.delete_confirm")}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel disabled={isPending}>
-                {t("common.cancel")}
-              </AlertDialogCancel>
-              <AlertDialogAction
-                onClick={(clickEvent) => {
-                  clickEvent.preventDefault();
-                  handleDelete();
-                }}
-                disabled={isPending}
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            <EditGuestDialog guest={guest} open={editing} onOpenChange={setEditing} />
+          </>
+        )}
+
+        {can["guest.delete"] && (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-ink-400 hover:bg-destructive/10 hover:text-destructive"
+                aria-label={`${t("portal.events.list.delete_btn")} ${guest.name}`}
               >
-                {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {t("portal.events.list.delete_btn")}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  {t("portal.events.list.delete_btn")} « {guest.name} » ?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  {t("portal.events.details.guests.delete_confirm")}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={isPending}>
+                  {t("common.cancel")}
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={(clickEvent) => {
+                    clickEvent.preventDefault();
+                    handleDelete();
+                  }}
+                  disabled={isPending}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {t("portal.events.list.delete_btn")}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
       </div>
     </li>
   );
@@ -522,6 +528,7 @@ function EditGuestDialog({ guest, open, onOpenChange }) {
  *   sans lui, l'envoi en masse enverrait un lien vers une page vide.
  * @param {object} props.publicLink  lien unique de l'événement (voir
  *   getPublicLink), affiché au-dessus de la liste
+ * @param {Record<string, boolean>} props.can  droits de la personne connectée
  */
 export default function TabGuests({
   guests,
@@ -529,6 +536,7 @@ export default function TabGuests({
   eventTitle,
   publicLink,
   hasTemplate = false,
+  can,
 }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -651,10 +659,16 @@ export default function TabGuests({
   // personnes s'y sont inscrites, les invités ne s'ajoutent pas à la main
   // (règle appliquée par addGuest, voir app/actions/public-link.js).
   const linkMode = Boolean(publicLink?.enabled) || joinedGuests.length > 0;
+  const canAdd = !linkMode && can["guest.edit"];
+  const subtitle = linkMode
+    ? t("portal.events.details.guests.subtitle_link")
+    : canAdd
+      ? t("portal.events.details.guests.subtitle")
+      : undefined;
 
   return (
     <div className="space-y-6">
-      {publicLink && (
+      {publicLink && can["guest.link"] && (
         <PublicLinkPanel
           eventId={eventId}
           eventTitle={eventTitle}
@@ -662,19 +676,16 @@ export default function TabGuests({
           joined={joinedGuests}
           listCount={listCount}
           hasTemplate={hasTemplate}
+          can={can}
         />
       )}
       <Panel
         delay={80}
         title={t("portal.events.details.guests.title")}
-        description={t(
-          linkMode
-            ? "portal.events.details.guests.subtitle_link"
-            : "portal.events.details.guests.subtitle",
-        )}
+        description={subtitle}
         action={
           <div className="flex flex-wrap items-center gap-2">
-            {guests.length > 0 && (
+            {guests.length > 0 && can["guest.export"] && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button size="sm" variant="outline" disabled={exporting !== null}>
@@ -713,7 +724,7 @@ export default function TabGuests({
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            {guests.length > 0 && (
+            {guests.length > 0 && can["guest.send"] && (
               <Button
                 size="sm"
                 variant="outline"
@@ -740,7 +751,7 @@ export default function TabGuests({
                 )}
               </Button>
             )}
-            {!linkMode && (
+            {canAdd && (
               <Button
                 size="sm"
                 variant={showAdd ? "secondary" : "default"}
@@ -755,7 +766,7 @@ export default function TabGuests({
           </div>
         }
       >
-        {showAdd && !linkMode && (
+        {showAdd && canAdd && (
           <div className="grid animate-in fade-in-0 slide-in-from-top-2 gap-8 border-b border-border/60 bg-ink-800/30 p-5 duration-500 md:grid-cols-2">
             <form onSubmit={handleAdd} className="space-y-3">
               <h3 className="eyebrow">{t("portal.events.new.add_guest")}</h3>
@@ -833,15 +844,17 @@ export default function TabGuests({
           </div>
         )}
 
-        {!hasTemplate && guests.length > 0 && (
+        {!hasTemplate && guests.length > 0 && can["guest.send"] && (
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-border/60 bg-caution/5 px-5 py-3 text-sm text-ink-300">
             {t("portal.events.details.guests.bulk_needs_template")}
-            <Link
-              href={`/dashboard/events/${eventId}/template`}
-              className="text-gold underline-offset-4 hover:underline"
-            >
-              {t("portal.events.details.actions.customize_invitation")}
-            </Link>
+            {can["event.design"] && (
+              <Link
+                href={`/dashboard/events/${eventId}/template`}
+                className="text-gold underline-offset-4 hover:underline"
+              >
+                {t("portal.events.details.actions.customize_invitation")}
+              </Link>
+            )}
           </p>
         )}
 
@@ -849,14 +862,10 @@ export default function TabGuests({
           <EmptyState
             icon={UserPlus}
             title={t("portal.events.new.no_guests_yet")}
-            description={t(
-              linkMode
-                ? "portal.events.details.guests.subtitle_link"
-                : "portal.events.details.guests.subtitle",
-            )}
+            description={subtitle}
             action={
               !showAdd &&
-              !linkMode && (
+              canAdd && (
                 <Button onClick={() => setShowAdd(true)}>
                   <UserPlus className="mr-1.5 h-4 w-4" />
                   {t("portal.events.details.guests.add_btn")}
@@ -894,6 +903,7 @@ export default function TabGuests({
                     index={index}
                     eventId={eventId}
                     hasTemplate={hasTemplate}
+                    can={can}
                   />
                 ))}
               </ul>

@@ -61,17 +61,6 @@ const STATUS_LABEL_KEY = {
   completed: "portal.templates.list.status_completed_badge",
 };
 
-/** Un modèle réutilisable n'est modifiable que par son auteur ou un admin. */
-function canManage(template, currentUser) {
-  if (currentUser.role === "admin") return true;
-  return template.userId != null && template.userId === currentUser.id;
-}
-
-/** La duplication crée un modèle : réservée aux admins (voir duplicateTemplate). */
-function canDuplicate(currentUser) {
-  return currentUser.role === "admin";
-}
-
 /**
  * Un modèle se partage hors du site quand sa page publique existe : publié
  * (terminé) ou mis en avant sur l'accueil (voir getPublicTemplate).
@@ -137,8 +126,11 @@ function PrintThumbnail({ template, medium }) {
  * @param {Array}  props.categories      `[{ key, count }]` présentes
  * @param {string} props.activeCategory  "" = toutes
  * @param {"digital"|"print"|"card"} [props.medium]  invitations en ligne,
- *   papier, ou cartes de visite (onglets réservés aux admins, voir
+ *   papier, ou cartes de visite (onglets de qui gère les modèles, voir
  *   getTemplatesPage)
+ * @param {Record<string, boolean>} props.can  droits de la personne connectée.
+ *   Modifier, dupliquer, mettre en avant ou supprimer un modèle demande
+ *   « template.manage » ; sans lui, on personnalise la copie de l'événement
  */
 export default function TemplatesBrowser({
   templates,
@@ -149,9 +141,10 @@ export default function TemplatesBrowser({
   categories,
   activeCategory,
   query: initialQuery,
-  currentUser,
+  can,
   medium = "digital",
 }) {
+  const canManage = can["template.manage"];
   // Invitation papier ou carte de visite : même moteur (lib/print/).
   const isPrint = medium === "print" || medium === "card";
   const isCard = medium === "card";
@@ -241,37 +234,35 @@ export default function TemplatesBrowser({
     });
   }
 
-  // Onglets « Invitations en ligne » / « Papeterie » / « Cartes de visite »,
-  // réservés aux admins.
-  const tabs =
-    currentUser.role === "admin" ? (
-      <nav
-        aria-label={t("portal.templates.list.medium_label")}
-        className="animate-rise mb-6 inline-flex rounded-full border border-border p-1"
-        style={{ "--rise-delay": "80ms" }}
-      >
-        {[
-          ["digital", LayoutTemplate],
-          ["print", Printer],
-          ["card", IdCard],
-        ].map(([key, Icon]) => {
-          const active = medium === key;
-          return (
-            <Link
-              key={key}
-              href={key === "digital" ? pathname : `${pathname}?medium=${key}`}
-              aria-current={active ? "page" : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm transition-colors duration-300 ${
-                active ? "bg-gold/15 text-ink-50" : "text-ink-400 hover:text-ink-100"
-              }`}
-            >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              {t(`portal.templates.list.medium_${key}`)}
-            </Link>
-          );
-        })}
-      </nav>
-    ) : null;
+  // Onglets « Invitations en ligne » / « Papeterie » / « Cartes de visite ».
+  const tabs = canManage ? (
+    <nav
+      aria-label={t("portal.templates.list.medium_label")}
+      className="animate-rise mb-6 inline-flex rounded-full border border-border p-1"
+      style={{ "--rise-delay": "80ms" }}
+    >
+      {[
+        ["digital", LayoutTemplate],
+        ["print", Printer],
+        ["card", IdCard],
+      ].map(([key, Icon]) => {
+        const active = medium === key;
+        return (
+          <Link
+            key={key}
+            href={key === "digital" ? pathname : `${pathname}?medium=${key}`}
+            aria-current={active ? "page" : undefined}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm transition-colors duration-300 ${
+              active ? "bg-gold/15 text-ink-50" : "text-ink-400 hover:text-ink-100"
+            }`}
+          >
+            <Icon className="h-4 w-4" aria-hidden="true" />
+            {t(`portal.templates.list.medium_${key}`)}
+          </Link>
+        );
+      })}
+    </nav>
+  ) : null;
 
   if (totalAll === 0) {
     return (
@@ -292,12 +283,12 @@ export default function TemplatesBrowser({
               ? "portal.templates.list.no_card_templates_desc"
               : isPrint
               ? "portal.templates.list.no_print_templates_desc"
-              : currentUser.role === "admin"
+              : canManage
               ? "portal.templates.list.no_templates_desc_admin"
               : "portal.templates.list.no_templates_desc",
           )}
           action={
-            currentUser.role === "admin" && !isPrint ? (
+            canManage && !isPrint ? (
               <Button asChild>
                 <Link href="/dashboard/templates/new">
                   <Plus size={18} />
@@ -370,8 +361,6 @@ export default function TemplatesBrowser({
           }`}
         >
           {templates.map((template, index) => {
-            const editable = canManage(template, currentUser);
-            const duplicable = canDuplicate(currentUser);
             const shareable = canShare(template);
 
             return (
@@ -463,7 +452,7 @@ export default function TemplatesBrowser({
                       )}
                     </div>
 
-                    {(editable || duplicable || shareable) && (
+                    {(canManage || shareable) && (
                       <div className="mt-4 flex items-center gap-1 border-t border-border/60 pt-3">
                         {shareable && (
                           <ShareTemplateButton
@@ -473,7 +462,7 @@ export default function TemplatesBrowser({
                           />
                         )}
 
-                        {editable && (
+                        {canManage && (
                           <Button
                             variant="ghost"
                             size="icon"
@@ -490,7 +479,7 @@ export default function TemplatesBrowser({
                           </Button>
                         )}
 
-                        {duplicable && (
+                        {canManage && (
                           <Button
                             variant="ghost"
                             size="icon"
@@ -504,7 +493,7 @@ export default function TemplatesBrowser({
                           </Button>
                         )}
 
-                        {currentUser.role === "admin" && (
+                        {canManage && (
                           <Button
                             variant="ghost"
                             size="icon"
@@ -536,7 +525,7 @@ export default function TemplatesBrowser({
                           </Button>
                         )}
 
-                        {currentUser.role === "admin" && shareable && !isPrint && (
+                        {can["campaign.send"] && shareable && !isPrint && (
                           <Button
                             variant="ghost"
                             size="icon"
@@ -553,7 +542,7 @@ export default function TemplatesBrowser({
                           </Button>
                         )}
 
-                        {editable && (
+                        {canManage && (
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
                               <Button
@@ -624,6 +613,7 @@ export default function TemplatesBrowser({
           medium={medium}
           onOpenChange={(open) => !open && setPreview(null)}
           canShare={Boolean(preview && canShare(preview))}
+          canDownloadFiles={can["stationery.files"]}
         />
       ) : (
       <PreviewDialog

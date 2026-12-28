@@ -1,5 +1,8 @@
-import { getCurrentUser, logout, requireAdmin } from "@/app/actions/auth";
+import { redirect } from "next/navigation";
+
+import { getCurrentUser, logout, requireAuth } from "@/app/actions/auth";
 import DashboardShell from "@/components/shell/DashboardShell";
+import { ADMIN_AREA } from "@/lib/auth/permissions";
 import { getTranslations } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -13,9 +16,11 @@ export async function generateMetadata() {
 }
 
 export default async function AdminLayout({ children }) {
-  // Vérifie le rôle en base et redirige les non-admins : le filtre d'entrée
-  // ne regarde que la présence d'un cookie.
-  await requireAdmin();
+  // Le filtre d'entrée ne regarde que la présence d'un cookie : les droits se
+  // lisent en base ici, puis chaque page vérifie le sien. Un éditeur n'entre
+  // que si l'administrateur lui a confié une de ces pages.
+  const { permissions } = await requireAuth();
+  if (!ADMIN_AREA.some((permission) => permissions[permission])) redirect("/dashboard");
   const user = await getCurrentUser();
 
   // Même coquille que l'espace principal, avec le menu d'administration. Le
@@ -24,8 +29,9 @@ export default async function AdminLayout({ children }) {
   return (
     <DashboardShell
       user={user}
+      permissions={permissions}
       section="admin"
-      homeHref="/admin"
+      homeHref={permissions["team.manage"] ? "/admin" : "/dashboard"}
       logoutAction={logout}
     >
       {children}

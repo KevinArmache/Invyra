@@ -4,9 +4,9 @@ import { getSessionCookie } from "better-auth/cookies";
 /**
  * Filtre d'entrée volontairement superficiel : il ne fait que vérifier la
  * présence du cookie de session pour éviter d'afficher une page privée à un
- * visiteur anonyme. La vraie autorisation (rôle, suspension, propriété d'un
- * événement) est faite côté serveur par requireAuth / requireAdmin, qui
- * interrogent la base. Un cookie forgé ne donne donc accès à rien.
+ * visiteur anonyme. La vraie autorisation (rôle, suspension) est faite côté
+ * serveur par requireAuth / requireAdmin, qui interrogent la base. Un cookie
+ * forgé ne donne donc accès à rien.
  */
 export async function proxy(request) {
   const { pathname } = request.nextUrl;

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { getCurrentUser, logout } from "@/app/actions/auth";
 import DashboardShell from "@/components/shell/DashboardShell";
+import { getPermissions } from "@/lib/auth/session";
 
 // Chaque écran dépend de la session et de la langue, toutes deux dans des
 // cookies. Le dire explicitement évite à la compilation de tenter un
@@ -12,16 +13,17 @@ export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false, follow: false } };
 
 export default async function DashboardLayout({ children }) {
-  // Le filtre d'entrée n'a vu qu'un cookie ; c'est ici que la session est
-  // réellement vérifiée en base, et que l'utilisateur est chargé une seule
-  // fois pour toute la section.
+  // Le filtre d'entrée n'a vu qu'un cookie ; la session est vérifiée en base
+  // ici, à l'arrivée, puis par chaque page (requireAuth) : un layout n'est
+  // pas rejoué d'une page à l'autre, et un compte peut être suspendu
+  // entre-temps.
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (user.suspended) redirect("/login");
 
   return (
     <DashboardShell
       user={user}
+      permissions={await getPermissions()}
       homeHref="/dashboard"
       logoutAction={logout}
     >

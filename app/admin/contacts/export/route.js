@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/app/actions/auth";
+import { requirePermission } from "@/app/actions/auth";
 import { contactView, contactsWhere, CONTACT_SELECT } from "@/lib/guests/contacts";
 import { getTranslations } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
@@ -34,8 +34,8 @@ function phoneCell(phone) {
 }
 
 export async function GET(request) {
-  // proxy.js ne vérifie que la présence du cookie : le rôle se contrôle ici.
-  await requireAdmin();
+  // proxy.js ne vérifie que la présence du cookie : le droit se contrôle ici.
+  await requirePermission("contact.manage");
 
   const query = new URL(request.url).searchParams.get("q");
   const [contacts, { t, locale }] = await Promise.all([

@@ -24,15 +24,22 @@ import { useCardQr } from "@/components/cards/useCardQr";
 import { useTranslation } from "@/lib/i18n/Context";
 
 /**
- * Aperçu d'un modèle papier (invitation ou carte de visite) dans la galerie
- * des admins : toutes ses faces, puis les fichiers de l'imprimeur (route
+ * Aperçu d'un modèle papier (invitation ou carte de visite) dans la galerie :
+ * toutes ses faces, puis les fichiers de l'imprimeur (route
  * /dashboard/templates/[id]/print) : bon à tirer, fichier HD en carte seule
  * ou en planche, calques de finition.
  *
  * @param {object | null} props.template  modèle ouvert, ou null (fermé)
  * @param {"print"|"card"} [props.medium]
+ * @param {boolean} [props.canDownloadFiles]  droit « stationery.files »
  */
-export default function PrintTemplatePreview({ template, medium = "print", onOpenChange, canShare = false }) {
+export default function PrintTemplatePreview({
+  template,
+  medium = "print",
+  onOpenChange,
+  canShare = false,
+  canDownloadFiles = false,
+}) {
   const { t } = useTranslation();
   const s = (key) => t(`stationery.${key}`);
   const isCard = medium === "card";
@@ -93,24 +100,26 @@ export default function PrintTemplatePreview({ template, medium = "print", onOpe
           </ul>
         )}
 
-        <div className="border-t border-border/60 pt-4">
-          <p className="eyebrow">{s("files_title")}</p>
-          <p className="mt-1 text-xs text-ink-400">{s("files_desc")}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {files.map((file) => (
-              <Button
-                key={file.key}
-                size="sm"
-                variant={file.key === "print_single" ? "default" : "outline"}
-                onClick={() => download(file)}
-                disabled={downloading !== null}
-              >
-                {downloading === file.key ? <Loader2 className="animate-spin" /> : <FileDown />}
-                {s(`files.${file.key}`)}
-              </Button>
-            ))}
+        {canDownloadFiles && (
+          <div className="border-t border-border/60 pt-4">
+            <p className="eyebrow">{s("files_title")}</p>
+            <p className="mt-1 text-xs text-ink-400">{s("files_desc")}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {files.map((file) => (
+                <Button
+                  key={file.key}
+                  size="sm"
+                  variant={file.key === "print_single" ? "default" : "outline"}
+                  onClick={() => download(file)}
+                  disabled={downloading !== null}
+                >
+                  {downloading === file.key ? <Loader2 className="animate-spin" /> : <FileDown />}
+                  {s(`files.${file.key}`)}
+                </Button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {canShare && template && (
           <Button asChild variant="ghost" size="sm" className="justify-self-start text-ink-400 hover:text-gold">

@@ -82,10 +82,7 @@ export default async function Footer({
       heading: t("landing.footer.account"),
       links: isAuthenticated
         ? [{ label: link("dashboard"), href: "/dashboard" }]
-        : [
-            { label: link("sign_in"), href: "/login" },
-            { label: link("register"), href: "/register" },
-          ],
+        : [{ label: link("sign_in"), href: "/login" }],
     },
   ];
 
