@@ -631,7 +631,9 @@
             "sending": "Sending: {done} of {total}",
             "sent": "Invitations sent: {count}",
             "failed": "Failed to send: {count}",
-            "failed_hint": "Check these addresses, then send again: they are still marked as not sent."
+            "failed_hint": "Check these addresses, then send again: they are still marked as not sent.",
+            "stopped": "Sending stopped before the end.",
+            "stopped_hint": "The mail server is not accepting emails for now. Wait at least an hour, then send again: only the remaining guests will get the email."
           },
           "start": {
             "title": "How do you invite people?",
@@ -1033,6 +1035,7 @@
       "confirm_person": "Send this email to {name}?",
       "progress_title": "Progress",
       "stopped": {
+        "busy": "The mail server is refusing connections for now. Nothing is lost and your password is not the problem: wait at least an hour, then resume sending. People who already received the email will not get it twice.",
         "smtp": "The mail server is not responding or refuses the connection. Check its settings, then resume sending.",
         "quota": "The sending limit has been reached. Resume later: with Gmail, the limit resets within 24 hours."
       }
@@ -1655,6 +1658,7 @@
     "guest_gone": "This guest is no longer on the list.",
     "guest_no_email": "This guest has no email address.",
     "mail_failed": "The email to {email} was not sent. Check the address and try again.",
+    "mail_unavailable": "The mail server is not accepting emails for now. The address is not the problem: wait at least an hour, then try again.",
     "link_list_mode": "This event already has a guest list. Remove the guests you added by hand before opening the single link.",
     "link_limit_required": "Enter the maximum number of sign-ups before turning on the single link.",
     "link_limit_range": "Enter a number of sign-ups between 1 and {max}.",

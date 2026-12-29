@@ -22,10 +22,10 @@ function stopReason(code, t) {
 
 /**
  * Pilote de l'envoi : appelle sendCampaignBatch lot après lot tant que la
- * page est ouverte, et affiche l'avancement. Chaque lot ne dure qu'une
- * dizaine de secondes : aucune fonction serveur n'atteint sa durée maximale,
- * et une pause (demandée, ou quota SMTP atteint) laisse l'envoi dans un état
- * propre, prêt à reprendre.
+ * page est ouverte, et affiche l'avancement. Chaque lot dure moins d'une
+ * minute : aucune fonction serveur n'atteint sa durée maximale, et une pause
+ * (demandée, ou refus du serveur SMTP) laisse l'envoi dans un état propre,
+ * prêt à reprendre.
  *
  * @param {boolean} props.autoStart  démarrer dès l'arrivée (juste après le lancement)
  */

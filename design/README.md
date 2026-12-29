@@ -6,11 +6,12 @@ se lancent depuis la racine du projet.
 | Script | Ce qu'il écrit |
 | --- | --- |
 | `node design/icons.mjs` | `public/favicon.ico`, `icon.svg`, `apple-icon.png`, `icon-192.png`, `icon-512.png`, depuis le lotus de `lib/brand/lotus.js` |
+| `node design/email.mjs` | `public/brand/email-letterhead.jpg` et `email-logo.png`, l'en-tête des e-mails |
 | `node design/share.mjs http://localhost:3000` | `public/share/*.jpg` (aperçu des liens) et `public/logo.png`, photographiés dans la salle de l'accueil |
 | `node design/3d/stills.mjs http://localhost:3000` | `public/home/*.webp`, les images fixes de l'accueil |
 
-Les deux derniers demandent le site en développement (`pnpm dev`) et Chrome,
-cherché à son emplacement habituel sous Windows ou dans
+Les deux derniers demandent le site en développement (`pnpm dev`). Les trois
+derniers demandent Chrome, cherché à son emplacement habituel sous Windows ou dans
 `CHROME_EXECUTABLE_PATH`.
 
 La salle en 3D a sa propre notice : [3d/README.md](3d/README.md).

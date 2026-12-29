@@ -459,7 +459,12 @@ avoir vérifié l'émetteur (le corps des fonctions Vercel est limité à 4,5 Mo
 
 ### E-mails
 
-Tous les e-mails passent par `lib/email/transport.js` (`sendMail`).
+Tous les e-mails passent par `lib/email/transport.js` : `sendMail` pour un
+e-mail isolé, `withMailSession` pour un envoi en nombre. La session garde une
+seule connexion : Gmail bloque un compte qui s'identifie trop souvent
+(« 454 4.7.0 Too many login attempts »). Quand le serveur refuse tout envoi
+(`blockingMailError`), la série s'arrête sans mettre les destinataires en
+échec, et reprend plus tard là où elle en était.
 
 ⚠️ Ce module n'est volontairement **pas** `"use server"` : ses exports
 deviendraient des points d'entrée appelables depuis le navigateur, et
@@ -473,11 +478,13 @@ que depuis du code serveur.
 | `access-email.js` | Lien d'activation d'un accès de l'équipe, jamais de mot de passe |
 | `announcement-email.js` | E-mail d'annonce, avec son lien de désabonnement |
 | `event-details.js` | Quand et où, communs à l'invitation et au billet |
-| `layout.js` | Socle commun : carton ivoire, tableaux, styles en ligne, bouton compatible Outlook |
+| `layout.js` | Socle commun : en-tête Invyra, feuille blanche, tableaux, styles en ligne, bouton compatible Outlook |
 
 Les clients mail ne comprennent pas les variables CSS : les couleurs viennent
-de `lib/brand/palette.js`, comme celles des PDF. Tout ce qui vient d'un
-utilisateur est échappé par l'appelant.
+de `lib/brand/palette.js`, comme celles des PDF. Gmail et Outlook ne chargent
+pas non plus les polices web : les textes utilisent celles de l'appareil, et le
+nom d'Invyra est une image de `public/brand` (`node design/email.mjs`). Tout ce
+qui vient d'un utilisateur est échappé par l'appelant.
 
 ### PDF
 

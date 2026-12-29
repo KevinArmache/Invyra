@@ -12,7 +12,7 @@ import { recordedDay } from "@/lib/invitation/dates";
 
 /**
  * Durée maximale des fonctions de cette page, server actions comprises :
- * un lot de sendCampaignBatch (une dizaine d'e-mails) tient largement dedans.
+ * un lot de sendCampaignBatch s'arrête avant (voir BATCH_MS).
  */
 export const maxDuration = 60;
 

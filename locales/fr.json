@@ -631,7 +631,9 @@
             "sending": "Envoi : {done} sur {total}",
             "sent": "Invitations envoyées : {count}",
             "failed": "Envois en échec : {count}",
-            "failed_hint": "Vérifiez ces adresses, puis relancez l'envoi : elles restent marquées comme non envoyées."
+            "failed_hint": "Vérifiez ces adresses, puis relancez l'envoi : elles restent marquées comme non envoyées.",
+            "stopped": "L'envoi s'est arrêté avant la fin.",
+            "stopped_hint": "Le serveur d'envoi ne prend plus d'e-mails pour le moment. Attendez au moins une heure, puis relancez : seuls les invités restants recevront l'e-mail."
           },
           "start": {
             "title": "Comment invitez-vous ?",
@@ -1033,6 +1035,7 @@
       "confirm_person": "Envoyer cet e-mail à {name} ?",
       "progress_title": "Avancement",
       "stopped": {
+        "busy": "Le serveur d'envoi refuse les connexions pour le moment. Rien n'est perdu et votre mot de passe n'est pas en cause : attendez au moins une heure, puis reprenez l'envoi. Les personnes déjà servies ne recevront pas l'e-mail une deuxième fois.",
         "smtp": "Le serveur d'envoi ne répond pas ou refuse la connexion. Vérifiez sa configuration, puis reprenez l'envoi.",
         "quota": "Le nombre d'e-mails autorisé est atteint. Reprenez l'envoi plus tard : avec Gmail, la limite se réinitialise en 24 heures."
       }
@@ -1655,6 +1658,7 @@
     "guest_gone": "Cet invité n'est plus sur la liste.",
     "guest_no_email": "Cet invité n'a pas d'adresse e-mail.",
     "mail_failed": "L'e-mail n'est pas parti à {email}. Vérifiez l'adresse, puis réessayez.",
+    "mail_unavailable": "Le serveur d'envoi ne prend pas d'e-mails pour le moment. L'adresse n'est pas en cause : attendez au moins une heure, puis réessayez.",
     "link_list_mode": "Cet événement a déjà une liste d'invités. Retirez d'abord les invités ajoutés à la main pour ouvrir le lien unique.",
     "link_limit_required": "Indiquez le nombre maximal d'inscriptions avant d'activer le lien unique.",
     "link_limit_range": "Indiquez un nombre d'inscriptions entre 1 et {max}.",

@@ -4,7 +4,7 @@
  *
  *   favicon.ico     16, 32 et 48 px, l'onglet du navigateur
  *   icon.svg        le même dessin, pour les navigateurs qui savent le lire
- *   apple-icon.png  écran d'accueil d'un iPhone, en-tête des e-mails
+ *   apple-icon.png  écran d'accueil d'un iPhone
  *   icon-192.png, icon-512.png  écran d'accueil d'Android (app/manifest.js)
  *
  *   node design/icons.mjs

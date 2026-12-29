@@ -28,6 +28,7 @@ export default function SendInvitations({ eventId, pending, disabled = false }) 
     let sent = 0;
     let failed = [];
     let remaining = 1;
+    let blocked = false;
     setDone(0);
     while (remaining > 0) {
       const batch = await act(() => sendPendingInvitations(eventId, failed));
@@ -36,6 +37,10 @@ export default function SendInvitations({ eventId, pending, disabled = false }) 
       failed = [...failed, ...batch.failed];
       remaining = batch.sent + batch.failed.length > 0 ? batch.remaining : 0;
       setDone(sent + failed.length);
+      if (batch.blocked) {
+        blocked = true;
+        break;
+      }
     }
     setDone(null);
     if (sent > 0) toast.success(s("sent").replace("{count}", String(sent)));
@@ -44,6 +49,7 @@ export default function SendInvitations({ eventId, pending, disabled = false }) 
         description: s("failed_hint"),
       });
     }
+    if (blocked) toast.error(s("stopped"), { description: s("stopped_hint") });
     router.refresh();
   }
 

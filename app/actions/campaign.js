@@ -18,7 +18,7 @@ import {
   normalizeContactFilter,
   recipientsWhere,
 } from "@/lib/email/campaign";
-import { sendMail } from "@/lib/email/transport";
+import { blockingMailError, sendMail, withMailSession } from "@/lib/email/transport";
 import { contactSubject, unsubscribeHeaders, unsubscribeUrl } from "@/lib/email/unsubscribe";
 import { translate } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/server";
@@ -39,8 +39,17 @@ import { toEditableConfig } from "@/lib/templates/validation";
 // en base ; un envoi interrompu reprend sans écrire deux fois à quelqu'un.
 // ──────────────────────────────────────────────
 
-/** Destinataires traités par appel : une dizaine de secondes d'envoi. */
-const BATCH_SIZE = 10;
+/**
+ * Destinataires traités par appel, sur une seule connexion au serveur SMTP
+ * (voir withMailSession).
+ */
+const BATCH_SIZE = 20;
+
+/**
+ * Au-delà, le lot s'arrête et le reste attend le suivant : la fonction dure
+ * 60 s au plus (`maxDuration` de app/admin/emails/[id]/page.jsx).
+ */
+const BATCH_MS = 35_000;
 
 /** Pause entre deux e-mails, comme sendBulkInvitationEmails (Gmail). */
 const PAUSE_MS = 300;
@@ -54,29 +63,6 @@ const STALE_MS = 10 * 60 * 1000;
 const STATUSES = ["pending", "sending", "sent", "failed", "skipped"];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/**
- * Erreurs qui touchent tout l'envoi et pas un destinataire : quota du jour
- * atteint, serveur SMTP injoignable ou identifiants refusés. L'envoi se met
- * en pause au lieu de marquer chaque destinataire en échec.
- *
- * @returns {"smtp" | "quota" | null}  gardé en base (`lastError`), écrit en
- *   toutes lettres par CampaignSender
- */
-function blockingError(error) {
-  const code = error?.code;
-  if (["EAUTH", "ECONNECTION", "ETIMEDOUT", "ESOCKET", "EDNS"].includes(code)) {
-    return "smtp";
-  }
-  const details = `${error?.response ?? ""} ${error?.message ?? ""}`;
-  if (
-    [421, 450, 451, 452, 454, 550, 552, 554].includes(error?.responseCode) &&
-    /quota|limit|rate|too many|exceeded/i.test(details)
-  ) {
-    return "quota";
-  }
-  return null;
-}
 
 /**
  * Le modèle annoncé, avec ce qu'il faut pour l'e-mail : nom, catégorie (en
@@ -283,6 +269,7 @@ export async function sendCampaignTest(input) {
       });
     } catch (error) {
       console.error("[Annonce] Test non envoyé :", error.message);
+      if (blockingMailError(error)) throw new Refusal("mail_unavailable");
       throw new Refusal("mail_failed", { email: session.email });
     }
     return { email: session.email };
@@ -388,69 +375,75 @@ export async function sendCampaignBatch(campaignId) {
       ? await findReachableContacts(batch.map((recipient) => recipient.email))
       : null;
 
-    for (const recipient of batch) {
-      // Réservation : si un autre onglet a pris ce destinataire entre-temps,
-      // son état ou sa date ont changé et rien n'est mis à jour.
-      const claimed = await prisma.emailCampaignRecipient.updateMany({
-        where: { id: recipient.id, status: recipient.status, updatedAt: recipient.updatedAt },
-        data: { status: "sending" },
-      });
-      if (claimed.count !== 1) continue;
-      processed++;
+    const startedAt = Date.now();
+    await withMailSession(async (send) => {
+      for (const recipient of batch) {
+        if (Date.now() - startedAt > BATCH_MS) break;
 
-      // Désabonné, suspendu ou supprimé depuis le lancement : on n'écrit pas.
-      const { user } = recipient;
-      const contact = contacts?.get(recipient.email);
-      const reachable = toContacts
-        ? Boolean(contact)
-        : Boolean(user && user.marketingEmails && !user.suspended);
-      if (!reachable) {
-        await prisma.emailCampaignRecipient.update({
-          where: { id: recipient.id },
-          data: { status: "skipped" },
+        // Réservation : si un autre onglet a pris ce destinataire entre-temps,
+        // son état ou sa date ont changé et rien n'est mis à jour.
+        const claimed = await prisma.emailCampaignRecipient.updateMany({
+          where: { id: recipient.id, status: recipient.status, updatedAt: recipient.updatedAt },
+          data: { status: "sending" },
         });
-        continue;
-      }
+        if (claimed.count !== 1) continue;
+        processed++;
 
-      const unsubscribeSubject = toContacts ? contactSubject(recipient.id) : recipient.userId;
-      const { subject, text, html } = emailFor(campaign, template, {
-        subject: unsubscribeSubject,
-        email: recipient.email,
-        name: recipient.name,
-        eventTitle: contact?.eventTitle,
-      });
-      try {
-        await sendMail({
-          to: recipient.email,
-          subject,
-          text,
-          html,
-          headers: unsubscribeHeaders(unsubscribeSubject),
-        });
-        await prisma.emailCampaignRecipient.update({
-          where: { id: recipient.id },
-          data: { status: "sent", sentAt: new Date(), error: null },
-        });
-      } catch (error) {
-        blocked = blockingError(error);
-        if (blocked) {
-          // Pas la faute du destinataire : il sera repris à la reprise.
+        // Désabonné, suspendu ou supprimé depuis le lancement : on n'écrit pas.
+        const { user } = recipient;
+        const contact = contacts?.get(recipient.email);
+        const reachable = toContacts
+          ? Boolean(contact)
+          : Boolean(user && user.marketingEmails && !user.suspended);
+        if (!reachable) {
           await prisma.emailCampaignRecipient.update({
             where: { id: recipient.id },
-            data: { status: "pending" },
+            data: { status: "skipped" },
           });
-          console.error("[Annonce] Envoi mis en pause :", error.message);
-          break;
+          continue;
         }
-        console.error(`[Annonce] Échec pour ${recipient.email} :`, error.message);
-        await prisma.emailCampaignRecipient.update({
-          where: { id: recipient.id },
-          data: { status: "failed", error: String(error.message ?? error).slice(0, 500) },
-        });
-      }
 
-      await sleep(PAUSE_MS);
-    }
+        const unsubscribeSubject = toContacts ? contactSubject(recipient.id) : recipient.userId;
+        const { subject, text, html } = emailFor(campaign, template, {
+          subject: unsubscribeSubject,
+          email: recipient.email,
+          name: recipient.name,
+          eventTitle: contact?.eventTitle,
+        });
+        try {
+          await send({
+            to: recipient.email,
+            subject,
+            text,
+            html,
+            headers: unsubscribeHeaders(unsubscribeSubject),
+          });
+          await prisma.emailCampaignRecipient.update({
+            where: { id: recipient.id },
+            data: { status: "sent", sentAt: new Date(), error: null },
+          });
+        } catch (error) {
+          // Gardé en base (`lastError`), écrit en toutes lettres par CampaignSender.
+          blocked = blockingMailError(error);
+          if (blocked) {
+            // Pas la faute du destinataire : il sera repris à la reprise.
+            await prisma.emailCampaignRecipient.update({
+              where: { id: recipient.id },
+              data: { status: "pending" },
+            });
+            console.error("[Annonce] Envoi mis en pause :", error.message);
+            break;
+          }
+          console.error(`[Annonce] Échec pour ${recipient.email} :`, error.message);
+          await prisma.emailCampaignRecipient.update({
+            where: { id: recipient.id },
+            data: { status: "failed", error: String(error.message ?? error).slice(0, 500) },
+          });
+        }
+
+        await sleep(PAUSE_MS);
+      }
+    });
   }
 
   const counts = await countByStatus(campaignId);

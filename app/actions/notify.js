@@ -7,7 +7,7 @@ import {
   deliverInvitationEmail,
   emailFor,
 } from "@/lib/email/guest-invitation";
-import { sendMail } from "@/lib/email/transport";
+import { blockingMailError, withMailSession } from "@/lib/email/transport";
 import { prisma } from "@/lib/prisma";
 import { Refusal, refusable } from "@/lib/refusal";
 
@@ -39,8 +39,9 @@ export async function sendInvitationEmail(guestId) {
 
     try {
       return await deliverInvitationEmail(guestId);
-    } catch {
+    } catch (error) {
       // La cause est déjà dans les journaux (voir deliverInvitationEmail).
+      if (blockingMailError(error.cause)) throw new Refusal("mail_unavailable");
       throw new Refusal("mail_failed", { email: guest.email });
     }
   });
@@ -51,9 +52,12 @@ export async function sendInvitationEmail(guestId) {
  * par petits lots : l'écran rappelle l'action tant qu'il en reste et montre
  * l'avancée. Une longue liste ne dépend donc pas de la durée d'un seul appel.
  *
+ * Si le serveur SMTP refuse tout envoi, la série s'arrête (`blocked`) : les
+ * invités qui restent ne sont pas en échec, ils attendent le prochain envoi.
+ *
  * @param {string[]} [skip]  invités dont l'envoi vient d'échouer : ils restent
  *   à envoyer, mais pas dans cette série
- * @returns {Promise<{ sent: number, failed: string[], remaining: number }>}
+ * @returns {Promise<{ sent: number, failed: string[], remaining: number, blocked: boolean }>}
  */
 export async function sendPendingInvitations(eventId, skip = []) {
   await assertCanSend(eventId);
@@ -77,24 +81,32 @@ export async function sendPendingInvitations(eventId, skip = []) {
 
   let sent = 0;
   const failed = [];
-  for (const guest of guests) {
-    const { subject, text, html } = emailFor(guest, event, appUrl());
-    try {
-      await sendMail({ to: guest.email, subject, text, html });
-      await prisma.guest.update({
-        where: { id: guest.id },
-        data: { emailSentAt: new Date(), invitationSentAt: new Date() },
-      });
-      sent += 1;
-    } catch (error) {
-      console.error(`[Email] Échec de l'envoi à ${guest.email} :`, error.message);
-      failed.push(guest.id);
+  let blocked = false;
+  await withMailSession(async (send) => {
+    for (const guest of guests) {
+      const { subject, text, html } = emailFor(guest, event, appUrl());
+      try {
+        await send({ to: guest.email, subject, text, html });
+        await prisma.guest.update({
+          where: { id: guest.id },
+          data: { emailSentAt: new Date(), invitationSentAt: new Date() },
+        });
+        sent += 1;
+      } catch (error) {
+        blocked = blockingMailError(error) !== null;
+        if (blocked) {
+          console.error("[Email] Envoi des invitations arrêté :", error.message);
+          break;
+        }
+        console.error(`[Email] Échec de l'envoi à ${guest.email} :`, error.message);
+        failed.push(guest.id);
+      }
+      await new Promise((resolve) => setTimeout(resolve, SEND_PAUSE));
     }
-    await new Promise((resolve) => setTimeout(resolve, SEND_PAUSE));
-  }
+  });
 
   const remaining = (await prisma.guest.count({ where: pending })) - failed.length;
-  return { sent, failed, remaining: Math.max(0, remaining) };
+  return { sent, failed, remaining: Math.max(0, remaining), blocked };
 }
 
 /** Note l'envoi par WhatsApp (le lien se compose à l'écran, voir lib/share.js). */
