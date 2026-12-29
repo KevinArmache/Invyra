@@ -1,0 +1,12 @@
+{
+  "name": "Ebale",
+  "category": "wedding",
+  "fonts": ["dm-serif", "lora"],
+  "opening": {
+    "style": "envelope",
+    "eyebrow": "",
+    "title": "{{GUEST_NAME}}",
+    "monogram": "",
+    "hint": ""
+  }
+}

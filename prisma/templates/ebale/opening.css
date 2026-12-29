@@ -1,0 +1,35 @@
+.ebo {
+  position: fixed; inset: 0; z-index: 2147483000; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: calc(17vh + env(safe-area-inset-top, 0px)) 24px calc(6vh + env(safe-area-inset-bottom, 0px));
+  background: var(--c-background); color: var(--c-text); text-align: center; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 1.5s ease .35s;
+}
+.ebo:focus { outline: none; }
+.ebo-bg, .ebo-bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ebo-bg { transition: transform 1.9s cubic-bezier(.4, 0, .2, 1); }
+.ebo-bg img { object-fit: cover; object-position: 50% 100%; }
+.ebo-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--c-background) 62%, transparent), transparent 48%); }
+.ebo-text { position: relative; max-width: 100%; animation: ebo-up 1.1s cubic-bezier(.16, 1, .3, 1) .15s backwards; }
+.ebo-for { margin: 0; font: 400 1.12rem/1.5 var(--f-body); }
+.ebo-name { margin: .35rem 0 0; font: 400 clamp(2.3rem, 11vw, 4.6rem)/1.08 var(--f-heading); overflow-wrap: anywhere; text-wrap: balance; }
+.ebo-btn {
+  position: relative; min-height: 58px; min-width: min(17rem, 78vw); padding: 0 2.4rem; border: 0; border-radius: 4px; cursor: pointer;
+  background: var(--c-accent); color: var(--c-background); font: 400 1.42rem/1 var(--f-heading);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-accent) 60%, white), 0 0 54px color-mix(in srgb, var(--c-accent) 55%, transparent);
+  animation: ebo-up 1.1s cubic-bezier(.16, 1, .3, 1) .5s backwards;
+}
+.ebo-btn:focus-visible { outline: 2px solid var(--c-text); outline-offset: 4px; }
+.ebo-btn:active { background: color-mix(in srgb, var(--c-accent) 86%, black); }
+.ebo.is-open { opacity: 0; pointer-events: none; }
+.ebo.is-open .ebo-bg { transform: scale(1.05); }
+@keyframes ebo-up { from { opacity: 0; transform: translateY(16px); } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .ebo { padding-top: 9vh; padding-bottom: 7vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ebo, .ebo-bg { transition-duration: .3s; transition-delay: 0s; }
+  .ebo.is-open .ebo-bg { transform: none; }
+  .ebo-text, .ebo-btn { animation: none; }
+}

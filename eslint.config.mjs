@@ -17,6 +17,9 @@ const config = [
       // Code généré par Prisma : on ne le corrige pas, il est réécrit à
       // chaque `prisma generate`.
       "prisma/generated/**",
+      // Moteurs des invitations immersives, compilés et compressés depuis
+      // design/immersive (voir build.mjs).
+      "public/immersive/**",
       // shadcn/ui : composants copiés depuis l'amont, gardés tels quels pour
       // pouvoir les resynchroniser.
       "components/ui/**",

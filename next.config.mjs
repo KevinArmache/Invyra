@@ -28,6 +28,28 @@ const nextConfig = {
     "/dashboard/templates/*/print": ["./node_modules/@sparticuz/chromium/bin/**"],
     "/dashboard/events/*/stationery": ["./node_modules/@sparticuz/chromium/bin/**"],
   },
+
+  // Scènes 3D des invitations immersives (design/immersive). L'invitation
+  // vit dans une iframe isolée, d'origine nulle : sans cet en-tête, elle ne
+  // pourrait charger ni le code ni les modèles. Chaque version a son dossier
+  // (v1, v2…) et ne change plus une fois publiée, d'où le cache d'un an.
+  async headers() {
+    return [
+      {
+        source: "/immersive/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          {
+            key: "Cache-Control",
+            value:
+              process.env.NODE_ENV === "production"
+                ? "public, max-age=31536000, immutable"
+                : "no-store",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

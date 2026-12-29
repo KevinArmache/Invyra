@@ -1,0 +1,261 @@
+<main class="eb" data-base="{{ASSETS_URL}}/immersive/ebale/v1/">
+  <!-- Décor -->
+  <div class="eb-stage" data-stage aria-hidden="true">
+    <picture class="eb-still is-on" data-still="names"><source media="(min-aspect-ratio: 1/1)" srcset="{{ASSETS_URL}}/immersive/ebale/v1/names-l.webp"><img src="{{ASSETS_URL}}/immersive/ebale/v1/names-p.webp" alt=""></picture>
+  </div>
+  <svg class="eb-sprite" aria-hidden="true" focusable="false">
+    <symbol id="eb-boat" viewBox="0 0 64 40"><path d="M4 22c10 9 46 9 56 0-4 11-14 14-28 14S8 33 4 22z" fill="currentColor"/><path d="M33 24V5M20 8h26M22 9c2 4 2 7 0 11h22c2-4 2-7 0-11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="eb-river" viewBox="0 0 240 14" preserveAspectRatio="none"><path d="M0 7c20-8 40-8 60 0s40 8 60 0 40-8 60 0 40 8 60 0" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></symbol>
+  </svg>
+
+  <!-- Les noms -->
+  <header class="eb-hero" data-scene="names" data-block="names">
+    <div class="eb-hero-in" data-hero>
+      <div class="eb-hero-text">
+        <p class="eb-date" data-date data-if="EVENT_DATE">{{EVENT_DATE}}</p>
+        <p class="eb-invite">Nos deux familles vous invitent au mariage de</p>
+      </div>
+      <h1 class="eb-names" data-names>{{EVENT_TITLE}}</h1>
+      <p class="eb-cue" data-pdf-skip data-thumbnail-skip>Faites défiler pour avancer</p>
+    </div>
+  </header>
+
+  <!-- La voile : photo des mariés -->
+  <section class="eb-sail" data-scene="sail" data-block="sail">
+    <div class="eb-say" data-show>
+      <h2 class="eb-title">Deux rives, un seul fleuve</h2>
+      <p class="eb-text">Nous avons grandi chacun sur notre rive. Un jour, le fleuve nous a mis dans la même pirogue, et nous n'en sommes plus descendus.</p>
+    </div>
+    <figure class="eb-portrait" data-portrait>
+      <span class="eb-portrait-fallback" aria-hidden="true">{{MONOGRAM}}</span>
+      <img class="eb-portrait-photo" src="https://images.unsplash.com/photo-1665258918932-9e358bcfba0f?w=900&q=80&auto=format&fit=crop" alt="Les mariés" data-thumbnail-skip>
+    </figure>
+  </section>
+
+  <!-- Le programme -->
+  <section class="eb-program">
+    <div class="eb-program-head">
+      <div class="eb-say" data-show>
+        <h2 class="eb-title">Les escales de la soirée</h2>
+        <p class="eb-text">À chaque ponton, une lanterne et un moment à vivre avec nous.</p>
+      </div>
+    </div>
+    <ol class="eb-stops">
+      <li class="eb-stop" data-scene="dock1" data-stop>
+        <div class="eb-say" data-show>
+          <p class="eb-time">15h00</p>
+          <h3 class="eb-title">La bénédiction</h3>
+          <p class="eb-text">À l'église, entourés de nos parents et de nos témoins.</p>
+        </div>
+      </li>
+      <li class="eb-stop" data-scene="dock2" data-stop>
+        <div class="eb-say" data-show>
+          <p class="eb-time">18h30</p>
+          <h3 class="eb-title">L'accueil au bord de l'eau</h3>
+          <p class="eb-text">Un verre à la main, le temps que tout le monde arrive.</p>
+        </div>
+      </li>
+      <li class="eb-stop" data-scene="dock3" data-stop>
+        <div class="eb-say" data-show>
+          <p class="eb-time">20h00</p>
+          <h3 class="eb-title">Le repas</h3>
+          <p class="eb-text">Liboke, pondu et ndakala, comme à la maison.</p>
+        </div>
+      </li>
+      <li class="eb-stop" data-scene="dock2" data-stop>
+        <div class="eb-say" data-show>
+          <p class="eb-time">22h00</p>
+          <h3 class="eb-title">La danse</h3>
+          <p class="eb-text">La rumba d'abord. Ensuite, jusqu'au matin.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Galerie photos -->
+  <section class="eb-gallery" data-scene="shore" data-block="gallery">
+    <div class="eb-gallery-head">
+      <h2 class="eb-title">Accrochées en chemin</h2>
+      <p class="eb-text">Quelques photos de nous, avant d'accoster.</p>
+    </div>
+    <div class="eb-ropes">
+      <figure class="eb-shot"><span class="eb-shot-print"><span class="eb-shot-fallback" aria-hidden="true"><svg><use href="#eb-boat"/></svg></span><img class="eb-shot-photo" src="https://images.unsplash.com/photo-1648329933601-01d1875f0b7e?w=800&q=80&auto=format&fit=crop" alt="Photo des mariés" data-thumbnail-skip></span></figure>
+      <figure class="eb-shot"><span class="eb-shot-print"><span class="eb-shot-fallback" aria-hidden="true"><svg><use href="#eb-boat"/></svg></span><img class="eb-shot-photo" src="https://images.unsplash.com/photo-1618999114008-fbf937170cdb?w=800&q=80&auto=format&fit=crop" alt="Photo des mariés" data-thumbnail-skip></span></figure>
+      <figure class="eb-shot"><span class="eb-shot-print"><span class="eb-shot-fallback" aria-hidden="true"><svg><use href="#eb-boat"/></svg></span><img class="eb-shot-photo" src="https://images.unsplash.com/photo-1790563378465-572d52edf0b1?w=800&q=80&auto=format&fit=crop" alt="Photo des mariés" data-thumbnail-skip></span></figure>
+      <figure class="eb-shot"><span class="eb-shot-print"><span class="eb-shot-fallback" aria-hidden="true"><svg><use href="#eb-boat"/></svg></span><img class="eb-shot-photo" src="https://images.unsplash.com/photo-1694000682460-c4b65a126c7a?w=800&q=80&auto=format&fit=crop" alt="Photo des mariés" data-thumbnail-skip></span></figure>
+      <figure class="eb-shot"><span class="eb-shot-print"><span class="eb-shot-fallback" aria-hidden="true"><svg><use href="#eb-boat"/></svg></span><img class="eb-shot-photo" src="https://images.unsplash.com/photo-1661332306744-70f9ed1a7f40?w=800&q=80&auto=format&fit=crop" alt="Photo des mariés" data-thumbnail-skip></span></figure>
+      <figure class="eb-shot"><span class="eb-shot-print"><span class="eb-shot-fallback" aria-hidden="true"><svg><use href="#eb-boat"/></svg></span><img class="eb-shot-photo" src="https://images.unsplash.com/photo-1649677874593-a04cb075c7a0?w=800&q=80&auto=format&fit=crop" alt="Photo des mariés" data-thumbnail-skip></span></figure>
+    </div>
+  </section>
+
+  <!-- L'arrivée -->
+  <section class="eb-arrival" data-scene="arrival" data-block="arrival">
+    <div class="eb-land">
+      <div class="eb-say" data-show>
+        <h2 class="eb-title">Nous y sommes</h2>
+        <p class="eb-text">Les tables sont mises, les lanternes sont allumées. Il ne manque que vous.</p>
+      </div>
+    </div>
+
+    <!-- Le rendez-vous -->
+    <div class="eb-tag" data-infos>
+      <p class="eb-tag-for">Une place vous est réservée</p>
+      <p class="eb-tag-name">{{GUEST_NAME}}</p>
+      <svg class="eb-tag-river" aria-hidden="true"><use href="#eb-river"/></svg>
+      <dl class="eb-facts">
+        <div class="eb-fact" data-if="EVENT_DATE"><dt>Le jour</dt><dd data-date>{{EVENT_DATE}}</dd></div>
+        <div class="eb-fact" data-if="TIME"><dt>L'heure</dt><dd>{{TIME}}</dd></div>
+        <div class="eb-fact" data-if="EVENT_LOCATION"><dt>Le lieu</dt><dd data-place>{{EVENT_LOCATION}}</dd></div>
+      </dl>
+      <div class="eb-tag-links" data-pdf-skip data-thumbnail-skip>
+        <a class="eb-btn eb-btn--ink" href="" data-map target="_blank" rel="noopener noreferrer">Voir l'itinéraire</a>
+        <a class="eb-btn eb-btn--line" href="" data-agenda="{{COUNTDOWN_DATE}}" target="_blank" rel="noopener noreferrer">Ajouter à mon agenda</a>
+      </div>
+    </div>
+
+    <!-- La tenue -->
+    <div class="eb-panel eb-dress">
+      <h2 class="eb-title">Pour la tenue</h2>
+      <p class="eb-text" data-if="DRESS_CODE">{{DRESS_CODE}}</p>
+      <p class="eb-text" data-if="!DRESS_CODE">Pagne ou tenue de soirée, dans les couleurs du fleuve à la tombée du jour.</p>
+      <ul class="eb-cloths">
+        <li class="eb-cloth"><span class="eb-cloth-piece" style="--k:#e5803f"></span>Couchant</li>
+        <li class="eb-cloth"><span class="eb-cloth-piece" style="--k:#ffb45e"></span>Lanterne</li>
+        <li class="eb-cloth"><span class="eb-cloth-piece" style="--k:#2c5a63"></span>Eau</li>
+        <li class="eb-cloth"><span class="eb-cloth-piece" style="--k:#fbeed8"></span>Ivoire</li>
+      </ul>
+
+      <!-- Le compte à rebours -->
+      <div class="eb-count" data-countdown="{{COUNTDOWN_DATE}}" data-if="COUNTDOWN_DATE" data-pdf-skip>
+        <p class="eb-count-title" data-count-title>La pirogue part dans</p>
+        <div class="eb-count-row" data-count-row aria-hidden="true">
+          <p class="eb-unit"><span class="eb-num" data-unit="d">00</span>jours</p>
+          <p class="eb-unit"><span class="eb-num" data-unit="h">00</span>heures</p>
+          <p class="eb-unit"><span class="eb-num" data-unit="m">00</span>min</p>
+          <p class="eb-unit"><span class="eb-num" data-unit="s">00</span>sec</p>
+        </div>
+        <p class="eb-sr" data-count-text></p>
+        <p class="eb-count-today" data-count-today hidden>C'est aujourd'hui !</p>
+      </div>
+    </div>
+
+    <!-- Réponse -->
+    <div class="eb-answer rsvp" data-rsvp-section data-pdf-skip>
+      <div class="eb-panel eb-rsvp">
+        <h2 class="eb-title">Serez-vous des nôtres ?</h2>
+        <div id="rsvp-form" class="rsvp-form">
+          <label class="eb-note-label" for="eb-note">Un mot pour les mariés (facultatif)</label>
+          <textarea id="eb-note" class="eb-note" data-note rows="3" maxlength="500" placeholder="Vos vœux, une question…"></textarea>
+          <div class="rsvp-buttons">
+            <button type="button" class="rsvp-btn rsvp-btn--confirmed" data-rsvp="confirmed">Oui, je serai là</button>
+            <button type="button" class="rsvp-btn rsvp-btn--maybe" data-rsvp="maybe">Je ne sais pas encore</button>
+            <button type="button" class="rsvp-btn rsvp-btn--declined" data-rsvp="declined">Non, je ne pourrai pas venir</button>
+          </div>
+        </div>
+        <div id="rsvp-success" class="rsvp-success" hidden>
+          <p id="rsvp-status-msg" class="rsvp-status" role="status"></p>
+          <button type="button" id="rsvp-edit-btn" class="rsvp-edit">Modifier ma réponse</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pied de page -->
+  <footer class="eb-foot">
+    <p class="eb-foot-thanks">À très vite sur l'eau,</p>
+    <p class="eb-foot-names" data-title>{{EVENT_TITLE}}</p>
+    <button type="button" class="eb-switch" data-switch data-pdf-skip hidden></button>
+  </footer>
+  <button type="button" class="eb-skip" data-skip data-pdf-skip data-thumbnail-skip>Infos et réponse</button>
+</main>
+<script data-static>
+(function () {
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+  var clean = function (text) { return text.replace(/\s+/g, ' ').trim(); };
+  var bare = function (text) { return clean(text).replace(/^(le\s+)?mariage(\s+(coutumier|civil|religieux))?\s+(de\s+|d['’]\s*)/i, ''); };
+
+  // Coupe entre deux mots, sans dépasser `most` lettres par ligne.
+  var wrap = function (text, most) {
+    var lines = [];
+    text.split(' ').forEach(function (word) {
+      var last = lines.length - 1;
+      if (last >= 0 && (lines[last] + ' ' + word).length <= most) lines[last] += ' ' + word;
+      else lines.push(word);
+    });
+    return lines;
+  };
+
+  // « Grâce & Jonathan » : un prénom par ligne. Un nom complet tient sur deux
+  // lignes, pour rester grand sur un téléphone.
+  var names = document.querySelector('[data-names]');
+  if (names) {
+    var full = clean(names.textContent);
+    var parts = bare(full).split(/\s+(?:&|et|\+)\s+/i);
+    var lines = [];
+    if (parts.length === 2 && parts[0] && parts[1]) {
+      var most = function (text) { return text.length > 14 ? Math.ceil(text.length / 2) + 2 : 14; };
+      lines = wrap(parts[0], most(parts[0])).concat('&', wrap(parts[1], most(parts[1])));
+    } else lines = wrap(bare(full), 12);
+    names.setAttribute('aria-label', full);
+    names.textContent = '';
+    lines.forEach(function (line) {
+      var span = document.createElement('span');
+      span.className = line === '&' ? 'eb-and' : 'eb-name';
+      span.setAttribute('aria-hidden', 'true');
+      span.textContent = line;
+      names.appendChild(span);
+    });
+  }
+  each(document.querySelectorAll('[data-title]'), function (el) { el.textContent = bare(el.textContent); });
+  each(document.querySelectorAll('[data-date]'), function (el) {
+    var text = clean(el.textContent);
+    el.textContent = text.charAt(0).toUpperCase() + text.slice(1);
+  });
+
+  // Un prénom trop long rétrécit au lieu de déborder.
+  function fit() {
+    if (!names) return;
+    names.style.fontSize = '';
+    var size = parseFloat(getComputedStyle(names).fontSize);
+    var room = names.clientWidth;
+    var wide = 0;
+    each(names.children, function (span) { wide = Math.max(wide, span.offsetWidth); });
+    if (wide > room && room > 0) names.style.fontSize = Math.max(20, size * room / wide) + 'px';
+  }
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  window.addEventListener('resize', fit);
+
+  // Compte à rebours.
+  var count = document.querySelector('[data-countdown]');
+  if (!count || count.closest('[hidden]')) return;
+  var target = new Date(count.getAttribute('data-countdown')).getTime();
+  var timer;
+  function update() {
+    var left = target - Date.now();
+    if (isNaN(target) || left <= -86400000) {
+      count.hidden = true;
+      clearInterval(timer);
+      return;
+    }
+    if (left <= 0) {
+      count.querySelector('[data-count-row]').hidden = true;
+      count.querySelector('[data-count-title]').hidden = true;
+      count.querySelector('[data-count-today]').hidden = false;
+      clearInterval(timer);
+      return;
+    }
+    var values = { d: Math.floor(left / 86400000), h: Math.floor(left / 3600000) % 24, m: Math.floor(left / 60000) % 60, s: Math.floor(left / 1000) % 60 };
+    each(count.querySelectorAll('[data-unit]'), function (el) {
+      var value = values[el.getAttribute('data-unit')];
+      var text = value < 10 ? '0' + value : String(value);
+      if (el.textContent !== text) el.textContent = text;
+    });
+    var said = 'Encore ' + values.d + ' jours et ' + values.h + ' heures.';
+    var text = count.querySelector('[data-count-text]');
+    if (text.textContent !== said) text.textContent = said;
+  }
+  update();
+  timer = setInterval(update, 1000);
+})();
+</script>
