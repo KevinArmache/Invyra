@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatCount } from "@/lib/i18n/config";
-import { PRINT_MIN_QUANTITY, PRINT_PRICE_USD, formatUsd, whatsappLink } from "@/lib/site";
 import { useTranslation } from "@/lib/i18n/Context";
+import { formatUsd, orderTotal } from "@/lib/pricing/prices";
+import { fillPrices } from "@/lib/pricing/texts";
+import { whatsappLink } from "@/lib/site";
 
 /** Une même carte pour tous, ou une carte au nom de chacun. */
 function ModeOption({ checked, disabled, label, hint, onChange }) {
@@ -41,6 +43,7 @@ function ModeOption({ checked, disabled, label, hint, onChange }) {
  *
  * @param {boolean} props.named     carte au nom de chaque invité
  * @param {string}  props.copies    nombre saisi (texte, borné au calcul)
+ * @param {object}  props.prices    les tarifs (lib/pricing/prices.js)
  */
 export default function PaperOrder({
   eventTitle,
@@ -52,29 +55,38 @@ export default function PaperOrder({
   onNamed,
   copies,
   onCopies,
+  prices,
   onProof,
   downloading,
 }) {
   const { t, locale } = useTranslation();
   const k = (key) => t(`portal.events.details.stationery.${key}`);
   const s = (key) => t(`stationery.${key}`);
+  const priced = (text) => fillPrices(text, prices, locale);
+  /** « 1 carte », « 126 cartes ». */
+  const cards = (n) =>
+    k(`cards_${n === 1 ? "one" : "other"}`).replace("{n}", formatCount(n, locale));
 
-  const quantity = Math.max(
-    named ? guestCount : Math.round(Number(copies)) || 0,
-    PRINT_MIN_QUANTITY,
-  );
-  const price = formatUsd(PRINT_PRICE_USD, locale);
-  const total = formatUsd(quantity * PRINT_PRICE_USD, locale);
+  const { price, minimum } = prices.print;
+  const quantity = Math.max(named ? guestCount : Math.round(Number(copies)) || 0, minimum);
+  const usd = (amount) => formatUsd(amount, locale);
+  const onRequest = price === null;
+  const total = orderTotal(quantity, price);
+  const minimumHint = priced(k("min_hint"));
 
   const orderHref = whatsappLink(
     k("order_message")
-      .replace("{event}", eventTitle)
-      .replace("{name}", templateName)
+      .replace("{event}", () => eventTitle)
+      .replace("{name}", () => templateName)
       .replace("{format}", formatName)
       .replace("{mode}", k(named ? "order_mode_named" : "order_mode_generic"))
-      .replace("{quantity}", formatCount(quantity, locale))
-      .replace("{price}", price)
-      .replace("{total}", total),
+      .replace("{cards}", cards(quantity))
+      .replace(
+        "{price}",
+        onRequest
+          ? t("common.price_ask")
+          : k("order_price").replace("{price}", usd(price)).replace("{total}", usd(total)),
+      ),
   );
 
   return (
@@ -91,7 +103,7 @@ export default function PaperOrder({
           checked={named}
           onChange={() => onNamed(true)}
           disabled={guestCount === 0}
-          label={k("named_option").replace("{count}", String(guestCount))}
+          label={k("named_option").replace("{cards}", cards(guestCount))}
           hint={k("named_hint")}
         />
       </fieldset>
@@ -103,34 +115,36 @@ export default function PaperOrder({
             id="stationery-copies"
             type="number"
             inputMode="numeric"
-            min={PRINT_MIN_QUANTITY}
+            min={minimum}
             value={copies}
             onChange={(event) => onCopies(event.target.value)}
             onBlur={() => onCopies(String(quantity))}
-            aria-describedby="stationery-copies-hint"
+            aria-describedby={minimumHint ? "stationery-copies-hint" : undefined}
             className="w-36"
             data-numeric
           />
-          <p id="stationery-copies-hint" className="text-xs text-ink-400">
-            {k("min_hint").replace("{min}", String(PRINT_MIN_QUANTITY))}
-          </p>
+          {minimumHint && (
+            <p id="stationery-copies-hint" className="text-xs text-ink-400">
+              {minimumHint}
+            </p>
+          )}
         </div>
       )}
 
       <div className="border-y border-ink-700 py-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2">
           <p data-numeric className="text-sm text-ink-300">
-            {k("quantity_line").replace("{quantity}", formatCount(quantity, locale)).replace("{price}", price)}
+            {onRequest
+              ? cards(quantity)
+              : k("quantity_line").replace("{cards}", cards(quantity)).replace("{price}", usd(price))}
           </p>
           <p className="numeral text-5xl text-ink-50">
             <span className="sr-only">{k("total_label")} </span>
-            {total}
+            {onRequest ? t("common.price_on_request") : usd(total)}
           </p>
         </div>
-        {named && guestCount < PRINT_MIN_QUANTITY && (
-          <p className="mt-3 text-sm text-ink-400">
-            {k("min_note").replace("{min}", String(PRINT_MIN_QUANTITY))}
-          </p>
+        {named && guestCount < minimum && (
+          <p className="mt-3 text-sm text-ink-400">{priced(k("min_note"))}</p>
         )}
       </div>
 
@@ -150,7 +164,7 @@ export default function PaperOrder({
           {s("proof_cta")}
         </Button>
         <p className="mt-1 text-sm leading-relaxed text-ink-400">
-          {s("order_note").replace("{min}", String(PRINT_MIN_QUANTITY))}
+          {priced(s("order_note"))}
         </p>
       </div>
     </div>

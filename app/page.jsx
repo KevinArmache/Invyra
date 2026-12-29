@@ -14,18 +14,11 @@ import JsonLd from "@/components/site/JsonLd";
 import SiteHeader from "@/components/site/SiteHeader";
 import { getOccasions, getOpenCatalogs } from "@/lib/catalog/data";
 import { getBookedDates, todayKey } from "@/lib/events/booked-dates";
-import { faqItems } from "@/lib/home/faq";
 import { LOCALES } from "@/lib/i18n/config";
 import { getTranslations } from "@/lib/i18n/server";
+import { getPricedTranslations } from "@/lib/pricing/data";
 import { invitationOffer, pageMetadata } from "@/lib/seo";
-import {
-  DIGITAL_PRICE_USD,
-  PRINT_MIN_QUANTITY,
-  PRINT_PRICE_USD,
-  SITE_NAME,
-  SITE_URL,
-  WHATSAPP_URL,
-} from "@/lib/site";
+import { SITE_NAME, SITE_URL, WHATSAPP_URL } from "@/lib/site";
 
 export async function generateMetadata() {
   const i18n = await getTranslations();
@@ -39,11 +32,20 @@ export async function generateMetadata() {
 
 /**
  * Données structurées : l'organisation, le site, le service et sa FAQ. Les
- * offres reprennent les vrais prix.
+ * offres reprennent les vrais prix ; une offre sur devis n'y figure pas.
  */
-function graph(t, questions) {
+function graph({ t, prices }, questions) {
   const description = t("home.meta.description");
   const organization = `${SITE_URL}/#organization`;
+  const offers = ["digital", "print"]
+    .map((format) =>
+      invitationOffer({
+        name: t(`home.request.${format}`),
+        description: t(`home.request.${format}_text`),
+        ...prices[format],
+      }),
+    )
+    .filter(Boolean);
   return [
     {
       "@type": "Organization",
@@ -72,19 +74,7 @@ function graph(t, questions) {
       url: SITE_URL,
       description,
       provider: { "@id": organization },
-      offers: [
-        invitationOffer({
-          name: t("home.request.digital"),
-          description: t("home.request.digital_text"),
-          price: DIGITAL_PRICE_USD,
-        }),
-        invitationOffer({
-          name: t("home.request.print"),
-          description: t("home.request.print_text"),
-          price: PRINT_PRICE_USD,
-          minimum: PRINT_MIN_QUANTITY,
-        }),
-      ],
+      ...(offers.length > 0 && { offers }),
     },
     {
       "@type": "FAQPage",
@@ -107,14 +97,14 @@ export default async function HomePage() {
     getOccasions(),
     getOpenCatalogs(),
     getBookedDates(),
-    getTranslations(),
+    getPricedTranslations(),
   ]);
-  const { t } = i18n;
-  const questions = faqItems(i18n);
+  const { t, prices } = i18n;
+  const questions = t("home.faq.items");
 
   return (
     <>
-      <JsonLd graph={graph(t, questions)} />
+      <JsonLd graph={graph(i18n, questions)} />
       <SiteHeader current="home" />
       <Texts names={["home"]}>
         <Story>
@@ -129,7 +119,12 @@ export default async function HomePage() {
               id="request"
               className="gap-14 upright:pt-28 lg:grid lg:grid-cols-[minmax(0,38rem)_minmax(0,1fr)] lg:items-start lg:gap-20 lg:py-[16svh]"
             >
-              <Request today={todayKey()} booked={booked} hasPaper={catalogs.print} />
+              <Request
+                today={todayKey()}
+                booked={booked}
+                hasPaper={catalogs.print}
+                prices={prices}
+              />
               <Faq title={t("home.faq.title")} items={questions} />
             </Scene>
             <Finale t={t} />

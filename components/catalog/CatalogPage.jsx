@@ -13,8 +13,8 @@ import SiteHeader from "@/components/site/SiteHeader";
 import { getOpenCatalogs } from "@/lib/catalog/data";
 import { CATALOGS, catalogHref, publicTemplatePath } from "@/lib/catalog/mediums";
 import { catalogGraph, catalogText } from "@/lib/catalog/seo";
-import { getTranslations } from "@/lib/i18n/server";
 import { dotted } from "@/lib/i18n/typography";
+import { getPricedTranslations } from "@/lib/pricing/data";
 import { mainPiece } from "@/lib/print/config";
 
 /**
@@ -43,7 +43,7 @@ const GRIDS = {
  * @param {React.ReactNode} [props.children]  la suite de la page
  */
 export default async function CatalogPage({ medium, catalog, qr, children }) {
-  const [i18n, open] = await Promise.all([getTranslations(), getOpenCatalogs()]);
+  const [i18n, open] = await Promise.all([getPricedTranslations(), getOpenCatalogs()]);
   const { t } = i18n;
   const c = catalogText(medium, i18n);
   const { page, scene } = CATALOGS[medium];

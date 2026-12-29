@@ -6,9 +6,10 @@ import { cardQrSvg } from "@/lib/cards/vcard";
 import { getCatalog } from "@/lib/catalog/data";
 import { catalogMetadata } from "@/lib/catalog/seo";
 import { getTranslations } from "@/lib/i18n/server";
+import { getPricedTranslations } from "@/lib/pricing/data";
 
 export async function generateMetadata() {
-  const [catalog, i18n] = await Promise.all([getCatalog("card"), getTranslations()]);
+  const [catalog, i18n] = await Promise.all([getCatalog("card"), getPricedTranslations()]);
   return catalogMetadata("card", catalog, i18n);
 }
 

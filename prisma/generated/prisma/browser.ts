@@ -30,6 +30,13 @@ export type User = Prisma.UserModel
  */
 export type RolePermission = Prisma.RolePermissionModel
 /**
+ * Model Setting
+ * Réglage de la plateforme, un par ligne. Sans ligne, il garde sa valeur
+ * d'origine, écrite dans le code :
+ * "pricing"  les tarifs (Administration › Tarifs, lib/pricing/prices.js)
+ */
+export type Setting = Prisma.SettingModel
+/**
  * Model Session
  * 
  */

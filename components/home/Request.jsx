@@ -13,7 +13,8 @@ import { FORMATS, GUESTS_MAX, estimate } from "@/lib/home/estimate";
 import { useTranslation } from "@/lib/i18n/Context";
 import { formatCount } from "@/lib/i18n/config";
 import { eventDayLabel } from "@/lib/invitation/dates";
-import { formatUsd, whatsappLink } from "@/lib/site";
+import { formatUsd } from "@/lib/pricing/prices";
+import { whatsappLink } from "@/lib/site";
 import { TEMPLATE_CATEGORIES } from "@/lib/templates/categories";
 
 /**
@@ -24,8 +25,9 @@ import { TEMPLATE_CATEGORIES } from "@/lib/templates/categories";
  * @param {Record<string, number> | null} props.booked  jours déjà pris → événements,
  *   ou null si on ne le sait pas
  * @param {boolean} props.hasPaper  des invitations papier sont au catalogue
+ * @param {object} props.prices  les tarifs (lib/pricing/prices.js)
  */
-export default function Request({ today, booked, hasPaper }) {
+export default function Request({ today, booked, hasPaper, prices }) {
   const { t, locale } = useTranslation();
   const c = (key) => t(`home.request.${key}`);
   const [occasion, setOccasion] = useState("wedding");
@@ -33,22 +35,36 @@ export default function Request({ today, booked, hasPaper }) {
   const [guests, setGuests] = useState("150");
   const [format, setFormat] = useState("digital");
 
-  const { invited, quantity, price, total, raised } = estimate({ guests: Number(guests), format });
-  const usd = (amount) => formatUsd(amount, locale);
+  const { invited, quantity, price, total, raised } = estimate(
+    { guests: Number(guests), format },
+    prices,
+  );
+  const onRequest = price === null;
+  const usd = (amount) =>
+    amount === null ? t("common.price_on_request") : formatUsd(amount, locale);
   const count = (n) => formatCount(n, locale);
   const taken = booked ? (booked[date] ?? 0) : null;
-  const amount = c(`${format}_total`)
-    .replace("{n}", count(quantity))
-    .replace("{price}", usd(price));
+  const asked = c(`${format}_count_${quantity === 1 ? "one" : "other"}`).replace(
+    "{n}",
+    count(quantity),
+  );
+  const detail = onRequest
+    ? asked
+    : c("at_price").replace("{count}", asked).replace("{price}", usd(price));
 
   const message = c("message")
     .replace("{occasion}", t(`common.categories.${occasion}`))
     .replace("{date}", eventDayLabel(date, locale) ?? c("date_open"))
     .replace("{guests}", count(invited))
     .replace("{format}", c(format))
-    .replace("{total}", `${usd(total)} (${amount})`);
+    .replace(
+      "{amount}",
+      onRequest
+        ? c("message_ask").replace("{count}", asked)
+        : c("message_total").replace("{total}", usd(total)).replace("{detail}", detail),
+    );
 
-  const formats = Object.keys(FORMATS).filter((key) => key !== "print" || hasPaper);
+  const formats = FORMATS.filter((key) => key !== "print" || hasPaper);
 
   return (
     <div className="paper plate-lg filet p-6 shadow-elevation-3 sm:p-10">
@@ -129,7 +145,7 @@ export default function Request({ today, booked, hasPaper }) {
               value: key,
               label: c(key),
               description: c(`${key}_text`),
-              aside: usd(FORMATS[key].price),
+              aside: usd(prices[key].price),
             }))}
           />
         )}
@@ -140,7 +156,7 @@ export default function Request({ today, booked, hasPaper }) {
           <span className="block text-sm text-ink-300">{c("estimate")}</span>
           <span className="numeral mt-1 block text-6xl text-ink-50">{usd(total)}</span>
           <span className="mt-2 block text-[0.8125rem] text-ink-300">
-            {amount}
+            {detail}
             {raised && <span className="block text-caution">{c("minimum").replace("{n}", count(quantity))}</span>}
           </span>
         </p>

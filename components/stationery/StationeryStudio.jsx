@@ -13,10 +13,12 @@ import { Button } from "@/components/ui/button";
 import { publicTemplatePath } from "@/lib/catalog/mediums";
 import { useTranslation } from "@/lib/i18n/Context";
 import { dotted } from "@/lib/i18n/typography";
+import { formatUsd } from "@/lib/pricing/prices";
+import { fillPrices } from "@/lib/pricing/texts";
 import { mainPiece } from "@/lib/print/config";
 import { availableFinishes } from "@/lib/print/options";
 import { SAMPLE_GUEST } from "@/lib/print/sample";
-import { PRINT_MIN_QUANTITY, PRINT_PRICE_USD, formatUsd, whatsappLink } from "@/lib/site";
+import { whatsappLink } from "@/lib/site";
 
 /**
  * La page d'une invitation papier : la carte sous la lampe, à ouvrir et à
@@ -27,8 +29,16 @@ import { PRINT_MIN_QUANTITY, PRINT_PRICE_USD, formatUsd, whatsappLink } from "@/
  * @param {string} [props.qr]      SVG du code d'exemple
  * @param {boolean} [props.canCreate]  droit de créer un événement
  * @param {string} props.pageUrl   adresse de la page, citée dans la commande
+ * @param {object} props.prices    les tarifs (lib/pricing/prices.js)
  */
-export default function StationeryStudio({ template, event, qr, canCreate = false, pageUrl }) {
+export default function StationeryStudio({
+  template,
+  event,
+  qr,
+  canCreate = false,
+  pageUrl,
+  prices,
+}) {
   const { t, locale } = useTranslation();
   const s = (key) => t(`stationery.${key}`);
   const [paper, setPaper] = useState(template.config.paper);
@@ -38,13 +48,13 @@ export default function StationeryStudio({ template, event, qr, canCreate = fals
 
   const finishes = availableFinishes(template.config.finishes);
   const formatName = s(`formats.${format.id}`);
-  const price = formatUsd(PRINT_PRICE_USD, locale);
+  const price = prices.print.price === null ? null : formatUsd(prices.print.price, locale);
   const orderHref = whatsappLink(
     s("order_message")
       .replace("{name}", template.name)
       .replace("{format}", formatName)
       .replace("{paper}", s(`papers.${paper}.name`))
-      .replace("{price}", price)
+      .replace("{price}", price ? s("order_price").replace("{price}", price) : t("common.price_ask"))
       .replace("{url}", pageUrl),
   );
 
@@ -94,11 +104,13 @@ export default function StationeryStudio({ template, event, qr, canCreate = fals
 
         <div className="mt-9 border-t border-ink-700 pt-7">
           <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="numeral text-6xl text-ink-50">{price}</span>
-            <span className="text-ink-300">{s("price_unit")}</span>
+            <span className="numeral text-6xl text-ink-50">
+              {price ?? t("common.price_on_request")}
+            </span>
+            {price && <span className="text-ink-300">{s("price_unit")}</span>}
           </p>
           <p className="mt-3 text-sm leading-relaxed text-pretty text-ink-300">
-            {s("order_note").replace("{min}", String(PRINT_MIN_QUANTITY))}
+            {fillPrices(s("order_note"), prices, locale)}
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <Button asChild size="lg" className="sm:col-span-2">

@@ -8,7 +8,7 @@ import {
 /**
  * Questions fréquentes, à côté du carton-réponse.
  *
- * @param {Array<{ q: string, a: string }>} props.items  voir lib/home/faq.js
+ * @param {Array<{ q: string, a: string }>} props.items  `home.faq.items`
  */
 export default function Faq({ title, items }) {
   return (

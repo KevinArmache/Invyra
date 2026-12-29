@@ -72,6 +72,17 @@ model RolePermission {
   @@map("role_permissions")
 }
 
+/// Réglage de la plateforme, un par ligne. Sans ligne, il garde sa valeur
+/// d'origine, écrite dans le code :
+///   "pricing"  les tarifs (Administration › Tarifs, lib/pricing/prices.js)
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@map("settings")
+}
+
 // ─── better-auth : sessions, comptes, vérifications ─────────────────────────
 
 model Session {

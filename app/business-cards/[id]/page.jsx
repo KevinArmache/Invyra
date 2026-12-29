@@ -13,27 +13,32 @@ import { cardFromQuery } from "@/lib/cards/fields";
 import { getPublicTemplate } from "@/lib/catalog/data";
 import { CATALOGS, publicTemplatePath } from "@/lib/catalog/mediums";
 import { catalogText, templateGraph, templateMetadata } from "@/lib/catalog/seo";
-import { getTranslations } from "@/lib/i18n/server";
+import { getPricedTranslations } from "@/lib/pricing/data";
 import { printTemplateImage } from "@/lib/print/config";
 import { shareImage } from "@/lib/seo";
-import { BUSINESS_CARD_QUANTITIES, SITE_URL, businessCardPrice } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const [template, i18n] = await Promise.all([getPublicTemplate(id, "card"), getTranslations()]);
+  const [template, i18n] = await Promise.all([
+    getPublicTemplate(id, "card"),
+    getPricedTranslations(),
+  ]);
   return templateMetadata("card", template, i18n, printTemplateImage(template?.config));
 }
 
-/** Offres par quantité, seulement quand les prix sont fixés (lib/site.js). */
-function offers(url) {
-  return BUSINESS_CARD_QUANTITIES.filter(businessCardPrice).map((quantity) => ({
-    "@type": "Offer",
-    url,
-    price: String(businessCardPrice(quantity)),
-    priceCurrency: "USD",
-    eligibleQuantity: { "@type": "QuantitativeValue", value: quantity },
-    seller: { "@id": `${SITE_URL}/#organization` },
-  }));
+/** Une offre par quantité, sauf celles qui sont sur devis. */
+function lotOffers(cards, url) {
+  return cards
+    .filter(({ price }) => price !== null)
+    .map(({ quantity, price }) => ({
+      "@type": "Offer",
+      url,
+      price: String(price),
+      priceCurrency: "USD",
+      eligibleQuantity: { "@type": "QuantitativeValue", value: quantity },
+      seller: { "@id": `${SITE_URL}/#organization` },
+    }));
 }
 
 /**
@@ -46,20 +51,20 @@ export default async function BusinessCardTemplatePage({ params, searchParams })
   const [template, viewer, i18n] = await Promise.all([
     getPublicTemplate(id, "card"),
     getSession(),
-    getTranslations(),
+    getPricedTranslations(),
   ]);
   if (!template) notFound();
 
-  const { t } = i18n;
+  const { t, prices } = i18n;
   const pageUrl = `${SITE_URL}${publicTemplatePath("card", id)}`;
-  const prices = offers(pageUrl);
+  const offers = lotOffers(prices.cards, pageUrl);
   const details = {
     "@type": "Product",
     image:
       printTemplateImage(template.config) ??
       `${SITE_URL}${shareImage(CATALOGS.card.page).url}`,
     brand: { "@id": `${SITE_URL}/#organization` },
-    ...(prices.length > 0 && { offers: prices }),
+    ...(offers.length > 0 && { offers }),
   };
 
   return (
@@ -80,6 +85,7 @@ export default async function BusinessCardTemplatePage({ params, searchParams })
               initialCard={cardFromQuery(query)}
               canDownloadFiles={Boolean(viewer?.permissions["stationery.files"])}
               pageUrl={pageUrl}
+              lots={prices.cards}
             />
           </Texts>
         </section>

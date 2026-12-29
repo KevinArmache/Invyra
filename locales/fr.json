@@ -109,7 +109,8 @@
       "home": "Accueil",
       "team": "Équipe",
       "contacts": "Contacts",
-      "menu": "Menu"
+      "menu": "Menu",
+      "pricing": "Tarifs"
     },
     "admin": {
       "users": "Équipe",
@@ -224,6 +225,12 @@
               "label": "Gérer l'équipe et les permissions",
               "desc": "Créer un accès, changer un rôle, suspendre un compte et régler cette page."
             }
+          },
+          "pricing": {
+            "manage": {
+              "label": "Gérer les tarifs",
+              "desc": "Changer les prix affichés sur le site et les quantités de cartes de visite."
+            }
           }
         }
       },
@@ -240,7 +247,7 @@
       "demote_editor": "Repasser éditeur",
       "renew_access": "Donner un nouvel accès",
       "promote_confirm": "Nommer {name} administrateur ?",
-      "promote_body": "Cette personne aura les mêmes droits que vous : comptes, modèles, contacts et e-mails. Elle pourra aussi modifier votre propre accès.",
+      "promote_body": "Cette personne aura les mêmes droits que vous : comptes, modèles, tarifs, contacts et e-mails. Elle pourra aussi modifier votre propre accès.",
       "reactivate_confirm": "Réactiver le compte de {name} ?",
       "reactivate_body": "Cette personne verra tous les événements de la plateforme, avec les coordonnées de leurs invités. Si c'est un client et non un membre de l'équipe, laissez le compte suspendu.",
       "delete_confirm": "Supprimer définitivement le compte de {name} ?",
@@ -293,7 +300,35 @@
       "contacts_count_one": "{count} contact",
       "contacts_count_other": "{count} contacts",
       "contacts_found_one": "{count} résultat",
-      "contacts_found_other": "{count} résultats"
+      "contacts_found_other": "{count} résultats",
+      "pricing": {
+        "title": "Tarifs",
+        "subtitle": "Les prix affichés sur le site, en dollars. Un changement s'applique dès l'enregistrement. Un prix laissé vide s'affiche « Sur devis ».",
+        "not_ready": "Les tarifs ne peuvent pas encore être enregistrés : il manque une table à la base de données (migration 019-settings.sql). En attendant, le site affiche les prix ci-dessous.",
+        "see_site": "Voir sur le site",
+        "on_request": "Affiché « Sur devis ».",
+        "digital_title": "Invitations en ligne",
+        "digital_hint": "Sur l'accueil et dans les questions fréquentes.",
+        "digital_price": "Prix par invitation",
+        "digital_example": "Pour {n} invités : {total}",
+        "print_title": "Invitations papier",
+        "print_hint": "Sur l'accueil, au catalogue, sur la page de chaque modèle et dans l'onglet Papier d'un événement.",
+        "print_price": "Prix par carte",
+        "print_example": "Pour {n} cartes : {total}",
+        "print_minimum": "Commande minimum",
+        "print_minimum_hint": "En nombre de cartes. Écrivez 1 pour ne pas en fixer.",
+        "cards_title": "Cartes de visite",
+        "cards_hint": "Un prix par quantité, le même pour tous les modèles et tous les papiers.",
+        "lot_quantity": "Nombre de cartes",
+        "lot_price": "Prix du lot",
+        "lot_price_for": "Prix du lot, {n} cartes",
+        "lot_unit": "{price} la carte",
+        "lot_add": "Ajouter une quantité",
+        "lot_remove": "Retirer la quantité {n}",
+        "lot_max": "{n} quantités au plus.",
+        "updated": "Dernière modification : {date}",
+        "saved": "Tarifs enregistrés. Le site les affiche déjà."
+      }
     },
     "access": {
       "new": "Créer un accès",
@@ -661,18 +696,21 @@
           "generic_option": "Une même carte pour tous",
           "generic_hint": "Le QR code mène au lien unique : chaque invité y inscrit son nom.",
           "generic_hint_no_link": "Sans lien unique actif, la carte n'a pas de QR code.",
-          "named_option": "Une carte au nom de chaque invité ({count} cartes)",
+          "named_option": "Une carte au nom de chaque invité ({cards})",
           "named_hint": "Chaque carte porte le nom de l'invité et son QR code personnel : réponse, itinéraire et billet en un geste.",
           "enable_link_tip": "Activez le lien unique dans l'onglet Invités pour imprimer un QR code commun sur toutes les cartes.",
-          "order_message": "Bonjour, je souhaite faire imprimer les invitations de « {event} » avec le modèle « {name} » ({format}) : {mode}, {quantity} cartes à {price}, soit {total}.",
+          "order_message": "Bonjour, je souhaite faire imprimer les invitations de « {event} » avec le modèle « {name} » ({format}) : {mode}, {cards}. {price}",
           "order_mode_generic": "une même carte pour tous",
           "order_mode_named": "une carte au nom de chaque invité",
           "quantity_label": "Nombre de cartes",
-          "quantity_line": "{quantity} cartes × {price}",
+          "quantity_line": "{cards} × {price}",
           "total_label": "Total",
-          "min_hint": "À partir de {min} cartes.",
-          "min_note": "Commande minimum de {min} cartes : les cartes en plus sont imprimées sans nom.",
-          "see_template": "Voir la page du modèle"
+          "min_hint": "À partir de {print_min} cartes.",
+          "min_note": "Commande minimum de {print_min} cartes : les cartes en plus sont imprimées sans nom.",
+          "see_template": "Voir la page du modèle",
+          "order_price": "Prix affiché : {price} la carte, soit {total}.",
+          "cards_one": "{n} carte",
+          "cards_other": "{n} cartes"
         }
       },
       "itinerary": {
@@ -1073,7 +1111,9 @@
     "zoom_in": "Zoom avant",
     "zoom_out": "Zoom arrière",
     "percent": "{n} %",
-    "error_desc": "Quelque chose n'a pas répondu de notre côté. Attendez un instant, puis réessayez."
+    "error_desc": "Quelque chose n'a pas répondu de notre côté. Attendez un instant, puis réessayez.",
+    "price_on_request": "Sur devis",
+    "price_ask": "Pouvez-vous m'indiquer le tarif ?"
   },
   "notfound": {
     "title": "Cette porte n'ouvre sur rien",
@@ -1326,8 +1366,8 @@
     "order_cta": "Commander l'impression",
     "proof_cta": "Télécharger le bon à tirer",
     "create_cta": "Créer un événement",
-    "order_note": "Enveloppe et invitation en ligne comprises, à partir de {min} cartes. Nous adaptons la carte à votre événement, vous validez le bon à tirer, puis nous imprimons et livrons.",
-    "order_message": "Bonjour Invyra, je souhaite commander l'invitation papier « {name} » ({format}, papier {paper}), à {price} la carte. {url}",
+    "order_note": "Enveloppe et invitation en ligne comprises. Commande à partir de {print_min} cartes. Nous adaptons la carte à votre événement, vous validez le bon à tirer, puis nous imprimons et livrons.",
+    "order_message": "Bonjour Invyra, je souhaite commander l'invitation papier « {name} » ({format}, papier {paper}). {price} {url}",
     "watermark": "BON À TIRER",
     "proof_filename": "bat",
     "sides": {
@@ -1411,7 +1451,8 @@
       "finishes_text": "Selon le modèle : {names}.",
       "name": "Le nom et le QR code",
       "name_text": "Chaque carte peut porter le nom de son invité. Au dos, un QR code ouvre l'invitation en ligne : réponse, itinéraire et billet d'entrée."
-    }
+    },
+    "order_price": "Prix affiché : {price} la carte."
   },
   "checkin": {
     "meta_title": "Accueil des invités",
@@ -1529,9 +1570,8 @@
     },
     "quantity_label": "Quantité",
     "price_label": "pour {quantity} cartes",
-    "price_on_request": "Sur devis",
-    "price_on_request_note": "Le tarif dépend du papier, de la quantité et des finitions. Nous vous l'envoyons sur WhatsApp dès réception de votre demande.",
-    "price_note": "Impression et coupe comprises. Le bon à tirer vous est envoyé avant impression.",
+    "price_on_request_note": "Nous vous envoyons le tarif sur WhatsApp dès réception de votre demande.",
+    "price_note": "Impression et coupe comprises, quel que soit le papier. Le bon à tirer vous est envoyé avant impression.",
     "order_cta": "Commander sur WhatsApp",
     "order_note": "Votre demande part sur WhatsApp avec vos informations. Nous vous envoyons le bon à tirer en PDF : l'impression commence après votre accord.",
     "order": {
@@ -1540,7 +1580,6 @@
       "paper": "Papier : {paper}",
       "quantity": "Quantité : {quantity} cartes",
       "price": "Prix affiché : {price}",
-      "price_ask": "Pouvez-vous m'indiquer le tarif ?",
       "no_details": "Je vous envoie mes informations dans ce message.",
       "logo_attached": "Je vous envoie mon logo dans ce message.",
       "photo_attached": "Je vous envoie ma photo dans ce message.",
@@ -1637,7 +1676,11 @@
     "guestbook_empty": "Écrivez votre message avant de le publier.",
     "guestbook_limit": "Vous avez déjà publié {max} messages, le maximum par invité.",
     "checkin_link": "Ce lien d'accueil a été remplacé. Demandez le nouveau à la personne qui vous l'a envoyé.",
-    "checkin_undone": "Cette entrée vient d'être annulée. Faites entrer l'invité à nouveau."
+    "checkin_undone": "Cette entrée vient d'être annulée. Faites entrer l'invité à nouveau.",
+    "price_amount": "Écrivez un montant entre 0,01 $ et 10 000 $, avec deux décimales au plus, ou laissez vide.",
+    "price_minimum": "Indiquez un nombre de cartes entre 1 et 5 000.",
+    "price_quantity": "Indiquez un nombre de cartes entre 10 et 100 000.",
+    "price_quantity_twice": "Cette quantité est déjà dans la liste."
   },
   "site": {
     "main": "Navigation principale",
@@ -1735,11 +1778,16 @@
       "print": "Invitation papier",
       "print_text": "Imprimée au nom de chaque invité et livrée. Enveloppe et invitation en ligne comprises.",
       "estimate": "Montant estimé",
-      "digital_total": "{n} invitations en ligne à {price}",
-      "print_total": "{n} invitations papier à {price}",
       "minimum": "Le papier se commande à partir de {n} cartes.",
       "submit": "Envoyer sur WhatsApp",
-      "message": "Bonjour Invyra,\n\nJe prépare un événement et j'aimerais une invitation.\n\nOccasion : {occasion}\nDate : {date}\nInvités : {guests}\nFormat : {format}\nMontant estimé : {total}\n\nMerci !"
+      "message": "Bonjour Invyra,\n\nJe prépare un événement et j'aimerais une invitation.\n\nOccasion : {occasion}\nDate : {date}\nInvités : {guests}\nFormat : {format}\n{amount}\n\nMerci !",
+      "at_price": "{count} à {price}",
+      "message_total": "Montant estimé : {total} ({detail})",
+      "message_ask": "Pouvez-vous m'indiquer le tarif pour {count} ?",
+      "digital_count_one": "{n} invitation en ligne",
+      "digital_count_other": "{n} invitations en ligne",
+      "print_count_one": "{n} invitation papier",
+      "print_count_other": "{n} invitations papier"
     },
     "faq": {
       "title": "Questions fréquentes",
@@ -1750,7 +1798,7 @@
         },
         {
           "q": "Combien coûte une invitation ?",
-          "a": "{digital} par invitation en ligne. {print} par invitation papier, à partir de {min} cartes : la carte au nom de l'invité, son enveloppe et son invitation en ligne sont comprises."
+          "a": "{digital_price} par invitation en ligne. {print_price} par invitation papier : la carte au nom de l'invité, son enveloppe et son invitation en ligne sont comprises. Le papier se commande à partir de {print_min} cartes. Nous confirmons le montant avec vous sur WhatsApp avant de commencer."
         },
         {
           "q": "Mes invités doivent-ils créer un compte ?",
@@ -1770,7 +1818,7 @@
         },
         {
           "q": "Faites-vous aussi des cartes de visite ?",
-          "a": "Oui. Choisissez un modèle, saisissez vos informations, ajoutez votre logo : la carte se met à jour sous vos yeux. Vous envoyez la commande sur WhatsApp, nous vous donnons le tarif et le bon à tirer, puis nous imprimons."
+          "a": "Oui. Choisissez un modèle, saisissez vos informations, ajoutez votre logo : la carte se met à jour sous vos yeux. Comptez à partir de {card_price} les {card_quantity} cartes. Vous envoyez la commande sur WhatsApp, nous confirmons le montant et vous envoyons le bon à tirer, puis nous imprimons."
         },
         {
           "q": "Mes invitations sont-elles privées ?",
@@ -1810,22 +1858,22 @@
     "print": {
       "tab": "Papier",
       "title": "Invitations papier",
-      "text": "Des cartes plates ou pliées, du papier épais, de la dorure. {price} la carte, enveloppe comprise, à partir de {min} cartes.",
+      "text": "Des cartes plates ou pliées, du papier épais, de la dorure. {print_price} la carte, enveloppe comprise. Commande à partir de {print_min} cartes.",
       "meta_title": "Invitations papier",
-      "meta_description": "Invitations papier à {price} la carte, enveloppe comprise : cartes plates ou pliées, papiers épais et dorure. Un QR code au dos ouvre l'invitation en ligne.",
+      "meta_description": "Invitations papier plates ou pliées, sur papier épais, avec dorure. {print_price} la carte, enveloppe comprise. Un QR code au dos ouvre l'invitation en ligne.",
       "empty": "Nos premières invitations papier arrivent bientôt. Écrivez-nous si vous avez déjà une idée.",
       "next": "Vous avez choisi votre carte ?",
       "next_text": "Dites-nous votre date et le nombre de cartes. Vous recevez un bon à tirer, et nous imprimons après votre accord.",
       "template_title": "{name}, invitation papier",
-      "template_description": "L'invitation papier « {name} » : ouvrez la carte, essayez les papiers, téléchargez le bon à tirer. {price} la carte, enveloppe comprise.",
+      "template_description": "L'invitation papier « {name} » : ouvrez la carte, essayez les papiers, téléchargez le bon à tirer. {print_price} la carte, enveloppe comprise.",
       "og_alt": "Des invitations en papier sur une table, à la lumière d'une bougie"
     },
     "card": {
       "tab": "Cartes de visite",
       "title": "Cartes de visite",
-      "text": "Choisissez un modèle, écrivez vos informations, ajoutez votre logo : la carte change sous vos yeux. Nous imprimons après votre accord.",
+      "text": "Choisissez un modèle, écrivez vos informations, ajoutez votre logo : la carte change sous vos yeux. Nous imprimons après votre accord. À partir de {card_price} les {card_quantity} cartes.",
       "meta_title": "Cartes de visite personnalisées",
-      "meta_description": "Cartes de visite à personnaliser en ligne : vos contacts, votre logo, et le résultat sous vos yeux. Impression sur papier épais à Kinshasa.",
+      "meta_description": "Cartes de visite à personnaliser en ligne, avec vos contacts et votre logo. Impression sur papier épais à Kinshasa. À partir de {card_price} les {card_quantity} cartes.",
       "og_alt": "Trois cartes de visite posées sur une table en bois",
       "empty": "Nos premiers modèles arrivent bientôt. Écrivez-nous pour une carte sur mesure.",
       "template_title": "{name}, carte de visite",

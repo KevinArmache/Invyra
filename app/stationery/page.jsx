@@ -6,7 +6,7 @@ import Steps from "@/components/site/Steps";
 import PaperFacts from "@/components/stationery/PaperFacts";
 import { getCatalog } from "@/lib/catalog/data";
 import { catalogMetadata, catalogText } from "@/lib/catalog/seo";
-import { getTranslations } from "@/lib/i18n/server";
+import { getPricedTranslations } from "@/lib/pricing/data";
 import { linkQrSvg } from "@/lib/qr-svg";
 import { SITE_URL } from "@/lib/site";
 
@@ -17,7 +17,7 @@ export async function generateMetadata({ searchParams }) {
   const { category } = await searchParams;
   const [catalog, i18n] = await Promise.all([
     getCatalog("print", first(category)),
-    getTranslations(),
+    getPricedTranslations(),
   ]);
   return catalogMetadata("print", catalog, i18n);
 }
@@ -27,7 +27,7 @@ export default async function StationeryPage({ searchParams }) {
   const { category } = await searchParams;
   const [catalog, i18n, qr] = await Promise.all([
     getCatalog("print", first(category)),
-    getTranslations(),
+    getPricedTranslations(),
     linkQrSvg(`${SITE_URL}/stationery`),
   ]);
   const { t } = i18n;

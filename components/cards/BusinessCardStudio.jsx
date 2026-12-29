@@ -25,15 +25,11 @@ import { publicTemplatePath } from "@/lib/catalog/mediums";
 import { formatCount } from "@/lib/i18n/config";
 import { useTranslation } from "@/lib/i18n/Context";
 import { dotted } from "@/lib/i18n/typography";
+import { formatUsd } from "@/lib/pricing/prices";
 import { mainPiece, withPhotos } from "@/lib/print/config";
 import { formatDimensions } from "@/lib/print/formats";
 import { availableFinishes } from "@/lib/print/options";
-import {
-  BUSINESS_CARD_QUANTITIES,
-  businessCardPrice,
-  formatUsd,
-  whatsappLink,
-} from "@/lib/site";
+import { whatsappLink } from "@/lib/site";
 
 /** Une valeur qui attend une pause : la carte ne se redessine pas à chaque lettre. */
 function useSettled(value, delay = 220) {
@@ -55,12 +51,15 @@ function useSettled(value, delay = 220) {
  * @param {object} [props.initialCard]  informations lues dans l'adresse
  * @param {boolean} [props.canDownloadFiles]
  * @param {string} props.pageUrl        adresse de la page, sans paramètres
+ * @param {Array<{ quantity: number, price: number|null }>} props.lots
+ *   quantités proposées et leur prix (`cards`, lib/pricing/prices.js)
  */
 export default function BusinessCardStudio({
   template,
   initialCard = null,
   canDownloadFiles = false,
   pageUrl,
+  lots,
 }) {
   const { t, locale } = useTranslation();
   const c = (key) => t(`business_cards.${key}`);
@@ -68,7 +67,7 @@ export default function BusinessCardStudio({
   const [logo, setLogo] = useState("");
   const [photo, setPhoto] = useState("");
   const [paper, setPaper] = useState(template.config.paper);
-  const [quantity, setQuantity] = useState(BUSINESS_CARD_QUANTITIES[0]);
+  const [wanted, setWanted] = useState(lots[0].quantity);
 
   const card = normalizeCard(draft);
   const empty = isEmptyCard(card);
@@ -87,7 +86,7 @@ export default function BusinessCardStudio({
   if (!format) return null;
 
   const finishes = availableFinishes(template.config.finishes);
-  const price = businessCardPrice(quantity);
+  const { quantity, price } = lots.find((lot) => lot.quantity === wanted) ?? lots[0];
   const query = cardToQuery(card);
   const orderHref = whatsappLink(
     cardOrderMessage(
@@ -96,6 +95,7 @@ export default function BusinessCardStudio({
         format,
         paper,
         quantity,
+        price,
         card,
         logo: Boolean(logo),
         photo: Boolean(photo),
@@ -157,10 +157,10 @@ export default function BusinessCardStudio({
             <Choices
               label={c("quantity_label")}
               value={quantity}
-              onChange={setQuantity}
-              options={BUSINESS_CARD_QUANTITIES.map((value) => ({
-                value,
-                label: c("quantity").replace("{n}", formatCount(value, locale)),
+              onChange={setWanted}
+              options={lots.map((lot) => ({
+                value: lot.quantity,
+                label: c("quantity").replace("{n}", formatCount(lot.quantity, locale)),
               }))}
             />
           </Field>
@@ -168,14 +168,14 @@ export default function BusinessCardStudio({
           <div className="border-t border-ink-700 pt-7">
             <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="numeral text-5xl text-ink-50">
-                {price ? formatUsd(price, locale) : c("price_on_request")}
+                {price === null ? t("common.price_on_request") : formatUsd(price, locale)}
               </span>
               <span data-numeric className="text-ink-300">
                 {c("price_label").replace("{quantity}", formatCount(quantity, locale))}
               </span>
             </p>
             <p className="mt-3 text-sm leading-relaxed text-pretty text-ink-300">
-              {c(price ? "price_note" : "price_on_request_note")}
+              {c(price === null ? "price_on_request_note" : "price_note")}
             </p>
             <Button asChild size="lg" className="mt-6 w-full">
               <a href={orderHref} target="_blank" rel="noopener noreferrer">

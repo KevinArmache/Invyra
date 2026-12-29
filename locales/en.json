@@ -109,7 +109,8 @@
       "home": "Home",
       "team": "Team",
       "contacts": "Contacts",
-      "menu": "Menu"
+      "menu": "Menu",
+      "pricing": "Prices"
     },
     "admin": {
       "users": "Team",
@@ -224,6 +225,12 @@
               "label": "Manage the team and permissions",
               "desc": "Give access, change a role, suspend an account and set this page."
             }
+          },
+          "pricing": {
+            "manage": {
+              "label": "Manage prices",
+              "desc": "Change the prices shown on the site and the business card quantities."
+            }
           }
         }
       },
@@ -240,7 +247,7 @@
       "demote_editor": "Make editor",
       "renew_access": "Renew access",
       "promote_confirm": "Make {name} an administrator?",
-      "promote_body": "This person will have the same rights as you: accounts, templates, contacts and emails. They will also be able to change your own access.",
+      "promote_body": "This person will have the same rights as you: accounts, templates, prices, contacts and emails. They will also be able to change your own access.",
       "reactivate_confirm": "Reactivate the account of {name}?",
       "reactivate_body": "This person will see every event on the platform, with their guests' contact details. If they are a client rather than a team member, leave the account suspended.",
       "delete_confirm": "Permanently delete the account of {name}?",
@@ -293,7 +300,35 @@
       "contacts_count_one": "{count} contact",
       "contacts_count_other": "{count} contacts",
       "contacts_found_one": "{count} result",
-      "contacts_found_other": "{count} results"
+      "contacts_found_other": "{count} results",
+      "pricing": {
+        "title": "Prices",
+        "subtitle": "The prices shown on the site, in dollars. A change applies as soon as you save. A price left empty shows as “On request”.",
+        "not_ready": "Prices cannot be saved yet: the database is missing a table (migration 019-settings.sql). Until then, the site shows the prices below.",
+        "see_site": "See it on the site",
+        "on_request": "Shown as “On request”.",
+        "digital_title": "Online invitations",
+        "digital_hint": "On the home page and in the frequently asked questions.",
+        "digital_price": "Price per invitation",
+        "digital_example": "For {n} guests: {total}",
+        "print_title": "Paper invitations",
+        "print_hint": "On the home page, in the catalogue, on each design's page and in the Paper tab of an event.",
+        "print_price": "Price per card",
+        "print_example": "For {n} cards: {total}",
+        "print_minimum": "Minimum order",
+        "print_minimum_hint": "In number of cards. Enter 1 for no minimum.",
+        "cards_title": "Business cards",
+        "cards_hint": "One price per quantity, the same for every design and every paper.",
+        "lot_quantity": "Number of cards",
+        "lot_price": "Price of the pack",
+        "lot_price_for": "Price of the pack, {n} cards",
+        "lot_unit": "{price} per card",
+        "lot_add": "Add a quantity",
+        "lot_remove": "Remove quantity {n}",
+        "lot_max": "{n} quantities at most.",
+        "updated": "Last changed: {date}",
+        "saved": "Prices saved. The site already shows them."
+      }
     },
     "access": {
       "new": "Give access",
@@ -661,18 +696,21 @@
           "generic_option": "The same card for everyone",
           "generic_hint": "The QR code leads to the single link: each guest writes their name there.",
           "generic_hint_no_link": "Without an active single link, the card has no QR code.",
-          "named_option": "One card per guest, with their name ({count} cards)",
+          "named_option": "One card per guest, with their name ({cards})",
           "named_hint": "Each card carries the guest's name and personal QR code: reply, directions and ticket in one scan.",
           "enable_link_tip": "Turn on the single link in the Guests tab to print a common QR code on every card.",
-          "order_message": "Hello, I would like to print the invitations for “{event}” with the “{name}” design ({format}): {mode}, {quantity} cards at {price}, {total} in total.",
+          "order_message": "Hello, I would like to print the invitations for “{event}” with the “{name}” design ({format}): {mode}, {cards}. {price}",
           "order_mode_generic": "the same card for everyone",
           "order_mode_named": "one card with each guest's name",
           "quantity_label": "Number of cards",
-          "quantity_line": "{quantity} cards × {price}",
+          "quantity_line": "{cards} × {price}",
           "total_label": "Total",
-          "min_hint": "From {min} cards.",
-          "min_note": "Minimum order of {min} cards: the extra cards are printed without a name.",
-          "see_template": "See the template page"
+          "min_hint": "From {print_min} cards.",
+          "min_note": "Minimum order of {print_min} cards: the extra cards are printed without a name.",
+          "see_template": "See the template page",
+          "order_price": "Displayed price: {price} per card, {total} in total.",
+          "cards_one": "{n} card",
+          "cards_other": "{n} cards"
         }
       },
       "itinerary": {
@@ -1073,7 +1111,9 @@
     "zoom_in": "Zoom in",
     "zoom_out": "Zoom out",
     "percent": "{n}%",
-    "error_desc": "Something did not respond on our side. Wait a moment, then try again."
+    "error_desc": "Something did not respond on our side. Wait a moment, then try again.",
+    "price_on_request": "On request",
+    "price_ask": "Could you tell me the price?"
   },
   "notfound": {
     "title": "This door leads nowhere",
@@ -1326,8 +1366,8 @@
     "order_cta": "Order printing",
     "proof_cta": "Download the proof",
     "create_cta": "Create an event",
-    "order_note": "Envelope and online invitation included, from {min} cards. We adapt the card to your event, you approve the proof, then we print and deliver.",
-    "order_message": "Hello Invyra, I would like to order the “{name}” paper invitation ({format}, {paper} paper), at {price} per card. {url}",
+    "order_note": "Envelope and online invitation included. Orders start at {print_min} cards. We adapt the card to your event, you approve the proof, then we print and deliver.",
+    "order_message": "Hello Invyra, I would like to order the “{name}” paper invitation ({format}, {paper} paper). {price} {url}",
     "watermark": "PROOF",
     "proof_filename": "proof",
     "sides": {
@@ -1411,7 +1451,8 @@
       "finishes_text": "Depending on the design: {names}.",
       "name": "The name and the QR code",
       "name_text": "Each card can carry its guest's name. On the back, a QR code opens the online invitation: reply, directions and entry ticket."
-    }
+    },
+    "order_price": "Displayed price: {price} per card."
   },
   "checkin": {
     "meta_title": "Guest check-in",
@@ -1529,9 +1570,8 @@
     },
     "quantity_label": "Quantity",
     "price_label": "for {quantity} cards",
-    "price_on_request": "On request",
-    "price_on_request_note": "The price depends on paper, quantity and finishes. We send it to you on WhatsApp as soon as we get your request.",
-    "price_note": "Printing and cutting included. You get the proof before printing.",
+    "price_on_request_note": "We send you the price on WhatsApp as soon as we get your request.",
+    "price_note": "Printing and cutting included, whatever the paper. You get the proof before printing.",
     "order_cta": "Order on WhatsApp",
     "order_note": "Your request goes out on WhatsApp with your details. We send you the proof as a PDF: printing starts once you approve it.",
     "order": {
@@ -1540,7 +1580,6 @@
       "paper": "Paper: {paper}",
       "quantity": "Quantity: {quantity} cards",
       "price": "Displayed price: {price}",
-      "price_ask": "Could you tell me the price?",
       "no_details": "I am sending my details in this message.",
       "logo_attached": "I am sending my logo in this message.",
       "photo_attached": "I am sending my photo in this message.",
@@ -1637,7 +1676,11 @@
     "guestbook_empty": "Write your message before posting it.",
     "guestbook_limit": "You have already posted {max} messages, the most each guest can leave.",
     "checkin_link": "This check-in link has been replaced. Ask the person who sent it to you for the new one.",
-    "checkin_undone": "This check-in has just been undone. Let the guest in again."
+    "checkin_undone": "This check-in has just been undone. Let the guest in again.",
+    "price_amount": "Enter an amount between $0.01 and $10,000, with two decimals at most, or leave it empty.",
+    "price_minimum": "Enter a number of cards between 1 and 5,000.",
+    "price_quantity": "Enter a number of cards between 10 and 100,000.",
+    "price_quantity_twice": "This quantity is already on the list."
   },
   "site": {
     "main": "Main navigation",
@@ -1735,11 +1778,16 @@
       "print": "Paper invitation",
       "print_text": "Printed with each guest's name and delivered. Envelope and online invitation included.",
       "estimate": "Estimated amount",
-      "digital_total": "{n} online invitations at {price}",
-      "print_total": "{n} printed invitations at {price}",
       "minimum": "Paper orders start at {n} cards.",
       "submit": "Send on WhatsApp",
-      "message": "Hello Invyra,\n\nI am planning an event and would like an invitation.\n\nOccasion: {occasion}\nDate: {date}\nGuests: {guests}\nFormat: {format}\nEstimated amount: {total}\n\nThank you!"
+      "message": "Hello Invyra,\n\nI am planning an event and would like an invitation.\n\nOccasion: {occasion}\nDate: {date}\nGuests: {guests}\nFormat: {format}\n{amount}\n\nThank you!",
+      "at_price": "{count} at {price}",
+      "message_total": "Estimated amount: {total} ({detail})",
+      "message_ask": "Could you tell me the price for {count}?",
+      "digital_count_one": "{n} online invitation",
+      "digital_count_other": "{n} online invitations",
+      "print_count_one": "{n} printed invitation",
+      "print_count_other": "{n} printed invitations"
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -1750,7 +1798,7 @@
         },
         {
           "q": "How much does an invitation cost?",
-          "a": "{digital} per online invitation. {print} per paper invitation, from {min} cards: the card with the guest's name, its envelope and the online invitation are included."
+          "a": "{digital_price} per online invitation. {print_price} per paper invitation: the card with the guest's name, its envelope and the online invitation are included. Paper orders start at {print_min} cards. We confirm the amount with you on WhatsApp before we start."
         },
         {
           "q": "Do my guests need an account?",
@@ -1770,7 +1818,7 @@
         },
         {
           "q": "Do you also make business cards?",
-          "a": "Yes. Choose a design, type your details, add your logo: the card updates as you go. You send the order on WhatsApp, we give you the price and the proof, then we print."
+          "a": "Yes. Choose a design, type your details, add your logo: the card updates as you go. Prices start at {card_price} for {card_quantity} cards. You send the order on WhatsApp, we confirm the amount and send you the proof, then we print."
         },
         {
           "q": "Are my invitations private?",
@@ -1810,22 +1858,22 @@
     "print": {
       "tab": "Paper",
       "title": "Paper invitations",
-      "text": "Flat or folded cards, heavy paper, foil. {price} per card, envelope included, from {min} cards.",
+      "text": "Flat or folded cards, heavy paper, foil. {print_price} per card, envelope included. Orders start at {print_min} cards.",
       "meta_title": "Paper invitations",
-      "meta_description": "Paper invitations at {price} per card, envelope included: flat or folded, on heavy paper, with foil. A QR code on the back opens the online invitation.",
+      "meta_description": "Flat or folded paper invitations on heavy paper, with foil. {print_price} per card, envelope included. A QR code on the back opens the online invitation.",
       "empty": "Our first paper invitations are on their way. Write to us if you already have something in mind.",
       "next": "Chosen your card?",
       "next_text": "Tell us your date and how many cards you need. You receive a proof, and we print once you approve it.",
       "template_title": "{name}, paper invitation",
-      "template_description": "The “{name}” paper invitation: open the card, try the papers, download the proof. {price} per card, envelope included.",
+      "template_description": "The “{name}” paper invitation: open the card, try the papers, download the proof. {print_price} per card, envelope included.",
       "og_alt": "Paper invitations on a table, by candlelight"
     },
     "card": {
       "tab": "Business cards",
       "title": "Business cards",
-      "text": "Choose a design, type your details, add your logo: the card changes before your eyes. We print once you approve it.",
+      "text": "Choose a design, type your details, add your logo: the card changes before your eyes. We print once you approve it. From {card_price} for {card_quantity} cards.",
       "meta_title": "Personalised business cards",
-      "meta_description": "Business cards you personalise online: your contact details, your logo, and the result before your eyes. Printed on heavy paper in Kinshasa.",
+      "meta_description": "Business cards you personalise online, with your contact details and your logo. Printed on heavy paper in Kinshasa. From {card_price} for {card_quantity} cards.",
       "og_alt": "Three business cards on a wooden table",
       "empty": "Our first designs are on their way. Write to us for a custom card.",
       "template_title": "{name}, business card",

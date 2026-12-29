@@ -13,16 +13,19 @@ import StationeryStudio from "@/components/stationery/StationeryStudio";
 import { getPublicTemplate } from "@/lib/catalog/data";
 import { CATALOGS, publicTemplatePath } from "@/lib/catalog/mediums";
 import { catalogText, templateGraph, templateMetadata } from "@/lib/catalog/seo";
-import { getTranslations } from "@/lib/i18n/server";
+import { getPricedTranslations } from "@/lib/pricing/data";
 import { printTemplateImage } from "@/lib/print/config";
 import { samplePrintEvent } from "@/lib/print/sample";
 import { linkQrSvg } from "@/lib/qr-svg";
 import { invitationOffer } from "@/lib/seo";
-import { PRINT_MIN_QUANTITY, PRINT_PRICE_USD, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const [template, i18n] = await Promise.all([getPublicTemplate(id, "print"), getTranslations()]);
+  const [template, i18n] = await Promise.all([
+    getPublicTemplate(id, "print"),
+    getPricedTranslations(),
+  ]);
   return templateMetadata("print", template, i18n, printTemplateImage(template?.config));
 }
 
@@ -32,23 +35,20 @@ export default async function StationeryTemplatePage({ params }) {
   const [template, viewer, i18n] = await Promise.all([
     getPublicTemplate(id, "print"),
     getSession(),
-    getTranslations(),
+    getPricedTranslations(),
   ]);
   if (!template) notFound();
 
-  const { t } = i18n;
+  const { t, prices } = i18n;
   const c = catalogText("print", i18n);
   const pageUrl = `${SITE_URL}${publicTemplatePath("print", id)}`;
   const image = printTemplateImage(template.config);
-  const details = {
-    ...(image && { image }),
-    offers: invitationOffer({
-      url: pageUrl,
-      price: PRINT_PRICE_USD,
-      minimum: PRINT_MIN_QUANTITY,
-      seller: { "@id": `${SITE_URL}/#organization` },
-    }),
-  };
+  const offer = invitationOffer({
+    url: pageUrl,
+    seller: { "@id": `${SITE_URL}/#organization` },
+    ...prices.print,
+  });
+  const details = { ...(image && { image }), ...(offer && { offers: offer }) };
 
   return (
     <>
@@ -74,6 +74,7 @@ export default async function StationeryTemplatePage({ params }) {
               qr={await linkQrSvg(pageUrl)}
               canCreate={Boolean(viewer?.permissions["event.create"])}
               pageUrl={pageUrl}
+              prices={prices}
             />
           </Texts>
         </section>

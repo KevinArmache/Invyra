@@ -9,6 +9,7 @@ import { getEventMemories } from "@/app/actions/memories";
 import { getStationeryChoices } from "@/lib/catalog/data";
 import { countdownTarget } from "@/lib/invitation/document";
 import { getTranslations } from "@/lib/i18n/server";
+import { getPrices } from "@/lib/pricing/data";
 import EventDetailView from "@/components/events/detail/EventDetailView";
 
 export async function generateMetadata({ params }) {
@@ -36,11 +37,12 @@ export default async function EventDetailPage({ params }) {
     getPublicLink(id),
     getEventMemories(id),
     getStationeryChoices(),
+    getPrices(),
   ]);
   reads.catch(() => {});
   const event = await getEventById(id);
   if (!event) notFound();
-  const [guests, checkIn, publicLink, memories, stationery] = await reads;
+  const [guests, checkIn, publicLink, memories, stationery, prices] = await reads;
 
   // Toute l'équipe travaille sur les mêmes événements : la fiche dit qui a
   // créé celui-ci, sauf à son créateur.
@@ -62,6 +64,7 @@ export default async function EventDetailPage({ params }) {
       publicLink={publicLink}
       memories={memories}
       stationery={stationery}
+      prices={prices}
       can={session.permissions}
     />
   );

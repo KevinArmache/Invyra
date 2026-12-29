@@ -13,7 +13,6 @@ import { downloadFile } from "@/lib/download";
 import { invitationPhotos, mainPiece, withPhotos } from "@/lib/print/config";
 import { formatDimensions } from "@/lib/print/formats";
 import { linkQrSvg } from "@/lib/qr-svg";
-import { PRINT_MIN_QUANTITY } from "@/lib/site";
 import { useTranslation } from "@/lib/i18n/Context";
 import { dotted } from "@/lib/i18n/typography";
 
@@ -31,6 +30,7 @@ const PART_SIZE = 100;
  * @param {object} [props.invitation]  invitation en ligne (ses photos sont reprises)
  * @param {object} props.publicLink    lien unique (getPublicLink)
  * @param {number} props.guestCount
+ * @param {object} props.prices        les tarifs (lib/pricing/prices.js)
  * @param {boolean} props.canDownloadFiles  fichiers HD de l'imprimeur
  */
 export default function TabStationery({
@@ -40,6 +40,7 @@ export default function TabStationery({
   catalog,
   publicLink,
   guestCount,
+  prices,
   canDownloadFiles,
 }) {
   const { t } = useTranslation();
@@ -47,7 +48,8 @@ export default function TabStationery({
   const s = (key) => t(`stationery.${key}`);
   const [selectedId, setSelectedId] = useState(catalog[0]?.id ?? null);
   const [named, setNamed] = useState(false);
-  const [copies, setCopies] = useState(String(PRINT_MIN_QUANTITY));
+  // Une carte par invité, sans descendre sous la commande minimum.
+  const [copies, setCopies] = useState(String(Math.max(guestCount, prices.print.minimum)));
   const [qr, setQr] = useState(null);
   const [downloading, setDownloading] = useState(null);
 
@@ -143,6 +145,7 @@ export default function TabStationery({
             onNamed={setNamed}
             copies={copies}
             onCopies={setCopies}
+            prices={prices}
             onProof={() => download("proof", "mode=proof")}
             downloading={downloading}
           />

@@ -3,6 +3,7 @@ import {
   ContactRound,
   House,
   LayoutTemplate,
+  Tag,
   UsersRound,
 } from "lucide-react";
 
@@ -72,6 +73,11 @@ export const NAVIGATION = [
             permission: "campaign.send",
           },
         ],
+      },
+      {
+        key: "portal.sidebar.pricing",
+        icon: Tag,
+        pages: [{ href: "/admin/pricing", permission: "pricing.manage" }],
       },
     ],
   },

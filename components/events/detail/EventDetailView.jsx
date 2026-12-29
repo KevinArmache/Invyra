@@ -71,6 +71,7 @@ function journey({ guests, linkMode, maxGuests, t }) {
  *   getPublicLink)
  * @param {object} props.memories  livre d'or et photos (voir getEventMemories)
  * @param {Array} [props.stationery]  modèles papier proposés (onglet « Papier »)
+ * @param {object} props.prices  les tarifs (lib/pricing/prices.js)
  * @param {Record<string, boolean>} props.can  droits de la personne connectée
  *   (voir lib/auth/permissions.js) : un bouton interdit n'est pas affiché
  */
@@ -83,6 +84,7 @@ export default function EventDetailView({
   publicLink,
   memories,
   stationery = [],
+  prices,
   can,
 }) {
   const { t, locale } = useTranslation();
@@ -264,6 +266,7 @@ export default function EventDetailView({
             catalog={stationery}
             publicLink={publicLink}
             guestCount={guests.length}
+            prices={prices}
             canDownloadFiles={can["stationery.files"]}
           />
         </TabsContent>

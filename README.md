@@ -80,6 +80,10 @@ JavaScript par les administrateurs.
   ont été obtenus ; recherche, export CSV, suppression d'une fiche. L'onglet
   *E-mails d'annonce* écrit à l'équipe, à une personne, ou aux contacts des
   invités choisis selon leur origine.
+- *Tarifs* : le prix d'une invitation en ligne, celui d'une invitation papier
+  avec sa commande minimum, et celui de chaque quantité de cartes de visite. Le
+  site affiche aussitôt ce qui est enregistré ; un prix laissé vide devient
+  « Sur devis ».
 - Les modèles se créent et se modifient, en code, depuis *Modèles*.
 
 ---
@@ -238,7 +242,7 @@ l'apostrophe courbe et les espaces insécables du français sont posées au
 chargement (`lib/i18n/typography.js`), pour le site, les PDF et les e-mails.
 Des faits courts à la suite (« Mariage · 12 mai ») s'assemblent avec `dotted`,
 du même fichier ; une quantité s'écrit avec `formatCount`
-(`lib/i18n/config.js`), un prix avec `formatUsd` (`lib/site.js`).
+(`lib/i18n/config.js`), un prix avec `formatUsd` (`lib/pricing/prices.js`).
 
 Les jours et les heures passent tous par `lib/invitation/dates.js`. Un jour
 d'événement est enregistré à minuit UTC et se lit en UTC ; un instant (réponse,
@@ -502,7 +506,25 @@ face, à la taille réelle, en millimètres.
   finition, pour le droit « Télécharger les fichiers pour l'imprimerie ».
 - `lib/cards/` : les champs qu'un visiteur remplit sur une carte de visite et
   sa demande WhatsApp.
-- Prix et quantité minimum : `lib/site.js`.
+
+### Tarifs
+
+Réglés dans *Administration › Tarifs* (droit « Gérer les tarifs »), ils tiennent
+sur une ligne de la table `settings` et chaque page les relit. Tant que rien
+n'est enregistré, ceux de `DEFAULT_PRICES` s'appliquent.
+
+- `lib/pricing/prices.js` : leur forme, leurs limites, et `readPrices`, qui lit
+  de la même façon la saisie, l'envoi du formulaire et la base.
+- Un prix vaut `null` quand il est sur devis, ou quand la base ne répond pas :
+  la demande WhatsApp pose alors la question, plutôt que de citer un ancien
+  prix.
+- Un texte cite un tarif par son nom : `{digital_price}`, `{print_price}`,
+  `{print_min}`, `{card_price}`, `{card_quantity}`. Donnez-lui une phrase à lui,
+  car elle n'est pas écrite quand le tarif est inconnu (`fillPrices`,
+  `lib/pricing/texts.js`).
+- Une page serveur prend `getPricedTranslations()` à la place de
+  `getTranslations()` : `t` écrit les tarifs, `prices` les donne aux composants.
+  Un composant client appelle `fillPrices(t("…"), prices, locale)`.
 
 ### Tâche planifiée
 
@@ -617,11 +639,11 @@ lib/
   email/                  Transport SMTP, socle commun, chaque e-mail
   pdf/                    Liste des invités, billet, Chrome sans interface
   media/                  Règles d'upload, préparation des photos et vidéos
-  home/                   Récit, niveaux d'affichage et prix de l'accueil
+  pricing/                Tarifs : lecture, limites, écriture dans les textes
+  home/                   Récit, niveaux d'affichage et montant estimé
   brand/                  Couleurs et lotus en JavaScript
   i18n/                   Langue, textes, typographie
-  seo.js  site.js         Métadonnées ; adresse publique, contacts, prix,
-                          limites
+  seo.js  site.js         Métadonnées ; adresse publique, contacts, limites
   refusal.js              Refus attendus d'une server action
   tickets.js  qr.js  itinerary.js  geocoding.js  prisma.js  utils.js
 locales/                  Dictionnaires fr / en (mêmes clés)
@@ -673,6 +695,7 @@ node --env-file=.env prisma/scripts/apply-sql.mjs prisma/migrations-sql/008-temp
 | `016-team-accounts.sql` | Comptes d'avant l'équipe : essai suspendu, formule activée en éditeur. Juste après le déploiement, liste des comptes vérifiée |
 | `017-contact-emails.sql` | E-mails aux contacts : origine choisie, adresses désabonnées |
 | `018-role-permissions.sql` | Droits des éditeurs réglés par l'administrateur, à appliquer avant le déploiement |
+| `019-settings.sql` | Réglages du site, dont les tarifs, à appliquer avant le déploiement |
 
 Pour une nouvelle évolution : modifiez `schema.prisma`, écrivez le fichier
 SQL suivant en le rendant rejouable, appliquez-le, puis relancez
