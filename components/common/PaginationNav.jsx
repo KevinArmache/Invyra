@@ -43,17 +43,17 @@ export default function PaginationNav({ page, pageCount, hrefFor }) {
 
   return (
     <nav
-      aria-label={t("portal.templates.pagination.label")}
-      className="mt-8 flex items-center justify-center gap-1"
+      aria-label={t("common.pagination.label")}
+      className="mt-10 flex items-center justify-center gap-1"
     >
       <Link
         href={hrefFor(page - 1)}
-        aria-label={t("portal.templates.pagination.previous")}
+        aria-label={t("common.pagination.previous")}
         aria-disabled={page <= 1}
         tabIndex={page <= 1 ? -1 : undefined}
         className={`${base} ${page <= 1 ? disabled : ""}`}
       >
-        <ChevronLeft className="h-4 w-4" />
+        <ChevronLeft aria-hidden="true" />
       </Link>
 
       {pageItems(page, pageCount).map((value, index) =>
@@ -73,7 +73,7 @@ export default function PaginationNav({ page, pageCount, hrefFor }) {
             className={`${buttonVariants({
               variant: value === page ? "outline" : "ghost",
               size: "icon",
-            })} ${value === page ? "border-gold/50 text-ink-50" : "text-ink-400"}`}
+            })} ${value === page ? "border-flame" : "text-ink-400"}`}
           >
             <span data-numeric>{value}</span>
           </Link>
@@ -82,12 +82,12 @@ export default function PaginationNav({ page, pageCount, hrefFor }) {
 
       <Link
         href={hrefFor(page + 1)}
-        aria-label={t("portal.templates.pagination.next")}
+        aria-label={t("common.pagination.next")}
         aria-disabled={page >= pageCount}
         tabIndex={page >= pageCount ? -1 : undefined}
         className={`${base} ${page >= pageCount ? disabled : ""}`}
       >
-        <ChevronRight className="h-4 w-4" />
+        <ChevronRight aria-hidden="true" />
       </Link>
     </nav>
   );

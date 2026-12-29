@@ -1,4 +1,4 @@
-import { AlertCircle } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 
 /**
  * `role="alert"` fait annoncer le message par les lecteurs d'écran dès son
@@ -11,9 +11,9 @@ export default function FormError({ message }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-2.5 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+      className="animate-appear flex items-start gap-2.5 rounded-md border border-destructive/50 bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
     >
-      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+      <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <span className="leading-relaxed">{message}</span>
     </div>
   );

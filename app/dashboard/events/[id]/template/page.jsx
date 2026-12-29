@@ -16,15 +16,10 @@ export default async function EventTemplatePage({ params }) {
   const { permissions } = await requireAuth();
   if (!permissions["event.design"]) redirect(`/dashboard/events/${id}`);
 
-  let event;
-  let templates;
-  try {
-    // La galerie est chargée en même temps que l'événement : elle n'a donc
-    // plus à afficher son propre état de chargement à l'ouverture de l'onglet.
-    [event, templates] = await Promise.all([getEventById(id), getTemplates()]);
-  } catch {
-    notFound();
-  }
+  // La galerie est chargée en même temps que l'événement : elle n'a donc plus à
+  // afficher son propre état de chargement à l'ouverture de l'onglet.
+  const [event, templates] = await Promise.all([getEventById(id), getTemplates()]);
+  if (!event) notFound();
 
   return (
     <EventTemplateEditor

@@ -4,13 +4,10 @@ import { nanoid } from "nanoid";
 
 import { prisma } from "@/lib/prisma";
 import { canAccessEvent } from "@/app/actions/auth";
+import { expectedPeople, headcount } from "@/lib/guests/people";
+import { Refusal, refusable } from "@/lib/refusal";
 import { SITE_URL } from "@/lib/site";
-import {
-  MAX_SEATS,
-  clampSeats,
-  expectedPeople,
-  parseScannedCode,
-} from "@/lib/tickets";
+import { MAX_SEATS, clampSeats, parseScannedCode } from "@/lib/tickets";
 
 /**
  * Accueil des invités le jour J.
@@ -21,7 +18,8 @@ import {
  *
  * Côté équipe, chaque action reçoit ce jeton et retrouve l'événement à chaque
  * appel : un lien régénéré cesse de fonctionner aussitôt, même sur une page
- * déjà ouverte.
+ * déjà ouverte. Un refus attendu (lien remplacé, invité retiré de la liste)
+ * revient en `{ error }`, avec sa raison (lib/refusal.js).
  */
 
 // ─── Côté hôte ──────────────────────────────────────────────────────────────
@@ -96,17 +94,17 @@ async function findEvent(token) {
 
 async function eventFor(token) {
   const event = await findEvent(token);
-  if (!event) throw new Error("Lien d'accueil invalide");
+  if (!event) throw new Refusal("checkin_link");
   return event;
 }
 
-/** Invité de l'événement, ou erreur s'il n'en fait pas partie. */
+/** Invité de l'événement, ou refus s'il n'en fait pas partie. */
 async function guestOf(event, guestId) {
   const guest = await prisma.guest.findUnique({
     where: { id: String(guestId ?? "") },
     select: GUEST_SELECT,
   });
-  if (!guest || guest.eventId !== event.id) throw new Error("Invité introuvable");
+  if (!guest || guest.eventId !== event.id) throw new Refusal("guest_gone");
   return guest;
 }
 
@@ -137,31 +135,21 @@ async function summaryOf(eventId) {
     select: GUEST_SELECT,
   });
 
-  const summary = {
-    arrivedPeople: 0,
-    expectedPeople: 0,
-    arrivedGuests: 0,
-    confirmedGuests: 0,
-    totalGuests: guests.length,
+  const inside = guests.filter((guest) => guest.checkedInAt);
+  const { expected, entered } = headcount(guests);
+
+  return {
+    summary: {
+      arrivedPeople: entered,
+      expectedPeople: expected,
+      arrivedGuests: inside.length,
+      confirmedGuests: guests.filter((guest) => guest.rsvpStatus === "confirmed").length,
+    },
+    recent: inside
+      .sort((a, b) => b.checkedInAt - a.checkedInAt)
+      .slice(0, 8)
+      .map(guestView),
   };
-  for (const guest of guests) {
-    if (guest.rsvpStatus === "confirmed") {
-      summary.confirmedGuests += 1;
-      summary.expectedPeople += expectedPeople(guest);
-    }
-    if (guest.checkedInAt) {
-      summary.arrivedGuests += 1;
-      summary.arrivedPeople += guest.checkedInCount ?? expectedPeople(guest);
-    }
-  }
-
-  const recent = guests
-    .filter((guest) => guest.checkedInAt)
-    .sort((a, b) => b.checkedInAt - a.checkedInAt)
-    .slice(0, 8)
-    .map(guestView);
-
-  return { summary, recent };
 }
 
 /**
@@ -196,22 +184,24 @@ export async function getCheckInState(token) {
  *   « unknown » : aucun invité de cet événement n'a ce code.
  */
 export async function scanTicket(token, rawCode) {
-  const event = await eventFor(token);
-  const code = parseScannedCode(rawCode);
-  if (!code) return { status: "unknown" };
+  return refusable(async () => {
+    const event = await eventFor(token);
+    const code = parseScannedCode(rawCode);
+    if (!code) return { status: "unknown" };
 
-  const guest = await prisma.guest.findUnique({
-    where: { ticketCode: code },
-    select: GUEST_SELECT,
+    const guest = await prisma.guest.findUnique({
+      where: { ticketCode: code },
+      select: GUEST_SELECT,
+    });
+    if (!guest || guest.eventId !== event.id) return { status: "unknown" };
+
+    if (guest.checkedInAt) return { status: "already", guest: guestView(guest) };
+    if (guest.rsvpStatus !== "confirmed") {
+      return { status: "not_confirmed", guest: guestView(guest) };
+    }
+
+    return checkInResult(guest);
   });
-  if (!guest || guest.eventId !== event.id) return { status: "unknown" };
-
-  if (guest.checkedInAt) return { status: "already", guest: guestView(guest) };
-  if (guest.rsvpStatus !== "confirmed") {
-    return { status: "not_confirmed", guest: guestView(guest) };
-  }
-
-  return checkInResult(guest);
 }
 
 /**
@@ -219,10 +209,11 @@ export async function scanTicket(token, rawCode) {
  * l'agent alors qu'il n'avait pas confirmé.
  */
 export async function checkInGuest(token, guestId) {
-  const event = await eventFor(token);
-  const guest = await guestOf(event, guestId);
-  if (guest.checkedInAt) return { status: "already", guest: guestView(guest) };
-  return checkInResult(guest);
+  return refusable(async () => {
+    const guest = await guestOf(await eventFor(token), guestId);
+    if (guest.checkedInAt) return { status: "already", guest: guestView(guest) };
+    return checkInResult(guest);
+  });
 }
 
 async function checkInResult(guest) {
@@ -236,29 +227,31 @@ async function checkInResult(guest) {
 
 /** Corrige le nombre de personnes entrées avec un invité. */
 export async function setCheckInCount(token, guestId, count) {
-  const event = await eventFor(token);
-  const guest = await guestOf(event, guestId);
-  if (!guest.checkedInAt) throw new Error("Cet invité n'est pas encore entré");
+  return refusable(async () => {
+    const guest = await guestOf(await eventFor(token), guestId);
+    // Son entrée a pu être annulée entre-temps, sur un autre téléphone.
+    if (!guest.checkedInAt) throw new Refusal("checkin_undone");
 
-  const updated = await prisma.guest.update({
-    where: { id: guest.id },
-    data: { checkedInCount: clampSeats(count, MAX_SEATS) },
-    select: GUEST_SELECT,
+    const updated = await prisma.guest.update({
+      where: { id: guest.id },
+      data: { checkedInCount: clampSeats(count, MAX_SEATS) },
+      select: GUEST_SELECT,
+    });
+    return { guest: guestView(updated) };
   });
-  return { guest: guestView(updated) };
 }
 
 /** Annule une entrée enregistrée par erreur. */
 export async function undoCheckIn(token, guestId) {
-  const event = await eventFor(token);
-  const guest = await guestOf(event, guestId);
-
-  const updated = await prisma.guest.update({
-    where: { id: guest.id },
-    data: { checkedInAt: null, checkedInCount: null },
-    select: GUEST_SELECT,
+  return refusable(async () => {
+    const guest = await guestOf(await eventFor(token), guestId);
+    const updated = await prisma.guest.update({
+      where: { id: guest.id },
+      data: { checkedInAt: null, checkedInCount: null },
+      select: GUEST_SELECT,
+    });
+    return { guest: guestView(updated) };
   });
-  return { guest: guestView(updated) };
 }
 
 /**
@@ -266,22 +259,24 @@ export async function undoCheckIn(token, guestId) {
  * ou dont le billet ne se scanne pas.
  */
 export async function searchCheckInGuests(token, query) {
-  const event = await eventFor(token);
-  const needle = String(query ?? "").trim().slice(0, 80);
-  if (needle.length < 2) return { guests: [] };
+  return refusable(async () => {
+    const event = await eventFor(token);
+    const needle = String(query ?? "").trim().slice(0, 80);
+    if (needle.length < 2) return { guests: [] };
 
-  const code = parseScannedCode(needle);
-  const guests = await prisma.guest.findMany({
-    where: {
-      eventId: event.id,
-      OR: [
-        { name: { contains: needle, mode: "insensitive" } },
-        ...(code ? [{ ticketCode: code }] : []),
-      ],
-    },
-    select: GUEST_SELECT,
-    orderBy: { name: "asc" },
-    take: 20,
+    const code = parseScannedCode(needle);
+    const guests = await prisma.guest.findMany({
+      where: {
+        eventId: event.id,
+        OR: [
+          { name: { contains: needle, mode: "insensitive" } },
+          ...(code ? [{ ticketCode: code }] : []),
+        ],
+      },
+      select: GUEST_SELECT,
+      orderBy: { name: "asc" },
+      take: 20,
+    });
+    return { guests: guests.map(guestView) };
   });
-  return { guests: guests.map(guestView) };
 }

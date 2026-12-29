@@ -2,33 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CheckCircle2, Loader2, Pause, Play, RotateCcw } from "lucide-react";
+import { CircleCheck, Loader2, Pause, Play, RotateCcw, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
+import { pauseCampaign, retryFailedRecipients, sendCampaignBatch } from "@/app/actions/campaign";
+import { CampaignStatus, ProgressBar } from "@/components/admin/emails/CampaignProgress";
+import { Panel, StatCard, StatGrid } from "@/components/shell/primitives";
 import { Button } from "@/components/ui/button";
-import { Panel } from "@/components/shell/primitives";
-import {
-  pauseCampaign,
-  retryFailedRecipients,
-  sendCampaignBatch,
-} from "@/app/actions/campaign";
-import {
-  CampaignProgress,
-  CampaignStatusBadge,
-} from "@/components/admin/emails/CampaignProgress";
+import { useAction } from "@/hooks/useAction";
+import { formatCount } from "@/lib/i18n/config";
 import { useTranslation } from "@/lib/i18n/Context";
 
-/** Tuile de compteur : libellé, nombre, aide facultative. */
-function Count({ label, value, hint, tone = "text-ink-50" }) {
-  return (
-    <div className="rounded-lg border border-border/60 bg-ink-800/40 px-4 py-3">
-      <p className="text-xs text-ink-400">{label}</p>
-      <p data-numeric className={`mt-1 font-display text-2xl ${tone}`}>
-        {value}
-      </p>
-      {hint && <p className="mt-0.5 text-[11px] leading-snug text-ink-400">{hint}</p>}
-    </div>
-  );
+/** Pourquoi l'envoi s'est arrêté ; les anciens envois ont gardé la phrase. */
+function stopReason(code, t) {
+  const key = `portal.campaigns.stopped.${code}`;
+  const text = t(key);
+  return text === key ? code : text;
 }
 
 /**
@@ -48,8 +37,10 @@ export default function CampaignSender({
   initialError,
   autoStart,
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const c = (key) => t(`portal.campaigns.${key}`);
   const router = useRouter();
+  const act = useAction();
 
   const [status, setStatus] = useState(initialStatus);
   const [counts, setCounts] = useState(initialCounts);
@@ -63,7 +54,6 @@ export default function CampaignSender({
   const startedRef = useRef(false);
 
   const done = counts.sent + counts.failed + counts.skipped;
-  const percent = total > 0 ? Math.round((done / total) * 100) : 0;
   const finished = status === "sent";
 
   async function run() {
@@ -73,61 +63,49 @@ export default function CampaignSender({
     setStalled(false);
     setLastError(null);
 
-    try {
-      for (;;) {
-        const result = await sendCampaignBatch(campaignId);
-        setStatus(result.status);
-        setCounts(result.counts);
-        setLastError(result.lastError);
+    for (;;) {
+      const result = await act(() => sendCampaignBatch(campaignId));
+      if (!result) break;
+      setStatus(result.status);
+      setCounts(result.counts);
+      setLastError(result.lastError);
 
-        if (result.done) {
-          toast.success(
-            t("portal.campaigns.done_toast").replace("{count}", String(result.counts.sent)),
-          );
-          break;
-        }
-        if (result.paused) break;
-        // Rien à prendre, mais pas fini : un autre onglet envoie, ou des
-        // destinataires attendent d'être repris (voir STALE_MS).
-        if (result.processed === 0) {
-          setStalled(true);
-          break;
-        }
-        if (stopRef.current) {
-          await pauseCampaign(campaignId);
-          setStatus("paused");
-          break;
-        }
+      if (result.done) {
+        toast.success(c("done"));
+        break;
       }
-    } catch (caught) {
-      toast.error(caught.message || t("common.error"));
-    } finally {
-      setRunning(false);
-      setPausing(false);
-      // L'historique des échecs, rendu par le serveur, suit l'envoi.
-      router.refresh();
+      if (result.paused) break;
+      // Rien à prendre, mais pas fini : un autre onglet envoie, ou des
+      // destinataires attendent d'être repris (voir STALE_MS).
+      if (result.processed === 0) {
+        setStalled(true);
+        break;
+      }
+      if (stopRef.current) {
+        if (await act(() => pauseCampaign(campaignId))) setStatus("paused");
+        break;
+      }
     }
+
+    setRunning(false);
+    setPausing(false);
+    // L'historique des échecs, rendu par le serveur, suit l'envoi.
+    router.refresh();
   }
 
   async function handleRetry() {
     setRetrying(true);
-    try {
-      const { count } = await retryFailedRecipients(campaignId);
-      toast.success(t("portal.campaigns.retry_done").replace("{count}", String(count)));
-      if (count > 0) {
-        setStatus("paused");
-        setCounts((current) => ({
-          ...current,
-          pending: current.pending + count,
-          failed: 0,
-        }));
-      }
-      router.refresh();
-    } catch (caught) {
-      toast.error(caught.message || t("common.error"));
-    } finally {
-      setRetrying(false);
+    const result = await act(() => retryFailedRecipients(campaignId));
+    if (result?.count > 0) {
+      setStatus("paused");
+      setCounts((current) => ({
+        ...current,
+        pending: current.pending + result.count,
+        failed: 0,
+      }));
     }
+    setRetrying(false);
+    router.refresh();
   }
 
   // Juste après le lancement (?start=1) : l'envoi démarre seul, et l'adresse
@@ -149,129 +127,103 @@ export default function CampaignSender({
   // Quitter la page pendant un lot : le navigateur demande confirmation.
   useEffect(() => {
     if (!running) return;
-    const warn = (event) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
+    const warn = (event) => event.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [running]);
 
-  const progressLabel = t("portal.campaigns.progress_label")
-    .replace("{done}", String(done))
-    .replace("{total}", String(total));
+  const progress = c("progress_label")
+    .replace("{done}", formatCount(done, locale))
+    .replace("{total}", formatCount(total, locale));
+
+  let message = null;
+  if (running) message = c("sending_now");
+  else if (finished) message = c("done");
+  else if (lastError) message = stopReason(lastError, t);
+  else if (stalled) message = c("stalled");
+  else if (done > 0) message = c("paused_msg");
+
+  const MessageIcon = running ? Loader2 : finished ? CircleCheck : lastError ? TriangleAlert : null;
+  const tone = finished ? "text-positive" : lastError && !running ? "text-caution" : "text-ink-300";
 
   return (
     <Panel
-      delay={100}
-      title={t("portal.campaigns.progress")}
-      action={<CampaignStatusBadge status={running ? "sending" : status} t={t} />}
+      title={c("progress_title")}
+      action={<CampaignStatus status={running ? "sending" : status} t={t} />}
     >
-      <div className="space-y-5 p-5">
+      <div className="grid gap-6 p-5 sm:p-6">
         <div>
-          <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
-            <span className="text-ink-300">{progressLabel}</span>
-            <span data-numeric className="font-display text-xl text-gold">
-              {percent}%
-            </span>
-          </div>
-          <CampaignProgress
+          <p data-numeric className="mb-2.5 text-ink-100">
+            {progress}
+          </p>
+          <ProgressBar
             sent={counts.sent}
             failed={counts.failed}
             skipped={counts.skipped}
             total={total}
-            label={progressLabel}
-            className="h-2"
+            label={progress}
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Count label={t("portal.campaigns.sent")} value={counts.sent} tone="text-gold" />
-          <Count
-            label={t("portal.campaigns.pending")}
-            value={counts.pending + counts.sending}
+        <StatGrid>
+          <StatCard label={c("sent")} value={formatCount(counts.sent, locale)} />
+          <StatCard label={c("pending")} value={formatCount(counts.pending + counts.sending, locale)} />
+          <StatCard label={c("failed")} value={formatCount(counts.failed, locale)} />
+          <StatCard
+            label={c("skipped")}
+            value={formatCount(counts.skipped, locale)}
+            hint={c("skipped_hint")}
           />
-          <Count
-            label={t("portal.campaigns.failed")}
-            value={counts.failed}
-            tone={counts.failed > 0 ? "text-negative" : "text-ink-50"}
-          />
-          <Count
-            label={t("portal.campaigns.skipped")}
-            value={counts.skipped}
-            hint={t("portal.campaigns.skipped_hint")}
-          />
-        </div>
+        </StatGrid>
 
         {/* État de l'envoi, annoncé aux lecteurs d'écran. */}
-        <div aria-live="polite" className="space-y-3 text-sm">
-          {running && (
-            <p className="flex items-start gap-2 text-ink-100">
-              <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-gold" />
-              <span>
-                {t("portal.campaigns.sending_now")}{" "}
-                <span className="text-ink-400">{t("portal.campaigns.keep_open")}</span>
-              </span>
-            </p>
+        <p role="status" className={`flex items-start gap-2.5 text-sm leading-relaxed ${tone}`}>
+          {MessageIcon && (
+            <MessageIcon
+              className={`mt-0.5 size-4 shrink-0 ${running ? "animate-spin text-flame" : ""}`}
+              aria-hidden="true"
+            />
           )}
+          {message}
+        </p>
 
-          {!running && finished && (
-            <p className="flex items-center gap-2 text-positive">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              {t("portal.campaigns.done")}
-            </p>
-          )}
-
-          {!running && !finished && lastError && (
-            <p className="flex items-start gap-2 rounded-lg border border-caution/30 bg-caution/10 px-3.5 py-3 text-caution">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              {lastError}
-            </p>
-          )}
-
-          {!running && !finished && stalled && (
-            <p className="text-ink-300">{t("portal.campaigns.stalled")}</p>
-          )}
-
-          {!running && !finished && !lastError && !stalled && done > 0 && (
-            <p className="text-ink-300">{t("portal.campaigns.paused_msg")}</p>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-2.5 border-t border-border/60 pt-5 sm:flex-row sm:flex-wrap">
-          {running ? (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={pausing}
-              onClick={() => {
-                stopRef.current = true;
-                setPausing(true);
-              }}
-            >
-              {pausing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Pause className="h-4 w-4" />}
-              {pausing ? t("portal.campaigns.pausing") : t("portal.campaigns.pause")}
-            </Button>
-          ) : (
-            !finished && (
-              <Button type="button" onClick={run} disabled={retrying}>
-                <Play className="h-4 w-4" />
-                {done === 0 ? t("portal.campaigns.start") : t("portal.campaigns.resume")}
+        {(!finished || counts.failed > 0) && (
+          <div className="flex flex-wrap gap-2.5">
+            {running && (
+              <Button
+                variant="outline"
+                disabled={pausing}
+                onClick={() => {
+                  stopRef.current = true;
+                  setPausing(true);
+                }}
+              >
+                {pausing ? (
+                  <Loader2 className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Pause aria-hidden="true" />
+                )}
+                {c(pausing ? "pausing" : "pause")}
               </Button>
-            )
-          )}
-
-          {!running && counts.failed > 0 && (
-            <Button type="button" variant="outline" onClick={handleRetry} disabled={retrying}>
-              {retrying ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <RotateCcw className="h-4 w-4" />
-              )}
-              {t("portal.campaigns.retry_failed")}
-            </Button>
-          )}
-        </div>
+            )}
+            {!running && !finished && (
+              <Button onClick={run} disabled={retrying}>
+                <Play aria-hidden="true" />
+                {c(done === 0 ? "start" : "resume")}
+              </Button>
+            )}
+            {!running && counts.failed > 0 && (
+              <Button variant="outline" onClick={handleRetry} disabled={retrying}>
+                {retrying ? (
+                  <Loader2 className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <RotateCcw aria-hidden="true" />
+                )}
+                {c("retry_failed")}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
     </Panel>
   );

@@ -1,138 +1,60 @@
-import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { getSession } from "@/app/actions/auth";
-import { getPublicTemplate } from "@/lib/landing/data";
-import { getTemplateVotes, publicName } from "@/lib/templates/feedback";
-import { SITE_URL } from "@/lib/site";
-import { sampleEvent } from "@/lib/landing/sample-event";
-import { getTranslations } from "@/lib/i18n/server";
-import { toEditableConfig } from "@/lib/templates/validation";
-import { templateLook } from "@/lib/templates/look";
+import JsonLd from "@/components/site/JsonLd";
 import PublicTemplateView from "@/components/templates/PublicTemplateView";
-
-/** Une seule lecture par requête, partagée entre métadonnées et page. */
-const loadTemplate = cache(getPublicTemplate);
-
-const DEFAULT_BACKGROUND = "#0a0a0a";
+import { PALETTE } from "@/lib/brand/palette";
+import { getPublicTemplate } from "@/lib/catalog/data";
+import { publicTemplatePath } from "@/lib/catalog/mediums";
+import { templateGraph, templateMetadata } from "@/lib/catalog/seo";
+import { getTranslations } from "@/lib/i18n/server";
+import { templateLook } from "@/lib/templates/look";
+import { sampleEvent } from "@/lib/templates/sample-event";
+import { toEditableConfig } from "@/lib/templates/validation";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const [template, { t }] = await Promise.all([
-    loadTemplate(id),
-    getTranslations(),
-  ]);
-  if (!template || template.medium !== "digital") {
-    return { title: t("notfound.meta_title"), robots: { index: false } };
-  }
-
-  const title = t("public_template.meta_title").replace("{name}", template.name);
-  const description = t("public_template.meta_description").replace(
-    "{name}",
-    template.name,
-  );
-  // La photo principale du modèle fait l'aperçu du lien partagé ; sans
-  // photo, l'image générale du site prend le relais.
-  const { image } = templateLook(toEditableConfig(template.config));
-
-  return {
-    title,
-    description,
-    alternates: { canonical: `/templates/${template.id}` },
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `/templates/${template.id}`,
-      ...(image && { images: [{ url: image, alt: template.name }] }),
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      ...(image && { images: [image] }),
-    },
-  };
+  const [template, i18n] = await Promise.all([getPublicTemplate(id), getTranslations()]);
+  // La photo principale du modèle fait l'aperçu du lien partagé ; sans photo,
+  // l'image du site prend le relais.
+  const digital = template?.medium === "digital" ? template : null;
+  const photo = digital && templateLook(toEditableConfig(digital.config)).image;
+  return templateMetadata("digital", digital, i18n, photo);
 }
 
 /**
- * Données structurées : le modèle et ses votes.
- */
-function structuredData(t, template, votes, locale) {
-  const url = `${SITE_URL}/templates/${template.id}`;
-  return {
-    "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    "@id": `${url}#template`,
-    url,
-    name: template.name,
-    description: t("public_template.meta_description").replace(
-      "{name}",
-      template.name,
-    ),
-    inLanguage: locale === "fr" ? "fr-FR" : "en-US",
-    isPartOf: { "@id": `${SITE_URL}/#website` },
-    interactionStatistic: [
-      {
-        "@type": "InteractionCounter",
-        interactionType: "https://schema.org/LikeAction",
-        userInteractionCount: votes.likes,
-      },
-      {
-        "@type": "InteractionCounter",
-        interactionType: "https://schema.org/DislikeAction",
-        userInteractionCount: votes.dislikes,
-      },
-    ],
-  };
-}
-
-/**
- * Page publique d'un modèle de la galerie, ouverte par un lien partagé
- * (voir ShareTemplateButton). Aucun compte n'est requis pour la voir ; il en
- * faut un pour voter. Seuls les modèles publiés ou mis en avant y sont
- * visibles (getPublicTemplate).
+ * La page d'une invitation en ligne de la galerie, celle qu'ouvre un lien
+ * partagé (voir ShareTemplateButton). Aucun compte n'est demandé. Seuls les
+ * modèles publiés ou mis en avant y sont visibles.
  */
 export default async function PublicTemplatePage({ params }) {
   const { id } = await params;
-  const [template, viewer, { t, locale }] = await Promise.all([
-    loadTemplate(id),
+  const [template, viewer, i18n] = await Promise.all([
+    getPublicTemplate(id),
     getSession(),
     getTranslations(),
   ]);
   if (!template) notFound();
-  // Une invitation papier et une carte de visite ont leur propre page, avec
-  // leur maquette.
-  if (template.medium === "print") permanentRedirect(`/stationery/${template.id}`);
-  if (template.medium === "card") permanentRedirect(`/business-cards/${template.id}`);
-  if (template.medium !== "digital") notFound();
+  // Une invitation papier et une carte de visite ont leur propre page.
+  if (template.medium !== "digital") {
+    permanentRedirect(publicTemplatePath(template.medium, template.id));
+  }
 
-  const votes = await getTemplateVotes(template.id, viewer);
+  const { t } = i18n;
   const look = templateLook(toEditableConfig(template.config));
-  // `<` échappé : une chaîne « </script> » dans un texte fermerait la balise.
-  const jsonLd = JSON.stringify(
-    structuredData(t, template, votes, locale),
-  ).replace(/</g, "\\u003c");
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd }}
-      />
+      <JsonLd graph={templateGraph("digital", template, i18n, look.image && { image: look.image })} />
       <PublicTemplateView
         template={template}
         event={sampleEvent()}
-        background={look.background ?? DEFAULT_BACKGROUND}
+        background={look.background ?? PALETTE.night900}
         categoryLabel={
-          template.category
-            ? t(`portal.templates.categories.${template.category}`)
-            : null
+          template.category ? t(`common.categories.${template.category}`) : null
         }
-        votes={votes}
-        isAuthenticated={Boolean(viewer)}
         canCreate={Boolean(viewer?.permissions["event.create"])}
-        viewerName={viewer ? publicName(viewer.name) : null}
+        t={t}
       />
     </>
   );

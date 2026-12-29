@@ -14,7 +14,8 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model EventCollaborator
- * 
+ * Plus lue ni écrite : toute l'équipe voit tous les événements, avec les
+ * droits de lib/auth/permissions.js. Gardée pour ses données.
  */
 export type EventCollaboratorModel = runtime.Types.Result.DefaultSelection<Prisma.$EventCollaboratorPayload>
 

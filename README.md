@@ -1,13 +1,13 @@
 # Invyra
 
-Plateforme de création et d'envoi d'invitations d'événement. Un éditeur de
-l'équipe choisit un modèle de la galerie, le personnalise sans code (textes,
-photos, couleurs, écran d'ouverture, musique), l'envoie par email ou WhatsApp
-avec un lien nominatif par invité, et suit les ouvertures et les réponses. L'invité qui
-confirme reçoit un billet à QR code, scanné à l'entrée le jour J ; il retrouve
-l'itinéraire sur une carte et laisse ses photos, ses vidéos et un mot dans le
-livre d'or. Les modèles eux-mêmes sont écrits en HTML, CSS et JavaScript par
-les administrateurs.
+Plateforme de création et d'envoi d'invitations d'événement. L'équipe choisit
+un modèle de la galerie, le personnalise sans code (textes, photos, couleurs,
+écran d'ouverture, musique), l'envoie par e-mail ou WhatsApp, au nom de chaque
+invité ou par un lien unique, et suit les ouvertures et les réponses. L'invité
+qui confirme reçoit un billet à QR code, scanné à l'entrée le jour J ; il
+retrouve l'itinéraire sur une carte et laisse ses photos, ses vidéos et un mot
+dans le livre d'or. Les modèles eux-mêmes sont écrits en HTML, CSS et
+JavaScript par les administrateurs.
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61dafb?logo=react)](https://react.dev/)
@@ -20,26 +20,44 @@ les administrateurs.
 
 ## Fonctionnalités
 
+**Site public**
+
+- Accueil (`/`) : la soirée d'un mariage racontée au fil du défilement, en 3D
+  ou en images fixes selon l'appareil. Le carton-réponse y calcule le prix et
+  prépare la demande, qui part sur WhatsApp.
+- Trois catalogues sur le même patron : invitations en ligne (`/templates`),
+  invitations papier (`/stationery`) et cartes de visite (`/business-cards`),
+  avec une page par modèle publié. Toutes ouvertes sans compte.
+- Une carte de visite se remplit en ligne (textes, logo, photo) et se commande
+  sur WhatsApp ; une invitation papier se feuillette et son bon à tirer se
+  télécharge.
+- Aucune inscription : les accès sont créés par l'administrateur.
+
 **Équipe** (`/dashboard`) : l'administrateur et les éditeurs, sur tous les
 événements de la plateforme
 
-- Événement avec date, heure, code vestimentaire, numéro de contact et un
-  itinéraire en plusieurs étapes placées sur une carte.
-- Galerie de modèles classés par catégorie, personnalisation sans code.
-- Invités ajoutés un par un ou importés en CSV
-  (`nom,email,téléphone,places`), avec un nombre de places par invité.
-- Envoi par email, individuel ou groupé, ou par lien WhatsApp ; suivi des
-  ouvertures et des réponses ; export PDF de la liste des invités.
-- Statistiques de l'ensemble des événements.
-- Modération des souvenirs et préparation de l'accueil du jour J.
+- Accueil : le prochain événement, ce qui reste à faire, l'activité récente et
+  les chiffres de l'ensemble (droit « Voir les statistiques »).
+- Événements : une seule liste, en cartes ou en tableau, avec recherche et
+  filtre par état. La création se fait en deux temps, l'événement puis son
+  invitation.
+- Fiche d'un événement, un onglet par sujet (`?tab=…`) : résumé, invités,
+  jour J, souvenirs, papier.
+- Invités, de deux façons qui ne se mélangent pas : une liste (un par un ou en
+  CSV, `nom,e-mail,téléphone,places`), ou un lien unique où chacun s'inscrit,
+  jusqu'à la limite fixée.
+- Envoi par e-mail, individuel ou groupé, ou par WhatsApp ; suivi des
+  ouvertures et des réponses ; export PDF de la liste, ou lien de lecture
+  seule (`/guest-list/[token]`) pour le protocole et la famille.
+- Galerie de modèles classés par occasion, personnalisation sans code.
 
 **Invité** (`/invite/[token]`, sans compte)
 
-- Invitation animée, avec écran d'ouverture et musique.
+- Invitation animée, avec écran d'ouverture et musique, téléchargeable en PDF.
 - Réponse (présent, absent, peut-être), nombre de personnes, régime
   alimentaire, mot pour les hôtes.
-- Billet d'entrée : page avec QR code, PDF au format A6, et e-mail envoyé à
-  la confirmation.
+- Billet d'entrée : page avec QR code, PDF, et e-mail envoyé à la
+  confirmation.
 - Itinéraire : carte des étapes et liens vers Google Maps, Waze ou Plans.
 - Souvenirs : livre d'or, photos et vidéos partagées avec les autres invités.
 
@@ -53,26 +71,16 @@ les administrateurs.
 
 **Administration** (`/admin`), fermée aux éditeurs sauf droit confié
 
-- Permissions : tous les droits de chaque rôle au même endroit. Ceux des
-  éditeurs s'ouvrent ou se ferment d'un clic ; au départ, un éditeur gère un
-  événement de bout en bout mais ne peut pas le supprimer.
-
-- Équipe : création des accès (mot de passe généré ou lien d'activation),
+- *Équipe* : création des accès (mot de passe généré ou lien d'activation),
   rôles, suspension, suppression. Supprimer un compte garde ses événements.
-- Ensemble des événements, avec la personne qui les a créés.
-- Contacts : e-mail et téléphone de chaque invité, avec l'événement où ils
-  ont été obtenus ; recherche, export CSV, suppression d'une fiche.
-- E-mails d'annonce aux comptes Invyra, à une personne, ou aux contacts des
+  L'onglet *Permissions* réunit tous les droits ; ceux des éditeurs s'ouvrent
+  ou se ferment d'un clic. Au départ, un éditeur gère un événement de bout en
+  bout mais ne peut pas le supprimer.
+- *Contacts* : e-mail et téléphone de chaque invité, avec l'événement où ils
+  ont été obtenus ; recherche, export CSV, suppression d'une fiche. L'onglet
+  *E-mails d'annonce* écrit à l'équipe, à une personne, ou aux contacts des
   invités choisis selon leur origine.
-- Les admins créent et modifient aussi les modèles, en code, depuis
-  *Modèles* dans l'espace connecté.
-
-**Site public**
-
-- Accueil, collection des modèles (`/templates`) et page de chaque modèle
-  publié (`/templates/[id]`), toutes ouvertes sans compte.
-- Aucune inscription : un visiteur voit les compteurs de votes, mais seule
-  l'équipe connectée vote ou utilise un modèle.
+- Les modèles se créent et se modifient, en code, depuis *Modèles*.
 
 ---
 
@@ -87,7 +95,7 @@ pnpm dev                  # http://localhost:3000
 ```
 
 `create-admin.mjs` crée le premier compte et affiche son mot de passe ; les
-suivants se créent depuis *Admin › Équipe*. Il rend aussi son accès à un
+suivants se créent depuis *Équipe*. Il rend aussi son accès à un
 administrateur seul qui a perdu son mot de passe.
 
 Sur une base existante, n'utilisez pas `db push` : appliquez les migrations
@@ -100,9 +108,14 @@ de `prisma/migrations-sql/` (voir [Base de données](#base-de-données)).
 | `DATABASE_URL` | Chaîne de connexion PostgreSQL (NeonDB) |
 | `BETTER_AUTH_SECRET` | Clé de signature des sessions, 32 caractères ou plus (`openssl rand -base64 32`) |
 | `NEXT_PUBLIC_APP_URL` | URL publique, utilisée pour les liens d'invitation, le sitemap et l'Open Graph |
-| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` | Envoi des emails (Nodemailer) ; port 465 en SSL, 587 en STARTTLS |
+| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` | Envoi des e-mails (Nodemailer) ; port 465 en SSL, 587 en STARTTLS |
 | `BLOB_READ_WRITE_TOKEN` | Store Vercel Blob **public** pour les photos, la musique et les souvenirs. Sans lui, seul le collage d'un lien d'image fonctionne |
 | `CRON_SECRET` | Facultatif. Protège la tâche planifiée `/api/cron/keepalive` |
+| `CHROME_EXECUTABLE_PATH` | Facultatif, en local. Chrome ou Edge qui imprime les PDF, s'il n'est pas à son emplacement habituel |
+
+⚠️ Avec un `.env` qui porte les accès de production, tout ce que vous lancez en
+local écrit dans les données réelles et envoie de vrais e-mails. Pour essayer
+sans risque, remplacez au moins `DATABASE_URL` et `SMTP_*`.
 
 Sur Vercel, si `NEXT_PUBLIC_APP_URL` est absente, l'URL publique retombe sur
 `VERCEL_PROJECT_PRODUCTION_URL` côté serveur (`lib/site.js`).
@@ -122,6 +135,35 @@ Concrètement, une page ne va pas chercher ses données dans un `useEffect`. Si
 vous ajoutez un écran, chargez ses données dans le composant serveur et passez
 le résultat à un enfant client.
 
+Une server action qui refuse (adresse déjà prise, limite trop basse…) ne lève
+pas une erreur : en production, Next en masque le message. Elle renvoie un code
+(`refusable` et `Refusal`, `lib/refusal.js`), traduit à l'écran par
+`useAction` (`hooks/useAction.js`) depuis les textes `errors.*`.
+
+Une panne (la base ne répond pas, le réseau coupe) ne se fait jamais passer
+pour autre chose :
+
+- Une lecture renvoie `null` pour ce qui n'existe pas et laisse remonter le
+  reste, jusqu'à l'écran d'erreur (`error.jsx` dans `app/`, `app/dashboard/` et
+  `app/admin/`) dont le bouton redemande la page au serveur.
+- Les pages de l'invité disent que le lien est bon (`Unavailable`) ; les
+  catalogues, que les modèles n'ont pas pu s'afficher. Ils restent indexés.
+- Un champ ne se vide qu'après une réussite, et une recherche distingue
+  « aucun résultat » de « pas de réponse ».
+- Une action passée à `useActionState` attrape elle-même la coupure du réseau
+  (voir `JoinExperience`), sans quoi React remplacerait toute la page.
+- `Input` et `Textarea` reprennent ce qui a été écrit avant l'arrivée du
+  JavaScript (`hooks/useEarlyTyping.js`) ; un champ écrit à la main doit le
+  faire aussi.
+- Sans réseau, `router.refresh()` remplace la page par l'écran d'erreur du
+  navigateur : un rafraîchissement automatique vérifie d'abord que le site
+  répond (voir `components/guests/SharedGuestList.jsx`).
+
+⚠️ Ne revenez pas à une version de Next antérieure à la 16.2 : sur un téléphone
+lent, React pouvait y perdre sa place pendant que la page arrivait, puis la
+redessiner en entier (erreur d'hydratation #418). Les correctifs de sécurité
+sortent d'ailleurs pour les versions récentes seulement : suivez-les.
+
 ### Authentification
 
 Gérée par [better-auth](https://better-auth.com) (`lib/auth/server.js`).
@@ -130,11 +172,12 @@ Gérée par [better-auth](https://better-auth.com) (`lib/auth/server.js`).
   valeur, dont `user` (celle que la base donne par défaut), n'ouvre rien.
 - **Permissions** : la liste des droits et ce qu'un éditeur peut faire au
   départ sont dans `lib/auth/permissions.js`. L'administrateur a toujours tous
-  les droits ; il règle ceux des éditeurs depuis *Admin › Permissions*, et
+  les droits ; il règle ceux des éditeurs depuis *Équipe › Permissions*, et
   seuls ces changements sont en base (table `role_permissions`), relus à chaque
   requête. La gestion de l'équipe ne se confie pas. Pour ajouter un droit :
   une ligne dans ce fichier, ses textes dans
-  `portal.admin.permissions.items`, puis sa vérification dans l'action.
+  `portal.admin.permissions.items`, puis sa vérification dans l'action. Le menu
+  (`components/shell/navigation.js`) ne montre que les pages permises.
 - **Pas d'inscription** : `disableSignUp` ferme aussi l'API publique. L'admin
   crée l'accès (`createAccess`, `app/actions/admin.js`) et le transmet par un
   mot de passe généré, montré une seule fois, ou par un lien
@@ -175,33 +218,72 @@ Une fois tous les comptes migrés, `legacyPassword` peut être retiré du schém
 
 ### Internationalisation
 
-Français et anglais, dictionnaires dans `locales/`.
+Français et anglais, dictionnaires dans `locales/`. Les deux fichiers ont
+exactement les mêmes clés.
 
-La langue vient du cookie `invyra_locale`, résolu **sur le serveur**
-(`lib/i18n/server.js`) : le HTML part déjà traduit et `<html lang>` est
-correct. Les composants clients lisent le même dictionnaire via le contexte,
-qui ne charge rien lui-même.
+La langue vient du cookie `invyra_locale`, sinon de celle du navigateur,
+résolue **sur le serveur** (`lib/i18n/server.js`) : le HTML part déjà traduit
+et `<html lang>` est correct.
 
 - Composant serveur : `const { t, locale } = await getTranslations()`
 - Composant client : `const { t, locale } = useTranslation()`
 
-Les deux fichiers de langue doivent avoir exactement les mêmes clés.
+Le navigateur ne reçoit pas tout le dictionnaire. Le layout racine envoie
+`BASE_TEXTS` (`common`, `errors`, `share`) ; chaque partie du site ajoute les
+siens avec `<Texts names={["portal"]}>` (`components/common/Texts.jsx`). Une
+clé qui s'affiche telle quelle à l'écran manque à cette liste, ou n'existe pas.
+
+Les textes s'écrivent comme au clavier, avec `'` et des espaces ordinaires :
+l'apostrophe courbe et les espaces insécables du français sont posées au
+chargement (`lib/i18n/typography.js`), pour le site, les PDF et les e-mails.
+Des faits courts à la suite (« Mariage · 12 mai ») s'assemblent avec `dotted`,
+du même fichier ; une quantité s'écrit avec `formatCount`
+(`lib/i18n/config.js`), un prix avec `formatUsd` (`lib/site.js`).
+
+Les jours et les heures passent tous par `lib/invitation/dates.js`. Un jour
+d'événement est enregistré à minuit UTC et se lit en UTC ; un instant (réponse,
+arrivée, envoi) se lit à l'heure de Kinshasa sur le serveur
+(`BUSINESS_TIME_ZONE`, `lib/site.js`) et à celle de l'appareil dans le
+navigateur.
 
 ### SEO
 
-- Chaque page déclare ses métadonnées (`generateMetadata`), avec une URL
-  canonique pour les pages publiques.
-- `app/opengraph-image.jsx` produit l'image de partage générale ; une page qui
-  définit son propre `openGraph` doit la reprendre explicitement (voir
-  `app/templates/page.jsx`).
-- `app/sitemap.js` liste l'accueil, la collection, les modèles publiés et la
-  connexion. `/register` redirige définitivement vers `/login`.
-- `app/robots.js` exclut `/dashboard`, `/admin`, `/api/` et `/check-in/`.
+- Chaque page déclare ses métadonnées (`generateMetadata`) ; les pages
+  publiques passent par `pageMetadata` (`lib/seo.js`) : titre, description,
+  adresse canonique, Open Graph.
+- L'image de partage vient de `public/share/` : une par catalogue et une pour
+  le reste du site (`shareImage`). La page d'un modèle en ligne montre sa
+  photo.
+- Les données structurées (organisation, questions fréquentes, collections,
+  produits, fil d'Ariane) sont écrites par `components/site/JsonLd.jsx`.
+- `app/sitemap.js` liste l'accueil, les catalogues ouverts, les modèles publiés
+  et la connexion. `/register` redirige définitivement vers `/login`.
+- `app/robots.js` exclut l'espace connecté, l'API, l'accueil des invités et les
+  listes partagées.
 - Les pages d'invitation (`/invite/…`) portent `noindex` mais restent
   ouvertes aux robots : certains réseaux lisent `robots.txt` pour construire
   l'aperçu d'un lien partagé.
-- La collection `/templates` est paginée et filtrable par catégorie
-  (`?category=…&page=…`) ; une collection vide passe en `noindex`.
+- Un catalogue se filtre par occasion (`?category=…`) ; vide, il passe en
+  `noindex`.
+
+### Page d'accueil
+
+Huit scènes, de l'enveloppe au lotus de bougies (`components/home/`). Tout le
+texte est rendu par le serveur et se lit sans la 3D ; une image fixe de la même
+scène tient sa place jusqu'à ce que la salle soit prête.
+
+- `lib/home/story.js` : le déroulé et les chiffres de la soirée, lus par la
+  page et par la salle.
+- `lib/home/level.js` : trois niveaux, choisis avant le premier affichage
+  d'après l'appareil et la connexion. `full` montre la salle en 3D, `light` les
+  images fixes sans télécharger de code 3D, `calm` les images sans mouvement.
+- `components/home/stage/` : la salle (Three.js, React Three Fiber, GSAP
+  ScrollTrigger), importée seulement au niveau `full`. Chaque objet est un
+  module `createX()` qui renvoie `{ object, update }` ; aucun rendu React
+  pendant le défilement. En développement, `window.invyraStage` donne accès à
+  la scène.
+- Les modèles 3D, leur lumière précalculée et les images fixes se refont avec
+  les scripts de `design/3d/` (voir [design/README.md](design/README.md)).
 
 ### Rendu des invitations
 
@@ -216,6 +298,12 @@ Conséquence : l'`origin` des messages venant de l'iframe vaut `"null"` et ne
 peut pas authentifier l'émetteur. Le parent compare `event.source` à la
 `contentWindow` de son iframe (voir `InvitationExperience`).
 
+Une invitation n'est montrée qu'une fois dessinée : elle signale que son
+document et ses polices sont prêts (`INVITATION_READY`), sans attendre les
+photos. Jusque-là, la page de l'invité garde la couleur du modèle, l'accueil sa
+carte ivoire (`hooks/useInvitationReady.js`), et un aperçu le lotus d'attente
+(`.preview-wait`) sur la couleur de son cadre.
+
 ### Espace invité
 
 Tout passe par le jeton de l'invitation (`Guest.invitationToken`), sans
@@ -223,19 +311,22 @@ compte :
 
 | Route | Contenu |
 |---|---|
-| `/invite/[token]` | L'invitation, et par-dessus le panneau de réponse (`RsvpDetailsSheet`) et la barre de l'invité (`GuestBar`) |
+| `/invite/[token]` | L'invitation, et par-dessus le panneau de réponse (`RsvpDetailsSheet`) et les pages de l'invité (`GuestDock`) |
+| `/invite/[token]/pdf` | L'invitation en PDF, fidèle à son modèle |
 | `/invite/[token]/ticket` | Billet d'entrée : QR code, code lisible, informations pratiques |
-| `/invite/[token]/ticket/pdf` | Le même billet en PDF A6 |
+| `/invite/[token]/ticket/pdf` | Le même billet en PDF |
 | `/invite/[token]/directions` | Itinéraire sur une carte |
 | `/invite/[token]/memories` | Livre d'or, photos et vidéos |
 
 - Seule la première page compte comme une ouverture de l'invitation.
-- Les pages secondaires reprennent le fond et la photo du modèle
+- Les pages secondaires partagent une même enveloppe, avec la photo du modèle
   (`templateLook`, `lib/templates/look.js`).
-- `GuestBar` n'apparaît qu'une fois l'écran d'ouverture passé : l'iframe
-  envoie `{ type: "INVITATION_OPENED" }` au parent. Ses boutons dépendent de
+- `GuestDock` n'apparaît qu'une fois l'écran d'ouverture passé : l'iframe
+  envoie `{ type: "INVITATION_OPENED" }` au parent. Ses liens dépendent de
   l'état de l'invité (billet si confirmé, itinéraire si l'événement a un
-  lieu, souvenirs si l'hôte les a ouverts).
+  lieu, souvenirs si l'hôte les a ouverts : `lib/invitation/guest-space.js`).
+- Avec le lien unique, l'invité s'inscrit sur `/join/[slug]` et arrive sur son
+  invitation personnelle, comme les autres.
 - Le panneau de réponse vit hors de l'iframe : il fonctionne avec tous les
   modèles, sans qu'ils aient à le prévoir.
 
@@ -254,8 +345,8 @@ réponse. Le QR code ne contient que ce code, sans adresse ni nom.
 - QR codes générés côté serveur (`lib/qr.js`) : modules sombres sur fond
   blanc quel que soit le thème, correction d'erreur « M ».
 - `Guest.seats` : places réservées par l'hôte (de 1 à 20).
-  `Guest.attendingCount` : personnes annoncées par l'invité. Les compteurs
-  d'accueil prennent la réponse de l'invité, sinon ses places.
+  `Guest.attendingCount` : personnes annoncées par l'invité. On ne compte
+  qu'avec `lib/guests/people.js` : la réponse de l'invité, sinon ses places.
 
 L'accueil (`app/actions/checkin.js`, `components/checkin/CheckInStation.jsx`) :
 
@@ -269,6 +360,9 @@ L'accueil (`app/actions/checkin.js`, `components/checkin/CheckInStation.jsx`) :
 - L'arrivée est enregistrée avec la condition `checkedInAt: null` vérifiée
   par la base : deux agents qui scannent le même billet en même temps ne la
   comptent qu'une fois.
+- Le réseau est souvent faible à la porte : le code tapé reste dans le champ
+  tant qu'il n'est pas passé, et un billet tenu devant la caméra est relu
+  toutes les deux secondes jusqu'à la réponse.
 - `qr-scanner` n'est chargé qu'à l'ouverture de la caméra.
 
 ### Répertoire des contacts
@@ -284,7 +378,7 @@ l'appeler aussi.
   (`eventId`, plus son titre et sa date copiés).
 - Une fiche par couple e-mail et numéro ; un numéro est comparé sur ses neuf
   derniers chiffres. Une coordonnée n'est jamais écrasée par une autre.
-- Un admin peut leur écrire depuis *Admin › E-mails*, selon l'événement et la
+- Un admin peut leur écrire depuis *Contacts › E-mails d'annonce*, selon l'événement et la
   façon dont ils ont été obtenus (`lib/email/contact-audience.js`). Une adresse
   ne reçoit un envoi qu'une fois. Le formulaire du lien unique l'annonce
   (`join.privacy`), et le pied de chaque e-mail nomme l'événement d'origine.
@@ -368,24 +462,47 @@ que depuis du code serveur.
 
 | Fichier | E-mail |
 |---|---|
-| `invitation-email.js` | Invitation, avec les étapes de l'itinéraire et le lien vers la carte |
+| `invitation-email.js` | Invitation, avec le programme et le lien vers la carte |
 | `ticket-email.js` | Billet d'entrée, envoyé à la confirmation |
 | `access-email.js` | Lien d'activation d'un accès de l'équipe, jamais de mot de passe |
-| `layout.js` | Socle commun : mise en page en tableaux, styles en ligne, bouton compatible Outlook |
+| `announcement-email.js` | E-mail d'annonce, avec son lien de désabonnement |
+| `event-details.js` | Quand et où, communs à l'invitation et au billet |
+| `layout.js` | Socle commun : carton ivoire, tableaux, styles en ligne, bouton compatible Outlook |
 
-Les clients mail ne comprennent ni les variables CSS ni oklch : les jetons du
-design system sont convertis en hexadécimal dans `BRAND_HEX` (`layout.js`),
-réutilisé par les PDF et l'image Open Graph. Tout ce qui vient d'un
+Les clients mail ne comprennent pas les variables CSS : les couleurs viennent
+de `lib/brand/palette.js`, comme celles des PDF. Tout ce qui vient d'un
 utilisateur est échappé par l'appelant.
 
 ### PDF
 
-Générés côté serveur avec `@react-pdf/renderer` (`lib/pdf/`) :
+Deux moteurs, selon ce qu'il faut imprimer.
 
-- `GuestListDocument.jsx` : liste des invités, depuis
-  `/dashboard/events/[id]/guests/pdf` ;
-- `TicketDocument.jsx` : billet d'un invité au format A6, depuis
-  `/invite/[token]/ticket/pdf`.
+- **`@react-pdf/renderer`** (`lib/pdf/*.jsx`) pour nos documents : la liste des
+  invités (`/dashboard/events/[id]/guests/pdf`) et le billet
+  (`/invite/[token]/ticket/pdf`). Ils portent les polices du site
+  (`lib/pdf/fonts/`, versions fixes) et retombent sur les polices standard si
+  elles manquent.
+- **Chrome sans interface** (`lib/pdf/browser.js`) pour ce qui doit être fidèle
+  à un modèle : l'invitation en PDF (`invitation-pdf.js`) et tout le papier
+  (`lib/print/render.js`). Sur Vercel, le navigateur vient de
+  `@sparticuz/chromium`. Une nouvelle route qui s'en sert s'ajoute à
+  `outputFileTracingIncludes` (`next.config.mjs`).
+
+### Papier et cartes de visite
+
+Un modèle a un support (`Template.medium`) : `digital`, `print` (invitation
+papier) ou `card` (carte de visite). Les deux derniers se dessinent face par
+face, à la taille réelle, en millimètres.
+
+- `lib/print/formats.js` : formats, fond perdu, marges ; `options.js` : papiers
+  et finitions ; `config.js` : lecture d'une configuration.
+- `lib/print/document.js` écrit une face seule pour les aperçus, ou les
+  feuilles imposées : le bon à tirer, en filigrane, ouvert à toute l'équipe et
+  sur les pages publiques ; les fichiers de l'imprimeur, avec un calque par
+  finition, pour le droit « Télécharger les fichiers pour l'imprimerie ».
+- `lib/cards/` : les champs qu'un visiteur remplit sur une carte de visite et
+  sa demande WhatsApp.
+- Prix et quantité minimum : `lib/site.js`.
 
 ### Tâche planifiée
 
@@ -396,131 +513,130 @@ minuit et fait une lecture légère pour garder la base éveillée. Si
 
 ### Système de design
 
-Les jetons sont définis dans `app/globals.css`. Trois règles :
+« Nuit de réception » : une salle la nuit, des bougies, du papier. Les jetons
+sont dans `app/globals.css`, les mêmes couleurs en JavaScript dans
+`lib/brand/palette.js` (e-mails, PDF, 3D). Quatre règles :
 
-1. Le fond est un noir chaud ; tout le neutre partage la même teinte.
-2. L'or est un accent rare : filets, état actif, un chiffre clé, le CTA
-   principal. Au-delà d'environ 5 % d'un écran, il cesse d'en être un.
-3. Les titres sont en serif éditoriale (Fraunces), l'interface en sans (Geist).
+1. La nuit (`ink-950` à `ink-500`) est la salle : nos pages, nos outils.
+2. L'ivoire est le papier : tout ce que l'invité reçoit, et rien d'autre. La
+   classe `.paper` retourne les couleurs de ce qu'elle contient.
+3. La flamme (`flame`) désigne ce qui est allumé : une action, une sélection,
+   une présence. Une seule zone éclairée par écran (`lit`).
+4. L'or vieilli (`metal`) se grave en filets, il ne s'écrit pas.
 
-L'interface est **sombre uniquement**, assumé : une variante claire crédible
-demanderait sa propre direction artistique.
+Titres en Imbue, dès 28 px (`display-1` à `display-4`) ; interface en
+Commissioner ; Pinyon Script (`script`) pour un prénom, sur un objet adressé à
+l'invité ; Geist Mono (`font-mono`) pour les codes. L'interface est sombre
+uniquement, le papier est clair.
 
-Utilitaires partagés : `.surface`, `.surface-interactive`, `.rule-gold`,
-`.eyebrow`, `.text-gold`, `.text-gold-shimmer`, `.grain`, `.spotlight`,
-`.tilt`, `.border-glow`, `.marquee`, `.skeleton`.
-
-Les primitives d'écran (`PageHeader`, `StatCard`, `Panel`, `EmptyState`,
-`StatusBadge`, `ProgressRing`, `MiniRsvpBar`) sont dans
-`components/shell/primitives.jsx`.
-
-Le logo, le favicon et les visuels des réseaux sociaux (bannières LinkedIn,
-X, YouTube, couverture Facebook, photos de profil) sont dans `public/` et
-`public/brand/`.
+- **Le lotus** (`lib/brand/lotus.js`) est la marque. Dans l'espace connecté,
+  `GuestLotus` le dessine avec un point par invité, allumé s'il vient. Une
+  place reste libre : on n'éteint jamais une bougie pour dire « absent ».
+- **Réponses** : une seule façon de les nommer et de les montrer
+  (`lib/guests/answers.js`, `components/common/Rsvp.jsx`). La couleur ne suffit
+  jamais : le mot est toujours écrit.
+- **Composants** : primitives dans `components/ui/`, pièces partagées dans
+  `components/common/` (champ, choix, tableau, lien à copier, confirmation…),
+  structure d'écran dans `components/shell/primitives.jsx` (`PageHeader`,
+  `Panel`, `EmptyState`…) et `components/site/` pour les pages publiques. Une
+  vérification avant d'en créer un évite un doublon.
+- **Logo, icônes et images de partage** : `public/`, écrits par les scripts de
+  `design/`. `public/brand/` garde l'ancien logo et ses déclinaisons pour les
+  réseaux.
 
 #### Mouvement
 
-Tout le mouvement est en CSS (`app/globals.css`) ; un seul composant client,
-`components/common/MotionRoot.jsx`, monté dans le layout racine, lui donne ce
-qu'il ne peut pas savoir seul.
+Seuls la lumière et le papier bougent, et vite : 200 ms pour un retour, 600 ms
+au plus pour une entrée. Rien n'attend une animation pour être lu.
 
-- **À l'arrivée** : `animate-rise`, `animate-fade-in`, `animate-scale-in`,
-  `animate-pop`, `animate-draw-x`, `animate-grow-x`, décalés par
-  `--rise-delay`. Ils partent au premier rendu, sans attendre le JavaScript :
-  c'est ce qu'on utilise en haut de page.
-- **Au défilement** : `data-reveal` (variantes `fade`, `scale`, `blur`, `left`,
-  `right`, cascade par `--i`). Masqué seulement si les scripts s'exécutent,
-  avec un filet de sécurité qui révèle tout après 2,5 s. Se pose sur une
-  enveloppe, jamais sur un élément qui a ses propres transitions Tailwind.
-  Un enfant marqué `data-reveal-child` attend que son bloc soit visible (le
-  paraphe de la signature du pied de page, `components/landing/Signature.jsx`).
-- **Boucles** : `data-loop` met en pause tout ce que le bloc contient quand il
-  sort de l'écran.
-- **Nombres** : `AnimatedNumber` compte de 0 à la valeur en CSS
-  (`@property --n`), utilisable dans un composant serveur.
-- `prefers-reduced-motion` coupe tout ; les scènes en boucle (héros,
-  illustrations) ont un état statique explicite.
-
-Piège connu : dans un dégradé appliqué au texte (`background-clip: text`), ne
-mettez que des `var()`. Une couleur oklch écrite en dur vaut au CSS compilé un
-repli `@supports (color: lab())` qui redéclare le raccourci `background` et
-annule le découpage au texte.
+- En CSS (`app/globals.css`) : `animate-arrive`, `animate-appear`,
+  `animate-light-up` (cascade par `--i`), `animate-grow-x`, et `data-reveal`,
+  qui suit le défilement là où le navigateur le permet.
+- GSAP ne sert qu'à l'accueil.
+- `prefers-reduced-motion` coupe tout, et la 3D ne se charge pas.
 
 ---
 
 ## Organisation
 
 Le code suit le parcours de l'application : un dossier par domaine, avec les
-mêmes noms que les routes (`events`, `templates`, `analytics`, `settings`…).
+mêmes noms que les routes (`events`, `templates`, `memories`, `settings`…).
 
 ```
 app/                      Routes uniquement (pages, layouts, API) et actions
-  actions/                Server actions : logique métier et accès DB
-                          (checkin.js, memories.js, invitation.js…)
+  actions/                Server actions : logique métier et accès à la base
+  templates/  stationery/  business-cards/   Les trois catalogues publics
   dashboard/  admin/      Espace connecté et administration
-  activate/[token]/       Choix du mot de passe d'un nouvel accès
-  templates/              Collection publique des modèles, page d'un modèle
-  invite/[token]/         Invitation, billet (+ PDF), itinéraire, souvenirs
+  login/  activate/[token]/   Connexion, choix du mot de passe
+  invite/[token]/         Invitation, billet, itinéraire, souvenirs, PDF
+  join/[slug]/            Inscription par le lien unique
+  guest-list/[token]/     Liste des invités en lecture seule
   check-in/[token]/       Accueil des invités le jour J
+  unsubscribe/            Désabonnement des e-mails d'annonce
   api/                    better-auth, envoi de fichiers, tâche planifiée
-  sitemap.js  robots.js  opengraph-image.jsx  manifest.js
+  sitemap.js  robots.js  manifest.js
 components/
   ui/                     Primitives shadcn/ui (seulement celles utilisées)
-  common/                 Partagés partout : sélecteur de langue, pagination,
-                          recherche, marque, MotionRoot, AnimatedNumber,
-                          Countdown, 404
-  dashboard/              Accueil de l'espace : bandeau, premiers pas, activité
-  shell/                  Coquille de l'espace connecté : DashboardShell,
-                          Sidebar, menus (navigation.js), primitives d'écran
-  landing/  auth/  admin/  analytics/  settings/
-  events/                 Liste, création, édition, import CSV des invités,
-                          saisie de l'itinéraire
-    detail/               Fiche d'un événement : aperçu, invités, accueil,
-                          souvenirs, modèle de l'invitation
-  templates/              Galerie, filtres par catégorie, formulaire de modèle
-  editor/                 Éditeur de modèle : éditeur visuel, éditeur de
-                          code, réglages de l'ouverture, aperçu
-  invitation/             Invitation affichée : aperçu (iframe), vignette,
-                          page de l'invité, panneau de réponse, GuestBar
+  common/                 Partagés partout : lotus, champs, choix, tableaux,
+                          liens à copier, confirmation, langue, pagination
+  site/                   Enveloppe des pages publiques et de l'invité
+  home/                   Les scènes de l'accueil ; stage/ : la salle en 3D
+  catalog/                Patron commun des trois catalogues
+  stationery/  cards/     Page d'une invitation papier, d'une carte de visite
+  shell/                  Coquille de l'espace connecté : menu, onglets,
+                          primitives d'écran
+  dashboard/  admin/  settings/  auth/
+  events/                 Liste, création, modification
+    form/                 Champs de l'événement et de l'itinéraire
+    detail/               Les onglets de la fiche d'un événement
+  templates/              Galerie de l'équipe
+  editor/                 Éditeur visuel, éditeur de code, ouverture, musique
+  invitation/             Aperçu (iframe), page de l'invité, réponse, billet
+  guests/                 Liste partagée
   checkin/                Écran de l'équipe d'accueil (scan, recherche)
   itinerary/              Carte Leaflet, recherche de lieux, vue invité
   memories/               Livre d'or, mur de photos et vidéos, visionneuse
+hooks/                    Hooks partagés (useAction, useMediaUpload…)
 lib/
   invitation/             Construction de l'invitation que voit l'invité
     document.js           Document HTML complet (point d'entrée du rendu)
     opening.js            Écran d'ouverture standard et ses réglages
-    dates.js              Jour de l'événement en toutes lettres, heures
-    fonts.js  html.js
+    dates.js              Tous les jours et toutes les heures affichés
   templates/              Modèles enregistrés en base
     config.js             Format des modèles
     validation.js         Validation avant écriture, configuration éditable
     visual-edit.js        Édition sans code (textes, images, liens, couleurs)
-    look.js               Fond, photo et accent d'un modèle (pages invité,
-                          aperçu des liens, e-mails)
-    categories.js  code-starter.js
-  auth/                   Configuration better-auth (server.js), compte
-                          connecté (session.js), accès de l'équipe (access.js)
-  email/                  Transport SMTP, socle commun, invitation, billet,
+    look.js               Fond, photo et accent d'un modèle
+  print/  cards/          Invitations papier et cartes de visite
+  catalog/                Ce que montrent les catalogues publics
+  guests/                 Réponses, personnes, import CSV, lien unique,
+                          contacts
+  events/                 État d'un événement, jours déjà pris, suivi
+  auth/                   Configuration better-auth, compte connecté, droits,
                           accès de l'équipe
-  pdf/                    Liste des invités, billet
+  email/                  Transport SMTP, socle commun, chaque e-mail
+  pdf/                    Liste des invités, billet, Chrome sans interface
   media/                  Règles d'upload, préparation des photos et vidéos
-  landing/                Données publiques et événement d'exemple de l'accueil
-  tickets.js              Codes de billet, places
-  qr.js                   QR codes (serveur uniquement)
-  itinerary.js            Étapes, validation, liens de navigation
-  geocoding.js            Recherche de lieux (Photon, navigateur uniquement)
-  site.js                 Adresse publique, contacts (email, WhatsApp), limites
-  i18n/  prisma.js  utils.js (cn)
-hooks/
+  home/                   Récit, niveaux d'affichage et prix de l'accueil
+  brand/                  Couleurs et lotus en JavaScript
+  i18n/                   Langue, textes, typographie
+  seo.js  site.js         Métadonnées ; adresse publique, contacts, prix,
+                          limites
+  refusal.js              Refus attendus d'une server action
+  tickets.js  qr.js  itinerary.js  geocoding.js  prisma.js  utils.js
 locales/                  Dictionnaires fr / en (mêmes clés)
+design/                   Scripts des images : 3D, partage, icônes
 prisma/
   schema.prisma
   generated/              Client Prisma généré (ne pas modifier)
   migrations-sql/         Migrations SQL rejouables
   scripts/                Scripts Node ponctuels (migrations, premier
-                          administrateur, restauration des modèles)
+                          administrateur, modèles)
+  templates/              Sources des modèles ajoutés par script
 public/
-  brand/                  Logos et visuels des réseaux sociaux
+  3d/  home/              Modèles et images fixes de l'accueil
+  share/                  Images de partage
+  brand/                  Ancien logo et visuels des réseaux sociaux
 ```
 
 ### Base de données
@@ -546,7 +662,12 @@ node --env-file=.env prisma/scripts/apply-sql.mjs prisma/migrations-sql/008-temp
 | `005-guestbook-photos.sql` | Livre d'or et photos des invités |
 | `006-event-photo-videos.sql` | Vidéos des invités |
 | `007-event-itinerary.sql` | Itinéraire de l'événement |
-| `008-template-feedback.sql` | J'aime / je n'aime pas sur les modèles |
+| `008-template-feedback.sql` | J'aime / je n'aime pas sur les modèles (retirés de l'interface, la table reste) |
+| `009-email-campaigns.sql` | E-mails d'annonce et consentement des comptes |
+| `010-public-link.sql` | Lien unique d'inscription |
+| `011-template-medium.sql` | Support d'un modèle : en ligne, papier, carte de visite |
+| `012-public-link-limit.sql` | Limite d'inscriptions du lien unique |
+| `013-guest-list-link.sql` | Lien de la liste des invités |
 | `014-contacts.sql` | Répertoire des contacts invités, à appliquer avant le déploiement |
 | `015-contacts-backfill.sql` | Reprise des invités existants, une seule fois, après le déploiement |
 | `016-team-accounts.sql` | Comptes d'avant l'équipe : essai suspendu, formule activée en éditeur. Juste après le déploiement, liste des comptes vérifiée |
@@ -559,11 +680,18 @@ SQL suivant en le rendant rejouable, appliquez-le, puis relancez
 
 ### Modèles d'invitation
 
-Les modèles vivent **uniquement en base** (table `templates`) : l'application
-les lit avec `getTemplates()` et aucun fichier du projet n'est propre à un
-modèle. Supprimer un modèle supprime sa ligne, rien d'autre.
+Les modèles vivent **en base** (table `templates`) : l'application les lit avec
+`getTemplates()` et aucun écran n'est propre à un modèle. Supprimer un modèle
+supprime sa ligne, rien d'autre. `prisma/templates/` garde les sources de ceux
+qui sont ajoutés par script, dont tous les modèles papier et les cartes de
+visite :
 
-Tous ont le même format, du HTML, du CSS et du JavaScript :
+```bash
+node --env-file=.env prisma/scripts/seed-code-template.mjs prisma/templates/kitenge --dry
+```
+
+Ceux des invitations en ligne ont tous le même format, du HTML, du CSS et du
+JavaScript :
 
 ```js
 { type: "code", html, css, js, opening, openingCode, fonts, music }
@@ -580,13 +708,15 @@ Tous ont le même format, du HTML, du CSS et du JavaScript :
   ne change que les textes, les images, les liens et les couleurs (contrôlé
   côté serveur par `isVisualEdit`).
 - **Partage** : un modèle publié (terminé) ou mis en avant a une page
-  publique, `/templates/[id]`, ouverte sans compte et listée dans le
-  sitemap. Le bouton de partage (accueil, page Modèles) en donne le lien ;
-  les brouillons non étoilés et les copies d'événement n'en ont jamais
-  (`getPublicTemplate`, `lib/landing/data.js`).
-- **Coups de cœur** : la collection `/templates` montre tous les modèles
-  étoilés par un admin, quel que soit leur statut (brouillon, en cours,
-  terminé), sur une seule page et sans limite (`getCollectionTemplates`).
+  publique (`/templates/[id]`, `/stationery/[id]` ou `/business-cards/[id]`
+  selon son support), ouverte sans compte et listée dans le
+  sitemap. Le bouton de partage de cette page en donne le lien ; les autres
+  brouillons et les copies d'événement n'en ont jamais (`getPublicTemplate`,
+  `lib/catalog/data.js`).
+- **Catalogue public** : il montre les modèles qu'un admin y a ajoutés
+  (`Template.featured`, l'étoile de la galerie), quel que soit leur
+  avancement. Tant qu'il n'y en a aucun, il montre ceux qui sont terminés
+  (`getCatalog`).
 
 Ce qu'un modèle peut utiliser (voir `lib/invitation/document.js`) :
 
@@ -646,8 +776,8 @@ node --env-file=.env prisma/scripts/restore-templates.mjs prisma/backups/<fichie
 - Pour changer de page juste après une Server Action, passez par
   `useLeaveAfterAction()` : enchaîner `router.push()` et `router.refresh()`
   figerait l'écran (voir `hooks/useLeaveAfterAction.js`).
-- Les confirmations destructrices passent par `AlertDialog`, jamais par
-  `confirm()`.
+- Les confirmations destructrices passent par `ConfirmDialog` ou
+  `ConfirmButton` (`components/common/`), jamais par `confirm()`.
 - Un module partagé entre client et serveur (`lib/tickets.js`,
   `lib/itinerary.js`, `lib/media/memories.js`…) reste pur : pas d'accès à la
   base ni au navigateur. Ce qui est réservé au serveur importe

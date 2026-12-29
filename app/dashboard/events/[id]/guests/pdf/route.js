@@ -1,15 +1,17 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { createElement } from "react";
 import { renderToBuffer } from "@react-pdf/renderer";
 
 import { canAccessEvent } from "@/app/actions/auth";
+import { ANSWERS, answerLabel, answerOf, countAnswers } from "@/lib/guests/answers";
+import { enteredPeople, headcount, peopleOf } from "@/lib/guests/people";
 import { getTranslations } from "@/lib/i18n/server";
-import { clockLabel } from "@/lib/invitation/dates";
+import { dotted } from "@/lib/i18n/typography";
+import { clockLabel, eventMoment, recordedDay } from "@/lib/invitation/dates";
 import { slugify } from "@/lib/pdf/filename";
+import { pdfFonts } from "@/lib/pdf/fonts";
 import GuestListDocument from "@/lib/pdf/GuestListDocument";
 import { prisma } from "@/lib/prisma";
-import { expectedPeople } from "@/lib/tickets";
+import { BUSINESS_TIME_ZONE } from "@/lib/site";
 
 /**
  * Liste des invités d'un événement en PDF, téléchargée depuis l'onglet
@@ -19,9 +21,6 @@ import { expectedPeople } from "@/lib/tickets";
  * Demande le droit « guest.export ». proxy.js ne vérifie que la présence du
  * cookie de session : l'accès se contrôle ici.
  */
-
-const RSVP_STATUSES = new Set(["confirmed", "declined", "maybe"]);
-
 export async function GET(request, { params }) {
   const { id } = await params;
   const onlyConfirmed =
@@ -31,7 +30,7 @@ export async function GET(request, { params }) {
     return new Response("Forbidden", { status: 403 });
   }
 
-  const [event, guests, { t, locale }, logo] = await Promise.all([
+  const [event, guests, { t, locale }, fonts] = await Promise.all([
     prisma.event.findUnique({
       where: { id },
       select: {
@@ -59,12 +58,10 @@ export async function GET(request, { params }) {
       },
     }),
     getTranslations(),
-    // Lotus doré sur fond transparent. Sans lui, le PDF reste valable.
-    readFile(join(process.cwd(), "public", "apple-icon.png")).catch(() => null),
+    pdfFonts(),
   ]);
   if (!event) return new Response("Not found", { status: 404 });
 
-  const intl = locale === "fr" ? "fr-FR" : "en-US";
   const rows = guests
     .map((guest) => ({
       id: guest.id,
@@ -72,116 +69,62 @@ export async function GET(request, { params }) {
       email: guest.email,
       phone: guest.phone,
       seats: guest.seats,
-      // Personnes : celles annoncées par un confirmé, sinon ses places.
-      people:
-        guest.rsvpStatus === "confirmed" ? expectedPeople(guest) : guest.seats,
+      people: peopleOf(guest),
       arrived: guest.checkedInAt
-        ? `${clockLabel(guest.checkedInAt, locale)} · ${guest.checkedInCount ?? expectedPeople(guest)}`
+        ? dotted([clockLabel(guest.checkedInAt, locale, BUSINESS_TIME_ZONE), String(enteredPeople(guest))])
         : "",
-      arrivedPeople: guest.checkedInAt
-        ? (guest.checkedInCount ?? expectedPeople(guest))
-        : 0,
-      status: RSVP_STATUSES.has(guest.rsvpStatus) ? guest.rsvpStatus : "pending",
-      notes: [guest.dietaryRestrictions, guest.notes]
-        .map((value) => value?.trim())
-        .filter(Boolean)
-        .join(" · "),
+      answer: answerOf(guest),
+      notes: dotted([guest.dietaryRestrictions?.trim(), guest.notes?.trim()]),
     }))
-    .sort((a, b) => a.name.localeCompare(b.name, intl, { sensitivity: "base" }));
+    .sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: "base" }));
 
-  // « Personnes attendues » : pour chaque confirmé, le nombre de personnes
-  // qu'il a annoncé, sinon toutes ses places. « Arrivées » : personnes
-  // entrées le jour J.
-  const summary = {
-    total: rows.length,
-    confirmed: 0,
-    declined: 0,
-    maybe: 0,
-    pending: 0,
-    expected: 0,
-    arrived: 0,
-  };
-  for (const row of rows) {
-    summary[row.status] += 1;
-    if (row.status === "confirmed") summary.expected += row.people;
-    summary.arrived += row.arrivedPeople;
-  }
-
-  // Lu en UTC : les dates d'événement sont enregistrées à minuit UTC.
-  const dateLabel = event.eventDate
-    ? new Date(event.eventDate).toLocaleDateString(intl, {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-      })
-    : null;
-  const generatedOn = new Date().toLocaleDateString(intl, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-
-  const guestsKey = "portal.events.details.guests";
-  const pdf = (key) => t(`${guestsKey}.export.pdf.${key}`);
-  const labels = {
-    title: pdf(onlyConfirmed ? "title_confirmed" : "title"),
-    contact: pdf("contact"),
-    columns: {
-      name: pdf("columns.name"),
-      email: pdf("columns.email"),
-      phone: pdf("columns.phone"),
-      status: pdf("columns.status"),
-      people: pdf("columns.people"),
-      arrived: pdf("columns.arrived"),
-      notes: pdf("columns.notes"),
-    },
-    summary: {
-      total: pdf("summary.total"),
-      confirmed: pdf("summary.confirmed"),
-      declined: pdf("summary.declined"),
-      maybe: pdf("summary.maybe"),
-      pending: pdf("summary.pending"),
-      expected: pdf("summary.expected"),
-      arrived: pdf("summary.arrived"),
-    },
-    seats: t(`${guestsKey}.seats_badge`),
-    // Mêmes libellés que les badges de la liste.
-    status: {
-      confirmed: t(`${guestsKey}.status.attending`),
-      declined: t(`${guestsKey}.status.declined`),
-      maybe: t(`${guestsKey}.status.maybe`),
-      pending: t(`${guestsKey}.status.pending`),
-    },
-    generatedOn: pdf("generated_on").replace("{date}", generatedOn),
-    page: pdf("page"),
-    empty: pdf("empty"),
-  };
+  const { expected, entered } = headcount(guests);
+  const exported = (key) => t(`portal.events.details.guests.export.${key}`);
+  const pdf = (key) => exported(`pdf.${key}`);
+  const perAnswer = (label) => Object.fromEntries(ANSWERS.map((key) => [key, label(key)]));
 
   const buffer = await renderToBuffer(
     createElement(GuestListDocument, {
       event: {
         title: event.title,
-        dateLabel: dateLabel && dateLabel[0].toUpperCase() + dateLabel.slice(1),
-        time: event.time,
+        when: eventMoment(event, locale),
         location: event.location,
         contactPhone: event.contactPhone,
       },
-      guests: onlyConfirmed
-        ? rows.filter((row) => row.status === "confirmed")
-        : rows,
-      summary,
-      labels,
-      logo,
+      guests: onlyConfirmed ? rows.filter((row) => row.answer === "confirmed") : rows,
+      summary: { ...countAnswers(guests), expected, arrived: entered },
+      fonts,
+      labels: {
+        title: pdf(onlyConfirmed ? "title_confirmed" : "title"),
+        contact: pdf("contact"),
+        columns: {
+          name: pdf("columns.name"),
+          contact: pdf("columns.contact"),
+          answer: pdf("columns.answer"),
+          people: pdf("columns.people"),
+          arrived: pdf("columns.arrived"),
+          notes: pdf("columns.notes"),
+        },
+        summary: {
+          total: pdf("summary.total"),
+          ...perAnswer((key) => t(`common.rsvp.${key}`)),
+          expected: pdf("summary.expected"),
+          arrived: pdf("summary.arrived"),
+        },
+        answers: perAnswer((key) => answerLabel(key, t)),
+        seats: t("portal.events.details.guests.seats_badge"),
+        generatedOn: pdf("generated_on").replace(
+          "{date}",
+          recordedDay(new Date(), locale, { month: "long" }),
+        ),
+        page: pdf("page"),
+        empty: pdf("empty"),
+      },
       locale,
     }),
   );
 
-  const prefix = t(
-    `${guestsKey}.export.${onlyConfirmed ? "filename_confirmed" : "filename"}`,
-  );
-  const filename = `${prefix}-${slugify(event.title)}.pdf`;
+  const filename = `${exported(onlyConfirmed ? "filename_confirmed" : "filename")}-${slugify(event.title)}.pdf`;
 
   return new Response(buffer, {
     headers: {

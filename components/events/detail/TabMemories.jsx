@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Camera, ExternalLink, Eye, EyeOff, PenLine, Trash2 } from "lucide-react";
+import { ExternalLink, Eye, EyeOff, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -11,29 +11,84 @@ import {
   setPhotoHidden,
   updateMemoriesSettings,
 } from "@/app/actions/memories";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import ConfirmButton from "@/components/common/ConfirmButton";
+import SwitchRow from "@/components/common/SwitchRow";
 import MediaThumb from "@/components/memories/MediaThumb";
 import { EmptyState, Panel } from "@/components/shell/primitives";
+import { Button } from "@/components/ui/button";
+import { useAction } from "@/hooks/useAction";
+import { useTimeZone } from "@/hooks/useTimeZone";
 import { useTranslation } from "@/lib/i18n/Context";
+import { dotted } from "@/lib/i18n/typography";
+import { momentLabel } from "@/lib/invitation/dates";
+
+/** Masquer (réversible) ou supprimer un souvenir. */
+function Moderation({ item, deleteTitle, onToggle, onDelete }) {
+  const { t } = useTranslation();
+  const k = (key) => t(`portal.events.details.memories.${key}`);
+  const toggleLabel = k(item.hidden ? "show" : "hide");
+
+  return (
+    <>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        onClick={onToggle}
+        aria-label={toggleLabel}
+        title={toggleLabel}
+      >
+        {item.hidden ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
+      </Button>
+      <ConfirmButton
+        destructive
+        title={deleteTitle}
+        description={k("delete_desc")}
+        confirmLabel={k("delete")}
+        onConfirm={onDelete}
+      >
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="hover:text-destructive"
+          aria-label={k("delete")}
+          title={k("delete")}
+        >
+          <Trash2 aria-hidden="true" />
+        </Button>
+      </ConfirmButton>
+    </>
+  );
+}
 
 /**
- * Onglet « Souvenirs » d'un événement : livre d'or, photos et vidéos
- * partagés par les invités (voir app/actions/memories.js).
- *
- * L'équipe ouvre ou ferme chaque espace, masque (l'élément disparaît pour les
- * invités, réversible) ou supprime.
+ * Une liste de souvenirs, modérée sur place : la ligne change aussitôt, et
+ * revient à son état si le serveur refuse.
+ */
+function useModeration(initial, { hide, remove }) {
+  const { t } = useTranslation();
+  const act = useAction();
+  const [items, setItems] = useState(initial);
+
+  async function toggle(item) {
+    const swap = (hidden) =>
+      setItems((list) => list.map((other) => (other.id === item.id ? { ...other, hidden } : other)));
+    swap(!item.hidden);
+    if (!(await act(() => hide(item.id, !item.hidden)))) swap(item.hidden);
+  }
+
+  async function erase(item) {
+    if (!(await act(() => remove(item.id)))) return;
+    setItems((list) => list.filter((other) => other.id !== item.id));
+    toast.success(t("portal.events.details.memories.deleted"));
+  }
+
+  return [items, toggle, erase];
+}
+
+/**
+ * Onglet « Souvenirs » : livre d'or, photos et vidéos partagés par les invités
+ * (voir app/actions/memories.js). L'équipe ouvre ou ferme chaque espace,
+ * masque ou supprime.
  *
  * @param {object} props.memories  résultat de getEventMemories
  * @param {boolean} props.canManage  droit d'ouvrir, masquer et supprimer ;
@@ -41,144 +96,76 @@ import { useTranslation } from "@/lib/i18n/Context";
  */
 export default function TabMemories({ eventId, memories, canManage }) {
   const { t, locale } = useTranslation();
+  const timeZone = useTimeZone();
   const k = (key) => t(`portal.events.details.memories.${key}`);
+  const act = useAction();
   const [settings, setSettings] = useState({
     guestbookEnabled: memories.guestbookEnabled,
     photosEnabled: memories.photosEnabled,
   });
-  const [messages, setMessages] = useState(memories.messages);
-  const [photos, setPhotos] = useState(memories.photos);
+  const [messages, toggleMessage, eraseMessage] = useModeration(memories.messages, {
+    hide: setMessageHidden,
+    remove: deleteMessage,
+  });
+  const [photos, togglePhoto, erasePhoto] = useModeration(memories.photos, {
+    hide: setPhotoHidden,
+    remove: deletePhoto,
+  });
 
-  const dateOf = (value) =>
-    new Date(value).toLocaleDateString(locale === "en" ? "en-US" : "fr-FR", {
-      day: "numeric",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-
-  /** Exécute une action ; en cas d'échec, l'état précédent est rétabli. */
-  async function run(action, rollback) {
-    try {
-      await action();
-    } catch (caught) {
-      rollback?.();
-      toast.error(caught.message || t("common.error"));
+  async function changeSetting(key, value) {
+    setSettings((current) => ({ ...current, [key]: value }));
+    if (await act(() => updateMemoriesSettings(eventId, { [key]: value }))) {
+      toast.success(k("settings_saved"));
+    } else {
+      setSettings((current) => ({ ...current, [key]: !value }));
     }
   }
 
-  function toggleSetting(key) {
-    const previous = settings;
-    const value = !settings[key];
-    setSettings({ ...settings, [key]: value });
-    run(async () => {
-      await updateMemoriesSettings(eventId, { [key]: value });
-      toast.success(k("settings_saved"));
-    }, () => setSettings(previous));
-  }
-
-  function toggleMessage(message) {
-    const previous = messages;
-    setMessages((current) =>
-      current.map((item) =>
-        item.id === message.id ? { ...item, hidden: !item.hidden } : item,
-      ),
-    );
-    run(() => setMessageHidden(message.id, !message.hidden), () => setMessages(previous));
-  }
-
-  function removeMessage(message) {
-    const previous = messages;
-    setMessages((current) => current.filter((item) => item.id !== message.id));
-    run(async () => {
-      await deleteMessage(message.id);
-      toast.success(k("deleted"));
-    }, () => setMessages(previous));
-  }
-
-  function togglePhoto(photo) {
-    const previous = photos;
-    setPhotos((current) =>
-      current.map((item) =>
-        item.id === photo.id ? { ...item, hidden: !item.hidden } : item,
-      ),
-    );
-    run(() => setPhotoHidden(photo.id, !photo.hidden), () => setPhotos(previous));
-  }
-
-  function removePhoto(photo) {
-    const previous = photos;
-    setPhotos((current) => current.filter((item) => item.id !== photo.id));
-    run(async () => {
-      await deletePhoto(photo.id);
-      toast.success(k("deleted"));
-    }, () => setPhotos(previous));
-  }
+  const dateOf = (value) => momentLabel(value, locale, timeZone);
 
   return (
-    <div className="grid gap-6">
-      <Panel title={k("title")} description={k("subtitle")}>
-        <div className="grid gap-3 p-5 sm:grid-cols-2">
-          <SwitchRow
-            id="memories-guestbook"
-            label={k("guestbook_toggle")}
-            checked={settings.guestbookEnabled}
-            onChange={() => toggleSetting("guestbookEnabled")}
-            disabled={!canManage}
-          />
-          <SwitchRow
-            id="memories-photos"
-            label={k("photos_toggle")}
-            checked={settings.photosEnabled}
-            onChange={() => toggleSetting("photosEnabled")}
-            disabled={!canManage}
-          />
+    <div className="grid gap-7">
+      <section aria-label={k("title")} className="surface">
+        <div className="grid divide-y divide-ink-700 px-5 sm:grid-cols-2 sm:divide-x sm:divide-y-0 sm:px-0">
+          {["guestbook", "photos"].map((space) => (
+            <div key={space} className="py-4 sm:px-6">
+              <SwitchRow
+                label={k(`${space}_toggle`)}
+                checked={settings[`${space}Enabled`]}
+                onToggle={() => changeSetting(`${space}Enabled`, !settings[`${space}Enabled`])}
+                disabled={!canManage}
+              />
+            </div>
+          ))}
         </div>
-        <p className="px-5 pb-5 text-xs leading-relaxed text-ink-400">{k("guest_access")}</p>
-      </Panel>
+        <p className="border-t border-ink-700 px-5 py-4 text-sm text-ink-400 sm:px-6">
+          {k("guest_access")}
+        </p>
+      </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-        <Panel title={`${k("guestbook")} (${messages.length})`} delay={100}>
+      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start">
+        <Panel title={`${k("guestbook")} (${messages.length})`}>
           {messages.length === 0 ? (
-            <EmptyState icon={PenLine} title={k("messages_empty")} />
+            <EmptyState title={k("messages_empty")} description={k("messages_hint")} />
           ) : (
-            <ul className="divide-y divide-border/60">
+            <ul className="divide-y divide-ink-700">
               {messages.map((message) => (
-                <li
-                  key={message.id}
-                  className={`flex gap-3 px-5 py-4 transition-opacity duration-300 ${
-                    message.hidden ? "opacity-55" : ""
-                  }`}
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm leading-relaxed whitespace-pre-line text-ink-100 wrap-break-word">
+                <li key={message.id} className="flex gap-3 px-5 py-5 sm:px-6">
+                  <div className={`min-w-0 flex-1 ${message.hidden ? "opacity-60" : ""}`}>
+                    <p className="leading-relaxed wrap-break-word whitespace-pre-line text-ink-100">
                       {message.message}
                     </p>
-                    <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-400">
-                      <span className="text-gold">{message.name}</span>
-                      <span data-numeric>{dateOf(message.createdAt)}</span>
-                      {message.hidden && (
-                        <span className="rounded-full border border-border bg-secondary px-2 py-0.5 text-ink-300">
-                          {k("hidden")}
-                        </span>
-                      )}
+                    <p className="mt-2.5 text-sm text-ink-400">
+                      {dotted([message.name, dateOf(message.createdAt), message.hidden && k("hidden")])}
                     </p>
                   </div>
                   {canManage && (
-                    <div className="flex shrink-0 items-start gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="text-ink-400 hover:text-gold"
-                        onClick={() => toggleMessage(message)}
-                        aria-label={message.hidden ? k("show") : k("hide")}
-                        title={message.hidden ? k("show") : k("hide")}
-                      >
-                        {message.hidden ? <Eye /> : <EyeOff />}
-                      </Button>
-                      <ConfirmDelete
-                        title={k("delete_message_confirm")}
-                        onConfirm={() => removeMessage(message)}
+                    <div className="flex shrink-0 items-start">
+                      <Moderation
+                        item={message}
+                        deleteTitle={k("delete_message_confirm")}
+                        onToggle={() => toggleMessage(message)}
+                        onDelete={() => eraseMessage(message)}
                       />
                     </div>
                   )}
@@ -188,68 +175,43 @@ export default function TabMemories({ eventId, memories, canManage }) {
           )}
         </Panel>
 
-        <Panel title={`${k("photos")} (${photos.length})`} delay={160}>
+        <Panel title={`${k("photos")} (${photos.length})`}>
           {photos.length === 0 ? (
-            <EmptyState icon={Camera} title={k("photos_empty")} />
+            <EmptyState title={k("photos_empty")} description={k("photos_hint")} />
           ) : (
-            <ul className="grid grid-cols-2 gap-2 p-4 sm:grid-cols-3 sm:gap-3 sm:p-5 xl:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-6 p-5 sm:grid-cols-3 sm:p-6">
               {photos.map((photo) => (
-                <li
-                  key={photo.id}
-                  className="group relative aspect-square overflow-hidden rounded-xl bg-ink-800"
-                >
-                  <MediaThumb
-                    item={photo}
-                    alt={`${photo.kind === "video" ? `${k("video")} ` : ""}${k("by").replace("{name}", photo.name)}`}
-                    className={`transition-opacity duration-300 ${
-                      photo.hidden ? "opacity-35" : ""
-                    }`}
-                  />
-                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-1 bg-linear-to-t from-black/80 to-transparent px-2 pt-8 pb-1.5">
-                    <span className="min-w-0 truncate pb-1 text-[11px] text-white/85">
+                <li key={photo.id} className="min-w-0">
+                  <a
+                    href={photo.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${k("open_original")}, ${k("by").replace("{name}", photo.name)}`}
+                    className="group block aspect-square overflow-hidden bg-ink-800"
+                  >
+                    <MediaThumb
+                      item={photo}
+                      className={`transition-transform duration-300 group-hover:scale-[1.03] ${
+                        photo.hidden ? "opacity-35" : ""
+                      }`}
+                    />
+                  </a>
+                  <div className="mt-2 flex items-center gap-1">
+                    <span className="min-w-0 flex-1 truncate text-sm text-ink-300">
                       {photo.hidden ? k("hidden") : photo.name}
                     </span>
-                    <span className="flex shrink-0 items-center">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        asChild
-                        className="text-white/80 hover:bg-white/10 hover:text-white"
-                      >
-                        <a
-                          href={photo.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={k("open_original")}
-                          title={k("open_original")}
-                        >
-                          <ExternalLink />
-                        </a>
-                      </Button>
-                      {canManage && (
-                        <>
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            className="text-white/80 hover:bg-white/10 hover:text-white"
-                            onClick={() => togglePhoto(photo)}
-                            aria-label={photo.hidden ? k("show") : k("hide")}
-                            title={photo.hidden ? k("show") : k("hide")}
-                          >
-                            {photo.hidden ? <Eye /> : <EyeOff />}
-                          </Button>
-                          <ConfirmDelete
-                            title={k(
-                              photo.kind === "video"
-                                ? "delete_video_confirm"
-                                : "delete_photo_confirm",
-                            )}
-                            onConfirm={() => removePhoto(photo)}
-                            className="text-white/80 hover:bg-white/10 hover:text-destructive"
-                          />
-                        </>
-                      )}
-                    </span>
+                    {canManage ? (
+                      <Moderation
+                        item={photo}
+                        deleteTitle={k(
+                          photo.kind === "video" ? "delete_video_confirm" : "delete_photo_confirm",
+                        )}
+                        onToggle={() => togglePhoto(photo)}
+                        onDelete={() => erasePhoto(photo)}
+                      />
+                    ) : (
+                      <ExternalLink className="size-4 text-ink-500" aria-hidden="true" />
+                    )}
                   </div>
                 </li>
               ))}
@@ -258,47 +220,5 @@ export default function TabMemories({ eventId, memories, canManage }) {
         </Panel>
       </div>
     </div>
-  );
-}
-
-/** Un réglage, avec son libellé et son interrupteur. */
-function SwitchRow({ id, label, checked, onChange, disabled }) {
-  return (
-    <div className="flex items-center justify-between gap-4 rounded-lg border border-border/60 bg-ink-800/30 px-4 py-3">
-      <label htmlFor={id} className="text-sm text-ink-100">
-        {label}
-      </label>
-      <Switch id={id} checked={checked} onClick={onChange} disabled={disabled} />
-    </div>
-  );
-}
-
-function ConfirmDelete({ title, onConfirm, className = "text-ink-400 hover:text-destructive" }) {
-  const { t } = useTranslation();
-  const k = (key) => t(`portal.events.details.memories.${key}`);
-
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="icon-sm" className={className} aria-label={k("delete")}>
-          <Trash2 />
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{k("delete_desc")}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={onConfirm}
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-          >
-            {k("delete")}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   );
 }

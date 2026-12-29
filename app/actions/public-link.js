@@ -18,6 +18,7 @@ import {
   publicLinkUrl,
 } from "@/lib/guests/public-link";
 import { normalizePhone, phoneKey } from "@/lib/phone";
+import { Refusal, refusable } from "@/lib/refusal";
 import {
   PUBLIC_MAX_GUESTS,
   PUBLIC_MAX_SEATS,
@@ -78,21 +79,10 @@ const LINK_SELECT = {
   guestListToken: true,
 };
 
-const LIST_MODE_MESSAGE =
-  "Cet événement a déjà une liste d'invités. Le lien unique et la liste d'invités ne se combinent pas : retirez d'abord les invités ajoutés à la main.";
-
-const LIMIT_REQUIRED_MESSAGE =
-  "Indiquez le nombre maximal d'inscriptions avant d'activer le lien unique.";
-
-const LIMIT_RANGE_MESSAGE = `Indiquez un nombre d'inscriptions entre 1 et ${PUBLIC_MAX_GUESTS.toLocaleString("fr-FR")}.`;
-
 /** La limite ne descend pas sous le nombre de personnes déjà inscrites. */
 async function assertLimitAboveJoined(eventId, limit) {
   const joined = await prisma.guest.count({ where: { eventId, source: "link" } });
-  if (limit < joined) {
-    const who = joined === 1 ? "1 personne est déjà inscrite" : `${joined} personnes sont déjà inscrites`;
-    throw new Error(`${who} : la limite ne peut pas être inférieure à ${joined}.`);
-  }
+  if (limit < joined) throw new Refusal("link_limit_joined", { count: joined });
 }
 
 /**
@@ -108,12 +98,12 @@ async function assertCanOpen(eventId, current, maxGuests) {
   const listed = await prisma.guest.count({
     where: { eventId, source: { not: "link" } },
   });
-  if (listed > 0) throw new Error(LIST_MODE_MESSAGE);
+  if (listed > 0) throw new Refusal("link_list_mode");
 
   const keep = maxGuests === undefined || maxGuests === null || maxGuests === "";
   const limit = keep ? current.publicMaxGuests : parseGuestLimit(maxGuests);
-  if (!keep && !limit) throw new Error(LIMIT_RANGE_MESSAGE);
-  if (!limit) throw new Error(LIMIT_REQUIRED_MESSAGE);
+  if (!keep && !limit) throw new Refusal("link_limit_range", { max: PUBLIC_MAX_GUESTS });
+  if (!limit) throw new Refusal("link_limit_required");
   await assertLimitAboveJoined(eventId, limit);
   return limit;
 }
@@ -144,43 +134,47 @@ export async function getPublicLink(eventId) {
  *   l'activation ; obligatoire tant qu'aucune n'est enregistrée
  */
 export async function setPublicLinkEnabled(eventId, enabled, maxGuests) {
-  await assertCanManage(eventId);
-  const current = await prisma.event.findUnique({
-    where: { id: eventId },
-    select: LINK_SELECT,
-  });
-  if (!current) throw new Error("Événement introuvable");
+  return refusable(async () => {
+    await assertCanManage(eventId);
+    const current = await prisma.event.findUnique({
+      where: { id: eventId },
+      select: LINK_SELECT,
+    });
+    if (!current) throw new Error("Événement introuvable");
 
-  const limit = enabled ? await assertCanOpen(eventId, current, maxGuests) : null;
+    const limit = enabled ? await assertCanOpen(eventId, current, maxGuests) : null;
 
-  const event = await prisma.event.update({
-    where: { id: eventId },
-    data: {
-      publicLinkEnabled: Boolean(enabled),
-      ...(enabled && { publicMaxGuests: limit }),
-      ...(enabled && !current.publicToken && { publicToken: newPublicToken(current.title) }),
-    },
-    select: LINK_SELECT,
+    const event = await prisma.event.update({
+      where: { id: eventId },
+      data: {
+        publicLinkEnabled: Boolean(enabled),
+        ...(enabled && { publicMaxGuests: limit }),
+        ...(enabled && !current.publicToken && { publicToken: newPublicToken(current.title) }),
+      },
+      select: LINK_SELECT,
+    });
+    return linkView(event);
   });
-  return linkView(event);
 }
 
 /** Remplace le lien : l'ancien cesse de fonctionner aussitôt. */
 export async function regeneratePublicLink(eventId) {
-  await assertCanManage(eventId);
-  const current = await prisma.event.findUnique({
-    where: { id: eventId },
-    select: LINK_SELECT,
-  });
-  if (!current) throw new Error("Événement introuvable");
-  await assertCanOpen(eventId, current);
+  return refusable(async () => {
+    await assertCanManage(eventId);
+    const current = await prisma.event.findUnique({
+      where: { id: eventId },
+      select: LINK_SELECT,
+    });
+    if (!current) throw new Error("Événement introuvable");
+    await assertCanOpen(eventId, current);
 
-  const event = await prisma.event.update({
-    where: { id: eventId },
-    data: { publicToken: newPublicToken(current.title), publicLinkEnabled: true },
-    select: LINK_SELECT,
+    const event = await prisma.event.update({
+      where: { id: eventId },
+      data: { publicToken: newPublicToken(current.title), publicLinkEnabled: true },
+      select: LINK_SELECT,
+    });
+    return linkView(event);
   });
-  return linkView(event);
 }
 
 /**
@@ -189,23 +183,25 @@ export async function regeneratePublicLink(eventId) {
  * réglage absent reste tel quel.
  */
 export async function updatePublicLinkSettings(eventId, { maxSeats, maxGuests } = {}) {
-  await assertCanManage(eventId);
+  return refusable(async () => {
+    await assertCanManage(eventId);
 
-  const data = {};
-  if (maxSeats !== undefined) data.publicMaxSeats = clampSeats(maxSeats, PUBLIC_MAX_SEATS);
-  if (maxGuests !== undefined) {
-    const limit = parseGuestLimit(maxGuests);
-    if (!limit) throw new Error(LIMIT_RANGE_MESSAGE);
-    await assertLimitAboveJoined(eventId, limit);
-    data.publicMaxGuests = limit;
-  }
+    const data = {};
+    if (maxSeats !== undefined) data.publicMaxSeats = clampSeats(maxSeats, PUBLIC_MAX_SEATS);
+    if (maxGuests !== undefined) {
+      const limit = parseGuestLimit(maxGuests);
+      if (!limit) throw new Refusal("link_limit_range", { max: PUBLIC_MAX_GUESTS });
+      await assertLimitAboveJoined(eventId, limit);
+      data.publicMaxGuests = limit;
+    }
 
-  const event = await prisma.event.update({
-    where: { id: eventId },
-    data,
-    select: LINK_SELECT,
+    const event = await prisma.event.update({
+      where: { id: eventId },
+      data,
+      select: LINK_SELECT,
+    });
+    return linkView(event);
   });
-  return linkView(event);
 }
 
 /**

@@ -5,101 +5,75 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { changePassword } from "@/app/actions/auth";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useTranslation } from "@/lib/i18n/Context";
 import FormError from "@/components/auth/FormError";
+import PasswordInput from "@/components/auth/PasswordInput";
+import Field from "@/components/common/Field";
+import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/lib/i18n/Context";
+import { refusalText } from "@/lib/refusal";
 
 const MIN_LENGTH = 8;
 
+/**
+ * Changement de mot de passe. Le nouveau se relit avec l'œil du champ : il ne
+ * se tape donc qu'une fois.
+ */
 export default function PasswordForm() {
   const { t } = useTranslation();
+  const s = (key) => t(`settings.${key}`);
   const formRef = useRef(null);
   const [error, setError] = useState("");
   const [isPending, setIsPending] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
+    const data = new FormData(event.currentTarget);
     setError("");
-
-    const formData = new FormData(event.currentTarget);
-    const next = formData.get("newPassword");
-
-    if (next !== formData.get("confirmPassword")) {
-      setError(t("settings.password_mismatch"));
-      return;
-    }
-    if (next.length < MIN_LENGTH) {
-      setError(t("settings.password_length"));
-      return;
-    }
-
     setIsPending(true);
-
     try {
-      await changePassword(formData.get("currentPassword"), next);
-      toast.success(t("settings.password_success"));
-      // Les champs ne doivent pas garder les mots de passe après succès.
-      formRef.current?.reset();
-    } catch (caught) {
-      setError(caught.message || t("common.error"));
-    } finally {
-      setIsPending(false);
+      const result = await changePassword(data.get("currentPassword"), data.get("newPassword"));
+      if (result.error) {
+        setError(refusalText(result, t));
+      } else {
+        toast.success(s("password_success"));
+        // Les champs ne gardent pas les mots de passe après coup.
+        formRef.current?.reset();
+      }
+    } catch {
+      setError(t("common.error"));
     }
+    setIsPending(false);
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="space-y-5 p-5">
+    <form ref={formRef} onSubmit={handleSubmit} className="grid gap-6">
       <FormError message={error} />
-
-      <div className="space-y-2">
-        <Label htmlFor="current-password">
-          {t("settings.current_password")}
-        </Label>
-        <Input
-          id="current-password"
-          name="currentPassword"
-          type="password"
-          autoComplete="current-password"
-          placeholder={t("settings.current_password_placeholder")}
-          required
-        />
-      </div>
-
-      <div className="grid items-end gap-5 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="new-password">{t("settings.new_password")}</Label>
-          <Input
+      <div className="grid gap-6 sm:grid-cols-2">
+        <Field label={s("current_password")} htmlFor="current-password">
+          <PasswordInput
+            id="current-password"
+            name="currentPassword"
+            autoComplete="current-password"
+            required
+          />
+        </Field>
+        <Field label={s("new_password")} htmlFor="new-password" hint={t("common.password_hint")}>
+          <PasswordInput
             id="new-password"
             name="newPassword"
-            type="password"
             autoComplete="new-password"
             minLength={MIN_LENGTH}
-            placeholder={t("settings.new_password_placeholder")}
+            aria-describedby="new-password-hint"
             required
           />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="confirm-new-password">
-            {t("settings.confirm_password")}
-          </Label>
-          <Input
-            id="confirm-new-password"
-            name="confirmPassword"
-            type="password"
-            autoComplete="new-password"
-            placeholder={t("settings.confirm_password_placeholder")}
-            required
-          />
-        </div>
+        </Field>
       </div>
-
-      <Button type="submit" disabled={isPending}>
-        {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {isPending ? t("settings.changing") : t("settings.change_password")}
-      </Button>
+      <div>
+        <Button type="submit" variant="outline" disabled={isPending}>
+          {isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {s("change_password")}
+        </Button>
+      </div>
     </form>
   );
 }

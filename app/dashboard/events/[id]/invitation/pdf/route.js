@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 
 /**
  * Invitation d'un événement en PDF, fidèle au modèle, téléchargée depuis sa
- * fiche : version générique depuis l'aperçu du modèle (onglet « Aperçu »),
+ * fiche : version générique depuis l'aperçu du modèle (onglet « Résumé »),
  * ou au nom d'un invité avec `?guest=<id>` (onglet « Invités »), avec son QR
  * code d'entrée. La version générique n'a pas de QR code.
  *

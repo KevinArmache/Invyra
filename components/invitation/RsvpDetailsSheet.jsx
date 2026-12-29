@@ -2,308 +2,212 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Images, Loader2, Minus, Plus, Ticket } from "lucide-react";
+import { Loader2, Ticket } from "lucide-react";
 import { toast } from "sonner";
 
 import { saveRsvpDetails } from "@/app/actions/invitation";
+import Field from "@/components/common/Field";
+import LitCandle from "@/components/common/LitCandle";
+import SeatStepper from "@/components/common/SeatStepper";
+import TicketStub from "@/components/invitation/TicketStub";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useAction } from "@/hooks/useAction";
 import { useTranslation } from "@/lib/i18n/Context";
 
 /**
- * Panneau de réponse : il s'ouvre par-dessus l'invitation quand l'invité
- * vient de répondre depuis le modèle.
+ * Le carton-réponse : il monte par-dessus l'invitation quand l'invité vient de
+ * répondre depuis le modèle.
  *
- * - « confirmé » : nombre de personnes (si plusieurs places lui sont
- *   réservées), régime et mot pour les hôtes, puis son billet ;
+ * - « confirmé » : une bougie s'allume ; nombre de personnes (si plusieurs
+ *   places lui sont réservées), régime et mot pour les hôtes, puis son billet ;
  * - « décliné » ou « peut-être » : un mot pour les hôtes, facultatif.
  *
- * Il vit hors de l'iframe du modèle : il fonctionne avec tous les modèles,
- * sans toucher à leur code. Feuille en bas d'écran sur mobile, carte centrée
- * à partir de la tablette. Le statut est déjà enregistré quand il s'ouvre :
- * « Plus tard » ne fait rien perdre.
+ * Il vit hors de l'iframe du modèle : il fonctionne avec tous les modèles, sans
+ * toucher à leur code. Le statut est déjà enregistré quand il s'ouvre : « Plus
+ * tard » ne fait rien perdre.
  *
  * @param {"confirmed"|"declined"|"maybe"} props.status
- * @param {object} props.guest     invité tel que renvoyé par les actions
- *   (seats, attending_count, dietary_restrictions, notes)
- * @param {string} props.accent    couleur d'accent du modèle (#rrggbb)
+ * @param {object} props.guest  invité tel que renvoyé par les actions
+ *   (name, email, seats, attending_count, dietary_restrictions, notes)
  * @param {(guest: object) => void} props.onSaved
  */
-export default function RsvpDetailsSheet({
-  open,
-  onOpenChange,
-  status,
-  token,
-  guest,
-  accent,
-  showMemories = false,
-  onSaved,
-}) {
+export default function RsvpDetailsSheet({ open, onOpenChange, status, token, guest, onSaved }) {
   const { t } = useTranslation();
-  const s = (key) => t(`invite.rsvp_sheet.${key}`);
-  const confirmed = status === "confirmed";
-  const seats = Math.max(1, guest.seats ?? 1);
-
-  const [count, setCount] = useState(
-    Math.min(seats, guest.attending_count ?? seats),
-  );
-  const [dietary, setDietary] = useState(guest.dietary_restrictions ?? "");
-  const [notes, setNotes] = useState(guest.notes ?? "");
-  const [saving, setSaving] = useState(false);
   const [ticket, setTicket] = useState(null);
-
-  const buttonStyle = accent
-    ? { backgroundColor: accent, color: textOn(accent) }
-    : undefined;
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setSaving(true);
-    try {
-      const result = await saveRsvpDetails(
-        token,
-        confirmed
-          ? { attendingCount: count, dietaryRestrictions: dietary, notes }
-          : { notes },
-      );
-      onSaved?.(result.guest);
-      if (confirmed && result.ticket) {
-        setTicket(result.ticket);
-      } else {
-        if (notes.trim()) toast.success(s("note_sent"));
-        onOpenChange(false);
-      }
-    } catch {
-      toast.error(s("error"));
-    } finally {
-      setSaving(false);
-    }
-  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        // Pas de focus d'office sur le premier bouton (ni de clavier qui
-        // s'ouvre sur mobile) : le focus va au panneau lui-même.
+        // Pas de focus d'office sur le premier champ (ni de clavier qui s'ouvre
+        // sur téléphone) : il va au carton lui-même.
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           event.currentTarget.focus();
         }}
-        className="top-auto bottom-0 left-0 max-h-[92dvh] max-w-full translate-x-0 translate-y-0 gap-5 overflow-y-auto rounded-t-3xl rounded-b-none border-x-0 border-b-0 bg-ink-850 px-5 pt-7 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:top-[50%] sm:bottom-auto sm:left-[50%] sm:max-w-md sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-2xl sm:border sm:p-7"
+        className={`max-h-[94dvh] gap-6 max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-5 max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:max-w-md ${
+          ticket ? "" : "paper"
+        }`}
       >
-        {/* Poignée de la feuille, sur mobile. */}
-        <span
-          aria-hidden="true"
-          className="absolute top-2.5 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-ink-600 sm:hidden"
-        />
-
         {ticket ? (
           <TicketStep
             ticket={ticket}
+            guest={guest}
             token={token}
-            buttonStyle={buttonStyle}
-            showMemories={showMemories}
+            t={t}
             onClose={() => onOpenChange(false)}
           />
         ) : (
-          <form onSubmit={handleSubmit} className="grid gap-5">
-            <DialogHeader className="text-left">
-              {confirmed && (
-                <p className="eyebrow text-gold">{s("confirmed_eyebrow")}</p>
-              )}
-              <DialogTitle className="font-display text-2xl leading-tight font-normal text-ink-50">
-                {confirmed
-                  ? s("confirmed_title").replace("{name}", guest.name?.trim() ?? "")
-                  : s(`${status}_title`)}
-              </DialogTitle>
-              <DialogDescription className="leading-relaxed text-ink-300">
-                {s(confirmed ? "confirmed_desc" : `${status}_desc`)}
-              </DialogDescription>
-            </DialogHeader>
-
-            {confirmed && seats > 1 && (
-              <div
-                role="group"
-                aria-labelledby="rsvp-people-label"
-                className="rounded-xl border border-border/70 bg-ink-800/40 p-4"
-              >
-                <div className="flex items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <p id="rsvp-people-label" className="text-sm text-ink-50">
-                      {s("people_label")}
-                    </p>
-                    <p className="mt-1 text-xs text-ink-400">
-                      {s("people_hint").replace("{count}", String(seats))}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2.5">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setCount((value) => Math.max(1, value - 1))}
-                      disabled={count <= 1}
-                      aria-label={s("people_decrease")}
-                    >
-                      <Minus />
-                    </Button>
-                    <output
-                      aria-live="polite"
-                      data-numeric
-                      className="w-8 text-center font-display text-2xl text-ink-50"
-                    >
-                      {count}
-                      <span className="sr-only">
-                        {" "}
-                        {s(count > 1 ? "person_other" : "person_one")}
-                      </span>
-                    </output>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setCount((value) => Math.min(seats, value + 1))}
-                      disabled={count >= seats}
-                      aria-label={s("people_increase")}
-                    >
-                      <Plus />
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {confirmed && (
-              <div className="grid gap-2">
-                <Label htmlFor="rsvp-dietary" className="text-ink-100">
-                  {s("dietary_label")}
-                </Label>
-                <Input
-                  id="rsvp-dietary"
-                  value={dietary}
-                  onChange={(event) => setDietary(event.target.value)}
-                  placeholder={s("dietary_placeholder")}
-                  maxLength={200}
-                  autoComplete="off"
-                />
-              </div>
-            )}
-
-            <div className="grid gap-2">
-              <Label htmlFor="rsvp-notes" className="text-ink-100">
-                {s("notes_label")}
-              </Label>
-              <Textarea
-                id="rsvp-notes"
-                value={notes}
-                onChange={(event) => setNotes(event.target.value)}
-                placeholder={s("notes_placeholder")}
-                maxLength={500}
-                rows={3}
-              />
-            </div>
-
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => onOpenChange(false)}
-                disabled={saving}
-              >
-                {s("later")}
-              </Button>
-              <Button
-                type="submit"
-                disabled={saving}
-                style={buttonStyle}
-                className="h-11 sm:h-9"
-              >
-                {saving && <Loader2 className="animate-spin" />}
-                {saving ? s("saving") : s(confirmed ? "submit" : "send")}
-              </Button>
-            </div>
-          </form>
+          <ReplyCard
+            status={status}
+            token={token}
+            guest={guest}
+            onTicket={setTicket}
+            onClose={() => onOpenChange(false)}
+            onSaved={onSaved}
+          />
         )}
       </DialogContent>
     </Dialog>
   );
 }
 
-/** Dernière étape après une confirmation : l'aperçu du billet. */
-function TicketStep({ ticket, token, buttonStyle, showMemories, onClose }) {
+function ReplyCard({ status, token, guest, onTicket, onClose, onSaved }) {
   const { t } = useTranslation();
   const s = (key) => t(`invite.rsvp_sheet.${key}`);
-  const pass =
-    ticket.people > 1
-      ? t("invite.ticket.pass_other").replace("{count}", String(ticket.people))
-      : t("invite.ticket.pass_one");
+  const act = useAction(s("error"));
+  const confirmed = status === "confirmed";
+  const seats = Math.max(1, guest.seats ?? 1);
+
+  const [count, setCount] = useState(Math.min(seats, guest.attending_count ?? seats));
+  const [dietary, setDietary] = useState(guest.dietary_restrictions ?? "");
+  const [notes, setNotes] = useState(guest.notes ?? "");
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setSaving(true);
+    const result = await act(() =>
+      saveRsvpDetails(
+        token,
+        confirmed ? { attendingCount: count, dietaryRestrictions: dietary, notes } : { notes },
+      ),
+    );
+    setSaving(false);
+    if (!result) return;
+
+    onSaved(result.guest);
+    if (result.ticket && confirmed) {
+      onTicket(result.ticket);
+      return;
+    }
+    if (notes.trim()) toast.success(s("note_sent"));
+    onClose();
+  }
 
   return (
-    <div className="flex flex-col items-center text-center">
-      <span className="animate-pop flex h-12 w-12 items-center justify-center rounded-full border border-gold/30 bg-gold/10">
-        <CheckCircle2 className="h-6 w-6 text-gold" strokeWidth={1.75} />
-      </span>
-      <DialogTitle className="mt-4 font-display text-2xl font-normal text-ink-50">
-        {s("ticket_title")}
-      </DialogTitle>
-      <DialogDescription className="mt-2 max-w-xs leading-relaxed text-ink-300">
-        {s("ticket_desc")}
-      </DialogDescription>
+    <form onSubmit={handleSubmit} className="grid gap-5">
+      <div className="flex items-start gap-4 pr-9">
+        {confirmed && <LitCandle className="w-12" />}
+        <div className="min-w-0">
+          <DialogTitle className="pr-0 wrap-break-word">
+            {confirmed
+              ? s("confirmed_title").replace("{name}", guest.name.trim())
+              : s(`${status}_title`)}
+          </DialogTitle>
+          <DialogDescription className="mt-2">{s(`${status}_desc`)}</DialogDescription>
+        </div>
+      </div>
 
-      {/* SVG produit par lib/qr.js à partir d'un code [0-9A-Z]. */}
-      <div
-        role="img"
-        aria-label={t("invite.ticket.qr_alt")}
-        className="animate-scale-in mt-5 w-44 rounded-2xl bg-white p-3 shadow-elevation-3 [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
-        dangerouslySetInnerHTML={{ __html: ticket.svg }}
+      {confirmed && seats > 1 && (
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-ink-700 py-4">
+          <div>
+            <p className="text-sm font-medium text-ink-100">{s("people_label")}</p>
+            <p className="mt-1 text-xs text-ink-400">
+              {s("people_hint").replace("{count}", String(seats))}
+            </p>
+          </div>
+          <SeatStepper
+            value={count}
+            max={seats}
+            onChange={setCount}
+            label={s("people_label")}
+            lessLabel={t("common.fewer_people")}
+            moreLabel={t("common.more_people")}
+          />
+        </div>
+      )}
+
+      {confirmed && (
+        <Field label={s("dietary_label")} htmlFor="rsvp-dietary">
+          <Input
+            id="rsvp-dietary"
+            value={dietary}
+            onChange={(event) => setDietary(event.target.value)}
+            placeholder={s("dietary_placeholder")}
+            maxLength={200}
+            autoComplete="off"
+          />
+        </Field>
+      )}
+
+      <Field label={s("notes_label")} htmlFor="rsvp-notes">
+        <Textarea
+          id="rsvp-notes"
+          value={notes}
+          onChange={(event) => setNotes(event.target.value)}
+          placeholder={s("notes_placeholder")}
+          maxLength={500}
+          rows={3}
+        />
+      </Field>
+
+      <div className="mt-1 grid gap-1.5 sm:flex sm:flex-row-reverse sm:justify-start sm:gap-3">
+        <Button type="submit" size="lg" disabled={saving}>
+          {saving && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {s(confirmed ? "submit" : "send")}
+        </Button>
+        <Button type="button" variant="ghost" size="lg" onClick={onClose} disabled={saving}>
+          {s("later")}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Après une confirmation : le billet, déjà bon à montrer. */
+function TicketStep({ ticket, guest, token, t, onClose }) {
+  const s = (key) => t(`invite.rsvp_sheet.${key}`);
+  return (
+    <div className="animate-appear grid gap-5">
+      <div className="pr-9">
+        <DialogTitle className="pr-0">{s("ticket_title")}</DialogTitle>
+        <DialogDescription className="mt-2 wrap-break-word">
+          {s("ticket_desc")}
+          {/* Tous les invités n'ont pas donné d'adresse e-mail. */}
+          {guest.email && ` ${s("ticket_mailed").replace("{email}", guest.email)}`}
+        </DialogDescription>
+      </div>
+      <TicketStub
+        name={guest.name}
+        people={ticket.people}
+        code={ticket.code}
+        svg={ticket.svg}
+        t={t}
       />
-      <p className="mt-3 font-mono text-sm tracking-[0.2em] text-ink-100">
-        {ticket.code}
-      </p>
-      <p className="mt-1 text-xs text-gold">{pass}</p>
-
-      <div className="mt-6 grid w-full gap-2">
-        <Button asChild style={buttonStyle} className="h-11">
+      <div className="grid gap-1.5 sm:grid-cols-2">
+        <Button asChild size="lg">
           <Link href={`/invite/${token}/ticket`}>
-            <Ticket />
+            <Ticket aria-hidden="true" />
             {s("view_ticket")}
           </Link>
         </Button>
-        {showMemories && (
-          <Button asChild variant="outline" className="h-11">
-            <Link href={`/invite/${token}/memories`}>
-              <Images />
-              {s("memories")}
-            </Link>
-          </Button>
-        )}
-        <Button variant="ghost" onClick={onClose}>
+        <Button variant="ghost" size="lg" onClick={onClose}>
           {s("back")}
         </Button>
       </div>
     </div>
   );
-}
-
-/**
- * Couleur de texte lisible sur l'accent du modèle : sombre sur une couleur
- * claire, ivoire sur une couleur foncée (seuil de luminance relative WCAG où
- * les deux contrastes s'équilibrent).
- */
-function textOn(hex) {
-  const channel = (index) => {
-    const value = parseInt(hex.slice(index, index + 2), 16) / 255;
-    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  };
-  const luminance = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
-  return luminance > 0.179 ? "#100d0b" : "#f9f6f0";
 }

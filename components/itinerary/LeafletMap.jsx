@@ -10,6 +10,8 @@ import {
   OSM_TILE_URL,
   hasCoords,
 } from "@/lib/itinerary";
+import { useTranslation } from "@/lib/i18n/Context";
+import { dotted } from "@/lib/i18n/typography";
 
 /** Zoom d'une étape seule, ou après une recherche. */
 const STOP_ZOOM = 16;
@@ -48,6 +50,7 @@ export default function LeafletMap({
   focus,
   label,
 }) {
+  const { t } = useTranslation();
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const layerRef = useRef(null);
@@ -65,6 +68,7 @@ export default function LeafletMap({
     const map = L.map(containerRef.current, {
       scrollWheelZoom: false,
       worldCopyJump: true,
+      zoomControl: false,
     });
     map.attributionControl.setPrefix(false);
     L.tileLayer(OSM_TILE_URL, { maxZoom: 19, attribution: OSM_ATTRIBUTION }).addTo(map);
@@ -100,6 +104,18 @@ export default function LeafletMap({
     };
   }, []);
 
+  // Boutons de zoom, dans la langue de la page.
+  useEffect(() => {
+    const zoom = L.control.zoom({
+      zoomInTitle: t("common.zoom_in"),
+      zoomOutTitle: t("common.zoom_out"),
+    });
+    zoom.addTo(mapRef.current);
+    return () => {
+      zoom.remove();
+    };
+  }, [t]);
+
   // Repères et tracé, redessinés à chaque changement d'étape.
   useEffect(() => {
     const layer = layerRef.current;
@@ -123,7 +139,7 @@ export default function LeafletMap({
         draggable: editable,
         keyboard: true,
         // Attribut title : du texte, jamais interprété comme du HTML.
-        title: [index + 1, stop.title, stop.place].filter(Boolean).join(" · "),
+        title: dotted([index + 1, stop.title, stop.place]),
         zIndexOffset: active ? 1000 : 0,
       });
       marker.on("click", () => handlers.current.onSelect?.(stop.id));

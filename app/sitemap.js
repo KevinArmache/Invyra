@@ -1,61 +1,33 @@
-import { getPublicTemplateIds } from "@/lib/landing/data";
+import { getOpenCatalogs, getPublicTemplateIds } from "@/lib/catalog/data";
+import { CATALOGS, publicTemplatePath } from "@/lib/catalog/mediums";
 import { SITE_URL } from "@/lib/site";
 
 /** Relu toutes les heures : un modèle publié y apparaît sans redéploiement. */
 export const revalidate = 3600;
 
-/** Collection publique de chaque support. */
-const COLLECTION_PATH = {
-  digital: "templates",
-  print: "stationery",
-  card: "business-cards",
-};
-
 /**
- * Pages publiques à indexer : l'accueil, les collections des modèles
- * (électroniques, papier, cartes de visite), la connexion et la page de
- * chaque modèle publié. Les invitations sont personnelles : jamais ici.
+ * Pages publiques à indexer : l'accueil, les catalogues qui ont des modèles,
+ * la page de chaque modèle publié et la connexion. Les invitations sont
+ * personnelles : jamais ici.
  */
 export default async function sitemap() {
   const lastModified = new Date();
-  const templates = await getPublicTemplateIds();
+  const [open, templates] = await Promise.all([getOpenCatalogs(), getPublicTemplateIds()]);
+  const page = (path, changeFrequency, priority, date = lastModified) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: date,
+    changeFrequency,
+    priority,
+  });
 
   return [
-    {
-      url: `${SITE_URL}/`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${SITE_URL}/templates`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/stationery`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/business-cards`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    ...templates.map((template) => ({
-      url: `${SITE_URL}/${COLLECTION_PATH[template.medium] ?? "templates"}/${template.id}`,
-      lastModified: template.updatedAt,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    })),
-    {
-      url: `${SITE_URL}/login`,
-      lastModified,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
+    page("/", "weekly", 1),
+    ...Object.entries(CATALOGS)
+      .filter(([medium]) => open[medium])
+      .map(([, { path }]) => page(path, "weekly", 0.8)),
+    ...templates.map(({ id, medium, updatedAt }) =>
+      page(publicTemplatePath(medium, id), "monthly", 0.7, updatedAt),
+    ),
+    page("/login", "yearly", 0.3),
   ];
 }

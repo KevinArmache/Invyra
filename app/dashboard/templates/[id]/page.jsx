@@ -14,26 +14,20 @@ import { getTranslations } from "@/lib/i18n/server";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  try {
-    const template = await getUserTemplateById(id);
-    return { title: template.name };
-  } catch {
-    const { t } = await getTranslations();
-    return { title: t("portal.templates.list.title") };
-  }
+  const { t } = await getTranslations();
+  const template = await getUserTemplateById(id).catch(() => null);
+  return { title: template?.name ?? t("portal.templates.list.title") };
 }
 
 export default async function EditTemplatePage({ params }) {
   const { id } = await params;
   await requireAuth();
 
-  let template;
-  try {
-    template = await getUserTemplateById(id);
-  } catch {
-    // Modèle inexistant, ou droit « template.manage » absent.
-    notFound();
-  }
+  const template = await getUserTemplateById(id);
+  if (!template) notFound();
+
+  const { name, category } = template;
+  const status = template.status ?? "draft";
 
   // Invitation papier ou carte de visite : leur propre éditeur (voir
   // updatePrintTemplate).
@@ -42,10 +36,7 @@ export default async function EditTemplatePage({ params }) {
     if (!config) notFound();
     return (
       <PrintTemplateEditor
-        initialName={template.name}
-        initialStatus={template.status ?? "draft"}
-        initialCategory={template.category}
-        initialConfig={config}
+        template={{ name, status, category, config }}
         medium={template.medium}
         onSave={updatePrintTemplate.bind(null, id)}
       />
@@ -58,12 +49,7 @@ export default async function EditTemplatePage({ params }) {
 
   return (
     <TemplateEditorForm
-      isEditing
-      initialName={template.name}
-      initialStatus={template.status ?? "draft"}
-      initialCategory={template.category}
-      initialConfig={toEditableConfig(template.config)}
-      allowCode
+      template={{ name, status, category, config: toEditableConfig(template.config) }}
       onSave={saveTemplate}
     />
   );

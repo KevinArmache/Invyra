@@ -14,9 +14,8 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TemplateVote
- * Vote d'un utilisateur sur un modèle public : un seul par personne (voir
- * app/actions/feedback.js). Les « j'aime » sont publics, avec le nom de
- * leur auteur ; les « je n'aime pas » ne sont nominatifs que pour un admin.
+ * Vote d'un utilisateur sur un modèle public. L'interface ne propose plus de
+ * voter et rien ne lit cette table : elle reste pour garder ses données.
  */
 export type TemplateVoteModel = runtime.Types.Result.DefaultSelection<Prisma.$TemplateVotePayload>
 

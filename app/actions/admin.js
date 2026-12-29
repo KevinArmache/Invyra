@@ -28,16 +28,8 @@ import { requireAdmin, requirePermission } from "./auth";
 // renouvelle, les suspend et les supprime.
 //
 // Les refus attendus reviennent sous forme de code ({ error }), traduits par
-// l'écran : en production, le message d'une exception n'atteint pas le
-// navigateur.
-//   "self"       action impossible sur son propre compte
-//   "not_found"  compte supprimé entre-temps
-//   "suspended"  compte à réactiver d'abord
-//   "expired"    lien d'activation remplacé, utilisé ou expiré
-//   "mail"       e-mail non envoyé
-//   "unknown"    demande incomplète
-// La création ajoute "name", "email", "phone" et "exists", avec le champ
-// concerné (`field`).
+// l'écran (clés `errors.*`, voir lib/refusal.js). Ceux de la création portent
+// aussi le champ concerné (`field`).
 
 const NAME_MAX = 120;
 const EMAIL_MAX = 200;
@@ -88,13 +80,13 @@ export async function getAllUsers() {
 
 /** Compte à modifier, sauf le sien : `{ user }` ou `{ error }`. */
 async function otherAccount(userId, session) {
-  if (typeof userId !== "string") return { error: "not_found" };
-  if (userId === session.userId) return { error: "self" };
+  if (typeof userId !== "string") return { error: "account_gone" };
+  if (userId === session.userId) return { error: "account_self" };
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: ACCESS_SELECT,
   });
-  return user ? { user } : { error: "not_found" };
+  return user ? { user } : { error: "account_gone" };
 }
 
 /**
@@ -111,11 +103,11 @@ export async function createAccess(input) {
   const typedPhone = String(input?.phone ?? "").trim();
   const phone = normalizePhone(typedPhone);
 
-  if (name.length < 2) return { error: "name", field: "name" };
+  if (name.length < 2) return { error: "account_name", field: "name" };
   if (email.length > EMAIL_MAX || !EMAIL_PATTERN.test(email)) {
-    return { error: "email", field: "email" };
+    return { error: "account_email", field: "email" };
   }
-  if (typedPhone && !phone) return { error: "phone", field: "phone" };
+  if (typedPhone && !phone) return { error: "account_phone", field: "phone" };
   if (!ACCESS_METHODS.includes(input?.method)) return { error: "unknown" };
 
   let user;
@@ -125,7 +117,7 @@ export async function createAccess(input) {
       select: ACCESS_SELECT,
     });
   } catch (error) {
-    if (error?.code === "P2002") return { error: "exists", field: "email" };
+    if (error?.code === "P2002") return { error: "account_exists", field: "email" };
     throw error;
   }
   return { user, ...(await grantAccess(user.id, input.method)) };
@@ -141,7 +133,7 @@ export async function renewAccess(userId, method) {
   if (!ACCESS_METHODS.includes(method)) return { error: "unknown" };
   const { user, error } = await otherAccount(userId, session);
   if (error) return { error };
-  if (!isActiveMember(user)) return { error: "suspended" };
+  if (!isActiveMember(user)) return { error: "account_suspended" };
   return { user, ...(await grantAccess(user.id, method)) };
 }
 
@@ -149,7 +141,7 @@ export async function renewAccess(userId, method) {
 export async function emailAccessLink(token) {
   await requireAdmin();
   const user = await findActivation(token);
-  if (!user) return { error: "expired" };
+  if (!user) return { error: "account_link_expired" };
 
   try {
     await sendMail({
@@ -163,7 +155,7 @@ export async function emailAccessLink(token) {
     });
   } catch (error) {
     console.error("[Email] Lien d'activation non envoyé :", error.message);
-    return { error: "mail" };
+    return { error: "account_mail" };
   }
   return { success: true };
 }
@@ -257,46 +249,6 @@ export async function setEditorPermission(permission, allowed) {
   return { success: true };
 }
 
-// ─── Événements (Admin seulement) ────────────────────────────────────────────
-
-/**
- * Tous les événements de la plateforme, avec leur créateur : la page
- * Admin › Événements. Les présents sont comptés en base (groupBy) plutôt
- * qu'en chargeant chaque invité.
- */
-export async function getAllEventsAdmin() {
-  await requireAdmin();
-  const [events, confirmed] = await Promise.all([
-    prisma.event.findMany({
-      orderBy: { createdAt: "desc" },
-      select: {
-        id: true,
-        title: true,
-        eventDate: true,
-        location: true,
-        status: true,
-        createdAt: true,
-        user: { select: { id: true, name: true, email: true } },
-        _count: { select: { guests: true } },
-      },
-    }),
-    prisma.guest.groupBy({
-      by: ["eventId"],
-      where: { rsvpStatus: "confirmed" },
-      _count: { _all: true },
-    }),
-  ]);
-
-  const confirmedByEvent = new Map(
-    confirmed.map((row) => [row.eventId, row._count._all]),
-  );
-  return events.map(({ _count, ...event }) => ({
-    ...event,
-    guestCount: _count.guests,
-    confirmedCount: confirmedByEvent.get(event.id) ?? 0,
-  }));
-}
-
 // ─── Répertoire des contacts (droit « contact.manage ») ──────────────────────
 
 const CONTACTS_PER_PAGE = 50;
@@ -338,17 +290,4 @@ export async function deleteContactAdmin(contactId) {
   await requirePermission("contact.manage");
   await prisma.contact.deleteMany({ where: { id: String(contactId) } });
   return { success: true };
-}
-
-// ─── Chiffres de la plateforme (Admin seulement) ─────────────────────────────
-
-export async function getAdminStats() {
-  await requireAdmin();
-  const [editors, totalEvents, totalTemplates, admins] = await Promise.all([
-    prisma.user.count({ where: { role: "editor", suspended: false } }),
-    prisma.event.count(),
-    prisma.template.count(),
-    prisma.user.count({ where: { role: "admin", suspended: false } }),
-  ]);
-  return { editors, totalEvents, totalTemplates, admins };
 }

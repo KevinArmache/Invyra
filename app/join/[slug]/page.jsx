@@ -1,16 +1,15 @@
-import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { prisma } from "@/lib/prisma";
-import { findPublicEvent, joinCookieName } from "@/lib/guests/public-link";
-import { isLinkFull } from "@/lib/guests/capacity";
-import { toEditableConfig } from "@/lib/templates/validation";
-import { templateLook } from "@/lib/templates/look";
-import { getTranslations } from "@/lib/i18n/server";
-import InvalidLink from "@/components/invitation/InvalidLink";
-import InvitationUnavailable from "@/components/invitation/InvitationUnavailable";
+import Texts from "@/components/common/Texts";
 import JoinExperience from "@/components/invitation/JoinExperience";
+import ClosedDoor from "@/components/site/ClosedDoor";
+import Unavailable from "@/components/site/Unavailable";
+import { isLinkFull } from "@/lib/guests/capacity";
+import { findPublicEvent, joinCookieName } from "@/lib/guests/public-link";
+import { getTranslations } from "@/lib/i18n/server";
+import { linkReader, privateMetadata } from "@/lib/invitation/private-link";
+import { prisma } from "@/lib/prisma";
 
 /**
  * Lien unique d'une invitation (voir app/actions/public-link.js) : la
@@ -19,53 +18,18 @@ import JoinExperience from "@/components/invitation/JoinExperience";
  * renvoyée directement.
  */
 
-/**
- * Une seule lecture par requête, partagée entre métadonnées et page. Comme
- * pour /invite, une base qui ne répond pas (`failed`) n'est pas un lien
- * invalide.
- */
-const loadJoin = cache(async (slug) => {
-  try {
-    return { found: await findPublicEvent(slug) };
-  } catch (error) {
-    console.error("[join] Chargement impossible :", error.message);
-    return { found: null, failed: true };
-  }
-});
-
-function lookOf(found) {
-  return templateLook(toEditableConfig(found.event.invitationTemplate));
-}
+const readJoin = linkReader("join", findPublicEvent);
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const [{ found }, { t }] = await Promise.all([loadJoin(slug), getTranslations()]);
+  const [{ found }, { t }] = await Promise.all([readJoin(slug), getTranslations()]);
+  const kind = t("join.meta_title");
+  if (!found) return privateMetadata(null, { title: kind });
 
-  // Le lien est partagé largement, mais il ne doit pas être indexé.
-  const robots = { index: false, follow: false };
-  if (!found) return { title: t("join.meta_title"), robots };
-
-  const { image } = lookOf(found);
-  const title = `${found.event.title} · ${t("join.meta_title")}`;
-  const description = t("join.meta_description");
-
-  return {
-    title: { absolute: title },
-    description,
-    robots,
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      ...(image && { images: [{ url: image, alt: found.event.title }] }),
-    },
-    twitter: {
-      card: image ? "summary_large_image" : "summary",
-      title,
-      description,
-      ...(image && { images: [image] }),
-    },
-  };
+  return privateMetadata(found.event, {
+    title: `${found.event.title} · ${kind}`,
+    description: t("join.meta_description"),
+  });
 }
 
 /**
@@ -84,31 +48,27 @@ async function returningToken(eventId) {
 
 export default async function JoinPage({ params }) {
   const { slug } = await params;
-  const { found, failed } = await loadJoin(slug);
+  const { found, failed } = await readJoin(slug);
 
-  if (failed) return <InvitationUnavailable />;
-
+  if (failed) return <Unavailable />;
   if (!found) {
     const { t } = await getTranslations();
-    return (
-      <InvalidLink title={t("join.invalid_title")} description={t("join.invalid_desc")} />
-    );
+    return <ClosedDoor title={t("join.invalid_title")} text={t("join.invalid_desc")} />;
   }
 
   // Hors de tout try : redirect() fonctionne en levant une exception.
   const token = await returningToken(found.id);
   if (token) redirect(`/invite/${token}`);
 
-  // Complet : la limite d'inscriptions du lien est atteinte.
-  const full = await isLinkFull(found.id, found.maxGuests);
-
   return (
-    <JoinExperience
-      slug={slug}
-      event={found.event}
-      maxSeats={found.maxSeats}
-      accent={lookOf(found).accent}
-      full={full}
-    />
+    <Texts names={["join"]}>
+      <JoinExperience
+        slug={slug}
+        event={found.event}
+        maxSeats={found.maxSeats}
+        // Complet : la limite d'inscriptions du lien est atteinte.
+        full={await isLinkFull(found.id, found.maxGuests)}
+      />
+    </Texts>
   );
 }

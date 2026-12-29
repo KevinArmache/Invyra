@@ -12,6 +12,7 @@ import {
 } from "@/lib/auth/access";
 import { auth } from "@/lib/auth/server";
 import { getActiveUser, getPermissions, isActiveMember } from "@/lib/auth/session";
+import { Refusal, refusable } from "@/lib/refusal";
 
 /**
  * Session de la personne connectée, sous la forme qu'attend le reste du code :
@@ -66,35 +67,40 @@ export async function login(email, password) {
       body: { email: normalized, password },
       headers: await headers(),
     });
-  } catch {
+  } catch (error) {
+    // Une panne n'est pas un mauvais mot de passe : elle remonte à l'écran.
+    if (!(error?.statusCode < 500)) throw error;
     return { error: "invalid" };
   }
   return { success: true };
+}
+
+function isPasswordLongEnough(password) {
+  return (
+    typeof password === "string" &&
+    password.length >= PASSWORD_MIN &&
+    password.length <= PASSWORD_MAX
+  );
 }
 
 /**
  * Choix du mot de passe depuis un lien d'activation (/activate/<jeton>, voir
  * lib/auth/access.js), puis connexion. Le lien ne sert qu'une fois.
  *
- * @returns {Promise<{ error: "length"|"expired"|"unknown" } | { success: true, signedIn: boolean }>}
+ * @returns {Promise<{ error: string } | { success: true, signedIn: boolean }>}
+ *   refus : voir `errors.password_length` et `errors.account_link_expired`
  */
 export async function activateAccess(token, password) {
-  if (
-    typeof password !== "string" ||
-    password.length < PASSWORD_MIN ||
-    password.length > PASSWORD_MAX
-  ) {
-    return { error: "length" };
-  }
+  if (!isPasswordLongEnough(password)) return { error: "password_length" };
 
   const user = await findActivation(token);
-  if (!user) return { error: "expired" };
+  if (!user) return { error: "account_link_expired" };
 
   try {
     await auth.api.resetPassword({ body: { token, newPassword: password } });
   } catch (error) {
     // Lien utilisé entre-temps, dans un autre onglet par exemple.
-    if (error?.body?.code === "INVALID_TOKEN") return { error: "expired" };
+    if (error?.body?.code === "INVALID_TOKEN") return { error: "account_link_expired" };
     console.error("[activate] Mot de passe non enregistré :", error);
     return { error: "unknown" };
   }
@@ -105,7 +111,9 @@ export async function activateAccess(token, password) {
     data: { legacyPassword: null },
   });
 
-  const result = await login(user.email, password);
+  // Le mot de passe est déjà enregistré : si la connexion échoue, la personne
+  // se connecte elle-même.
+  const result = await login(user.email, password).catch(() => ({}));
   return { success: true, signedIn: Boolean(result.success) };
 }
 
@@ -165,18 +173,27 @@ export async function canAccessEvent(eventId, permission) {
 
 // ─── Profil ──────────────────────────────────────────────────────────────────
 
-export async function updateProfile(name, company, phone) {
-  const session = await getSession();
-  if (!session) throw new Error("Non authentifié");
+/** Texte d'un champ du profil, ou null s'il est vide. */
+function profileText(value, max) {
+  return String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max) || null;
+}
 
-  return prisma.user.update({
-    where: { id: session.userId },
-    data: {
-      name: name !== undefined ? name : undefined,
-      company: company !== undefined ? company : undefined,
-      phone: phone !== undefined ? phone : undefined,
-    },
-    select: { id: true, email: true, name: true, company: true, phone: true },
+/** @param {{ name: string, company?: string, phone?: string }} data */
+export async function updateProfile(data) {
+  return refusable(async () => {
+    const session = await getSession();
+    if (!session) throw new Error("Non authentifié");
+
+    const name = profileText(data?.name, 120);
+    if (!name) throw new Refusal("account_name");
+    await prisma.user.update({
+      where: { id: session.userId },
+      data: {
+        name,
+        company: profileText(data.company, 120),
+        phone: profileText(data.phone, 30),
+      },
+    });
   });
 }
 
@@ -185,42 +202,35 @@ export async function updateMyEmailPreferences(marketingEmails) {
   const session = await getSession();
   if (!session) throw new Error("Non authentifié");
 
-  const user = await prisma.user.update({
-    where: { id: session.userId },
-    data: { marketingEmails: Boolean(marketingEmails) },
-    select: { marketingEmails: true },
-  });
-  return user;
-}
-
-export async function changePassword(currentPassword, newPassword) {
-  const session = await getSession();
-  if (!session) throw new Error("Non authentifié");
-
-  if (!newPassword || newPassword.length < 8)
-    throw new Error(
-      "Le nouveau mot de passe doit contenir au moins 8 caractères",
-    );
-
-  try {
-    await auth.api.changePassword({
-      body: {
-        currentPassword,
-        newPassword,
-        revokeOtherSessions: true,
-      },
-      headers: await headers(),
-    });
-  } catch (error) {
-    if (error?.body?.message) throw new Error("Mot de passe actuel incorrect");
-    throw new Error("Impossible de changer le mot de passe");
-  }
-
-  // Le hash hérité ne doit plus servir de porte dérobée.
   await prisma.user.update({
     where: { id: session.userId },
-    data: { legacyPassword: null },
+    data: { marketingEmails: Boolean(marketingEmails) },
   });
+}
 
-  return { success: true };
+/** Change le mot de passe et ferme les autres sessions. */
+export async function changePassword(currentPassword, newPassword) {
+  return refusable(async () => {
+    const session = await getSession();
+    if (!session) throw new Error("Non authentifié");
+
+    if (!isPasswordLongEnough(newPassword)) throw new Refusal("password_length");
+
+    try {
+      await auth.api.changePassword({
+        body: { currentPassword, newPassword, revokeOtherSessions: true },
+        headers: await headers(),
+      });
+    } catch (error) {
+      if (error?.body?.code === "INVALID_PASSWORD") throw new Refusal("password_wrong");
+      throw error;
+    }
+
+    // Le hash hérité ne doit plus servir de porte dérobée.
+    await prisma.user.update({
+      where: { id: session.userId },
+      data: { legacyPassword: null },
+    });
+    return { success: true };
+  });
 }

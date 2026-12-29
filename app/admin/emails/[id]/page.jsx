@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
 
+import { requirePermission } from "@/app/actions/auth";
 import { getCampaign } from "@/app/actions/campaign";
+import CampaignSender from "@/components/admin/emails/CampaignSender";
+import { BackLink, PageHeader, Panel } from "@/components/shell/primitives";
 import { describeContactFilter } from "@/lib/email/campaign";
 import { getTranslations } from "@/lib/i18n/server";
-import { Button } from "@/components/ui/button";
-import { PageHeader, Panel } from "@/components/shell/primitives";
-import CampaignSender from "@/components/admin/emails/CampaignSender";
+import { dotted } from "@/lib/i18n/typography";
+import { recordedDay } from "@/lib/invitation/dates";
 
 /**
  * Durée maximale des fonctions de cette page, server actions comprises :
@@ -15,20 +16,26 @@ import CampaignSender from "@/components/admin/emails/CampaignSender";
  */
 export const maxDuration = 60;
 
-export async function generateMetadata() {
-  const { t } = await getTranslations();
-  return { title: t("portal.campaigns.view") };
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const [campaign, { t }] = await Promise.all([getCampaign(id), getTranslations()]);
+  return { title: campaign?.subject ?? t("portal.campaigns.title") };
 }
 
-/** Une ligne du récapitulatif : libellé discret, valeur. */
-function Detail({ label, children }) {
+/** Une ligne du récapitulatif : son nom, sa valeur, une précision. */
+function Detail({ label, note, children }) {
   return (
-    <div>
+    <div className="px-5 py-4 sm:px-6">
       <dt className="text-xs text-ink-400">{label}</dt>
-      <dd className="mt-1 text-ink-100">{children}</dd>
+      <dd className="mt-1 text-sm leading-relaxed wrap-break-word text-ink-100">
+        {children}
+        {note && <span className="mt-0.5 block text-xs text-ink-400">{note}</span>}
+      </dd>
     </div>
   );
 }
+
+const link = "text-flame transition-colors hover:text-flame-bright";
 
 /**
  * Un envoi : son avancement (et la reprise s'il a été interrompu), son
@@ -36,40 +43,31 @@ function Detail({ label, children }) {
  * lancement : l'envoi démarre seul.
  */
 export default async function CampaignPage({ params, searchParams }) {
-  const { id } = await params;
-  const { start } = await searchParams;
+  await requirePermission("campaign.send");
+  const [{ id }, { start }] = await Promise.all([params, searchParams]);
   const [campaign, { t, locale }] = await Promise.all([getCampaign(id), getTranslations()]);
   if (!campaign) notFound();
 
-  const dateLocale = locale === "fr" ? "fr-FR" : "en-US";
-  const createdOn = new Intl.DateTimeFormat(dateLocale, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(campaign.createdAt);
-  const author = campaign.createdBy?.name || campaign.createdBy?.email || "?";
+  const c = (key) => t(`portal.campaigns.${key}`);
+  const sender = campaign.createdBy?.name || campaign.createdBy?.email || c("no_author");
+  const [person] = campaign.recipients;
+  const audienceNote = {
+    contacts: () => describeContactFilter(campaign.contactFilter, t),
+    user: () => person && dotted([person.name, person.email]),
+  }[campaign.audience]?.();
 
   return (
     <>
       <PageHeader
-        eyebrow={t("portal.admin.emails")}
+        back={<BackLink href="/admin/emails">{c("back")}</BackLink>}
         title={campaign.subject}
-        subtitle={t("portal.campaigns.created_by")
-          .replace("{name}", author)
-          .replace("{date}", createdOn)}
-        action={
-          <Button asChild variant="outline" className="group">
-            <Link href="/admin/emails">
-              <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
-              {t("portal.campaigns.back")}
-            </Link>
-          </Button>
-        }
+        subtitle={c("created_by")
+          .replace("{name}", sender)
+          .replace("{date}", recordedDay(campaign.createdAt, locale, { month: "long" }))}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        <div className="min-w-0 space-y-6">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
+        <div className="grid min-w-0 gap-8">
           <CampaignSender
             campaignId={campaign.id}
             total={campaign.total}
@@ -78,19 +76,14 @@ export default async function CampaignPage({ params, searchParams }) {
             initialError={campaign.lastError}
             autoStart={start === "1"}
           />
-
           {campaign.failures.length > 0 && (
-            <Panel
-              delay={200}
-              title={t("portal.campaigns.failures_title")}
-              description={t("portal.campaigns.failures_desc")}
-            >
-              <ul className="divide-y divide-border/60">
+            <Panel title={c("failures_title")} description={c("failures_desc")}>
+              <ul className="divide-y divide-ink-700">
                 {campaign.failures.map((failure) => (
-                  <li key={failure.id} className="px-5 py-3.5 text-sm">
-                    <p className="truncate text-ink-100">{failure.email}</p>
+                  <li key={failure.id} className="px-5 py-3.5 text-sm sm:px-6">
+                    <p className="wrap-break-word text-ink-100">{failure.email}</p>
                     {failure.error && (
-                      <p className="mt-0.5 text-xs wrap-break-word text-negative/90">
+                      <p className="mt-1 text-xs leading-relaxed wrap-break-word text-ink-400">
                         {failure.error}
                       </p>
                     )}
@@ -101,63 +94,30 @@ export default async function CampaignPage({ params, searchParams }) {
           )}
         </div>
 
-        <Panel delay={180} title={t("portal.campaigns.content_recap")}>
-          <dl className="space-y-4 p-5 text-sm">
-            <Detail label={t("portal.campaigns.audience")}>
-              {t(`portal.campaigns.audience_${campaign.audience}`)}
-              {campaign.audience === "contacts" && (
-                <span className="mt-0.5 block text-xs wrap-break-word text-ink-400">
-                  {describeContactFilter(campaign.contactFilter, t)}
-                </span>
-              )}
-              {campaign.audience === "user" && campaign.recipients[0] && (
-                <span className="mt-0.5 block truncate text-xs text-ink-400">
-                  {campaign.recipients[0].name
-                    ? `${campaign.recipients[0].name} · ${campaign.recipients[0].email}`
-                    : campaign.recipients[0].email}
-                </span>
-              )}
+        <Panel title={c("content_recap")}>
+          <dl className="divide-y divide-ink-700">
+            <Detail label={c("audience")} note={audienceNote}>
+              {c(`audience_${campaign.audience}`)}
             </Detail>
-
             {campaign.template && (
-              <Detail label={t("portal.campaigns.template_linked")}>
-                <Link
-                  href={`/templates/${campaign.template.id}`}
-                  target="_blank"
-                  className="inline-flex items-center gap-1.5 text-gold transition-colors hover:text-gold-bright"
-                >
+              <Detail label={c("template_label")}>
+                <Link href={`/templates/${campaign.template.id}`} target="_blank" className={link}>
                   {campaign.template.name}
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </Detail>
             )}
-
             {campaign.preheader && (
-              <Detail label={t("portal.campaigns.preheader")}>{campaign.preheader}</Detail>
+              <Detail label={c("preheader")}>{campaign.preheader}</Detail>
             )}
-
-            <Detail label={t("portal.campaigns.heading")}>
-              <span className="font-display text-base text-ink-50">{campaign.heading}</span>
-            </Detail>
-
-            <Detail label={t("portal.campaigns.message")}>
+            <Detail label={c("heading")}>{campaign.heading}</Detail>
+            <Detail label={c("message")}>
               <span className="block whitespace-pre-line text-ink-300">{campaign.message}</span>
             </Detail>
-
             {campaign.ctaLabel && campaign.ctaUrl && (
-              <Detail label={t("portal.campaigns.button_recap")}>
-                <a
-                  href={campaign.ctaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-gold transition-colors hover:text-gold-bright"
-                >
+              <Detail label={c("button_recap")} note={campaign.ctaUrl}>
+                <a href={campaign.ctaUrl} target="_blank" rel="noopener noreferrer" className={link}>
                   {campaign.ctaLabel}
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
-                <span className="mt-0.5 block truncate text-xs text-ink-400">
-                  {campaign.ctaUrl}
-                </span>
               </Detail>
             )}
           </dl>

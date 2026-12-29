@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Crosshair, Route } from "lucide-react";
+import { MapPin, Route } from "lucide-react";
 
 import ItineraryMap from "@/components/itinerary/ItineraryMap";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
   wazeLink,
 } from "@/lib/itinerary";
 import { useTranslation } from "@/lib/i18n/Context";
+import { timeLabel } from "@/lib/invitation/dates";
 
 const APPS = [
   { key: "google", link: googleMapsLink },
@@ -21,9 +22,7 @@ const APPS = [
 ];
 
 function scrollBehavior() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ? "auto"
-    : "smooth";
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 }
 
 /**
@@ -32,9 +31,9 @@ function scrollBehavior() {
  * ou Plans. Toucher un repère met son étape en avant dans la liste.
  */
 export default function DirectionsView({ stops }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const d = (key) => t(`invite.directions.${key}`);
-  const [activeId, setActiveId] = useState(stops[0]?.id ?? null);
+  const [activeId, setActiveId] = useState(stops[0].id);
   const [focus, setFocus] = useState(null);
   const mapRef = useRef(null);
   const items = useRef(new Map());
@@ -55,16 +54,16 @@ export default function DirectionsView({ stops }) {
 
   return (
     <div
-      className={
+      className={`mt-7 sm:mt-10 ${
         showMap
-          ? "grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start lg:gap-8"
-          : "mx-auto max-w-2xl"
-      }
+          ? "grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start lg:gap-12"
+          : "max-w-2xl"
+      }`}
     >
       {showMap && (
         <div ref={mapRef} className="scroll-mt-6 lg:sticky lg:top-6">
           <ItineraryMap
-            className="h-72 sm:h-96 lg:h-[70vh]"
+            className="h-72 sm:h-96 lg:h-[min(40rem,calc(100dvh-3rem))]"
             stops={stops}
             activeId={activeId}
             onSelect={selectFromMap}
@@ -74,99 +73,115 @@ export default function DirectionsView({ stops }) {
         </div>
       )}
 
-      <div className="space-y-4">
+      <div>
         {route && (
-          <div className="surface rounded-xl p-5">
-            <Button asChild className="h-11 w-full">
+          <div className="mb-8">
+            <Button asChild size="lg" className="w-full">
               <a href={route} target="_blank" rel="noopener noreferrer">
-                <Route />
+                <Route aria-hidden="true" />
                 {d("full_route")}
               </a>
             </Button>
-            <p className="mt-2 text-center text-xs leading-relaxed text-ink-400">
+            <p className="mt-2.5 text-sm leading-relaxed text-pretty text-ink-300">
               {d("full_route_hint")}
             </p>
           </div>
         )}
 
-        <ol className="space-y-4">
-          {stops.map((stop, index) => {
-            const step = d("step").replace("{n}", String(index + 1));
-            // Une étape seulement placée sur la carte n'a pas de nom.
-            const heading = stop.title || stop.place || stop.address || step;
-            const active = stop.id === activeId;
-            return (
-              <li
-                key={stop.id}
-                ref={(element) => {
-                  if (element) items.current.set(stop.id, element);
-                  else items.current.delete(stop.id);
-                }}
-                className="scroll-mt-6"
-              >
-                <article
-                  className={`surface rounded-xl p-5 transition-shadow duration-300 ${
-                    active && showMap ? "ring-1 ring-gold/40" : ""
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <span
-                      data-numeric
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/5 text-sm text-gold"
-                    >
-                      {index + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="eyebrow text-ink-400" data-numeric>
-                        {[step, stop.time].filter(Boolean).join(" · ")}
-                      </p>
-                      <h2 className="mt-1 font-display text-xl leading-snug wrap-break-word text-ink-50">
-                        {heading}
-                      </h2>
-                      {stop.title && stop.place && (
-                        <p className="mt-1 text-sm wrap-break-word text-ink-100">{stop.place}</p>
-                      )}
-                      {stop.address && stop.address !== heading && (
-                        <p className="mt-0.5 text-sm wrap-break-word text-ink-400">
-                          {stop.address}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {APPS.map((app) => (
-                      <Button key={app.key} asChild variant="outline" size="sm">
-                        <a
-                          href={app.link(stop)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={d("open_with")
-                            .replace("{place}", heading)
-                            .replace("{app}", d(app.key))}
-                        >
-                          {d(app.key)}
-                        </a>
-                      </Button>
-                    ))}
-                  </div>
-
-                  {showMap && hasCoords(stop) && (
-                    <button
-                      type="button"
-                      onClick={() => showOnMap(stop)}
-                      className="mt-3 inline-flex items-center gap-1.5 text-xs text-ink-300 transition-colors hover:text-gold"
-                    >
-                      <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
-                      {d("show_on_map")}
-                    </button>
-                  )}
-                </article>
-              </li>
-            );
-          })}
+        <ol>
+          {stops.map((stop, index) => (
+            <Stop
+              key={stop.id}
+              stop={stop}
+              number={stops.length > 1 ? index + 1 : null}
+              active={showMap && stops.length > 1 && stop.id === activeId}
+              onShow={showMap && hasCoords(stop) ? () => showOnMap(stop) : null}
+              ref={(element) => {
+                if (element) items.current.set(stop.id, element);
+                else items.current.delete(stop.id);
+              }}
+              d={d}
+              locale={locale}
+            />
+          ))}
         </ol>
       </div>
     </div>
+  );
+}
+
+/**
+ * Une étape. Son numéro est celui du repère sur la carte ; une seule étape n'en
+ * a pas besoin.
+ */
+function Stop({ stop, number, active, onShow, ref, d, locale }) {
+  // Une étape seulement placée sur la carte n'a pas de nom.
+  const heading =
+    stop.title || stop.place || stop.address || d("step").replace("{n}", String(number ?? 1));
+
+  return (
+    <li
+      ref={ref}
+      className={`scroll-mt-6 border-t py-6 transition-colors duration-200 last:border-b ${
+        active ? "border-metal" : "border-ink-700"
+      }`}
+    >
+      <div className="flex gap-5">
+        {number && (
+          <span
+            className={`numeral w-8 shrink-0 text-5xl transition-colors duration-200 ${
+              active ? "text-flame" : "text-ink-400"
+            }`}
+          >
+            {number}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg leading-snug wrap-break-word text-ink-50">{heading}</h2>
+          {stop.time && (
+            <p data-numeric className="mt-1 text-ink-100">
+              {timeLabel(stop.time, locale)}
+            </p>
+          )}
+          {stop.title && stop.place && (
+            <p className="mt-1 wrap-break-word text-ink-100">{stop.place}</p>
+          )}
+          {stop.address && stop.address !== heading && (
+            <p className="mt-1 text-sm leading-relaxed wrap-break-word text-ink-300">
+              {stop.address}
+            </p>
+          )}
+
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {APPS.map(({ key, link }) => (
+              <li key={key} className="max-sm:flex-1">
+                <Button asChild variant="outline" className="h-11 w-full max-sm:px-3">
+                  <a
+                    href={link(stop)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={d("open_with")
+                      .replace("{place}", heading)
+                      .replace("{app}", d(key))}
+                  >
+                    {d(key)}
+                  </a>
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {onShow && (
+            <button
+              type="button"
+              onClick={onShow}
+              className="link mt-4 inline-flex cursor-pointer items-center gap-1.5 text-sm"
+            >
+              <MapPin className="size-4" aria-hidden="true" />
+              {d("show_on_map")}
+            </button>
+          )}
+        </div>
+      </div>
+    </li>
   );
 }

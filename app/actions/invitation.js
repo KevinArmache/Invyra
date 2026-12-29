@@ -5,13 +5,14 @@ import { after } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { sendMail } from '@/lib/email/transport'
 import { buildTicketEmail, TICKET_QR_CID } from '@/lib/email/ticket-email'
+import { expectedPeople } from '@/lib/guests/people'
 import { ensureTicketCode, guestQrFor } from '@/lib/invitation/guest-qr'
 import { ticketQrPng, ticketQrSvg } from '@/lib/qr'
+import { SPACE_FIELDS, guestSpace } from '@/lib/invitation/guest-space'
 import { directionsPath, stopsOf } from '@/lib/itinerary'
 import { SITE_URL } from '@/lib/site'
 import {
   clampSeats,
-  expectedPeople,
   formatTicketCode,
   newTicketCode,
 } from '@/lib/tickets'
@@ -88,6 +89,7 @@ export async function getInvitationByToken(token, { markViewed = true } = {}) {
     // (voir lib/invitation/guest-qr.js). Hors de guestView : le modèle n'en
     // reçoit pas le code dans GUEST_DATA.
     ticket: await guestQrFor(guest),
+    space: guestSpace(guest),
     event: {
       id: guest.event.id,
       title: guest.event.title,
@@ -99,9 +101,6 @@ export async function getInvitationByToken(token, { markViewed = true } = {}) {
       dressCode: guest.event.dressCode,
       contactPhone: guest.event.contactPhone,
       customMessage: guest.event.customMessage,
-      guestbookEnabled: guest.event.guestbookEnabled,
-      photosEnabled: guest.event.photosEnabled,
-      hasDirections: stopsOf(guest.event).length > 0,
       invitationTemplate: guest.event.templateCopy?.config || guest.event.invitationTemplate
     }
   }
@@ -112,8 +111,8 @@ export async function getInvitationByToken(token, { markViewed = true } = {}) {
  *
  * Les modèles transmettent aussi régime et notes, le plus souvent vides :
  * une valeur vide n'efface pas ce que l'invité a précisé dans le panneau de
- * réponse (saveRsvpDetails). `plus_one` n'est plus lu, les places sont
- * portées par `seats`.
+ * réponse (saveRsvpDetails). Un ancien champ `plus_one` est ignoré : les
+ * places sont portées par `seats`.
  */
 export async function updateRsvpStatus(token, data) {
   const status = data?.rsvp_status
@@ -197,8 +196,8 @@ export async function saveRsvpDetails(token, details = {}) {
  * Billet d'un invité, pour sa page et son PDF. Ne compte pas comme une
  * ouverture de l'invitation.
  *
- * @returns {Promise<null | { guest: object, event: object }>}  null pour un
- *   jeton inconnu
+ * @returns {Promise<null | { guest: object, event: object, space: object }>}
+ *   null pour un jeton inconnu ; `space` : voir lib/invitation/guest-space.js
  */
 export async function getTicketByToken(token) {
   if (typeof token !== 'string' || token.length > 64) return null
@@ -218,11 +217,8 @@ export async function getTicketByToken(token) {
           title: true,
           eventDate: true,
           time: true,
-          location: true,
-          itinerary: true,
           contactPhone: true,
-          guestbookEnabled: true,
-          photosEnabled: true,
+          ...SPACE_FIELDS,
           invitationTemplate: true,
           templateCopy: { select: { config: true } },
         },
@@ -243,6 +239,7 @@ export async function getTicketByToken(token) {
       ticketCode: confirmed ? code : null,
       checkedInAt: guest.checkedInAt,
     },
+    space: guestSpace(guest),
     event: {
       title: event.title,
       eventDate: event.eventDate,
@@ -250,8 +247,6 @@ export async function getTicketByToken(token) {
       location: event.location,
       stops: stopsOf(event),
       contactPhone: event.contactPhone,
-      guestbookEnabled: event.guestbookEnabled,
-      photosEnabled: event.photosEnabled,
       invitationTemplate: event.templateCopy?.config || event.invitationTemplate,
     },
   }
@@ -261,7 +256,8 @@ export async function getTicketByToken(token) {
  * Itinéraire de l'événement, pour la page d'itinéraire d'un invité. Ne
  * compte pas comme une ouverture de l'invitation.
  *
- * @returns {Promise<null | { event: object }>}  null pour un jeton inconnu
+ * @returns {Promise<null | { event: object, space: object }>}  null pour un
+ *   jeton inconnu
  */
 export async function getDirectionsByToken(token) {
   if (typeof token !== 'string' || token.length > 64) return null
@@ -269,13 +265,13 @@ export async function getDirectionsByToken(token) {
   const guest = await prisma.guest.findUnique({
     where: { invitationToken: token },
     select: {
+      rsvpStatus: true,
       event: {
         select: {
           title: true,
           eventDate: true,
           time: true,
-          location: true,
-          itinerary: true,
+          ...SPACE_FIELDS,
           invitationTemplate: true,
           templateCopy: { select: { config: true } },
         },
@@ -286,6 +282,7 @@ export async function getDirectionsByToken(token) {
 
   const { event } = guest
   return {
+    space: guestSpace(guest),
     event: {
       title: event.title,
       eventDate: event.eventDate,

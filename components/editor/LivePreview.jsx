@@ -10,22 +10,18 @@ import { SAMPLE_GUEST_QR } from "@/lib/invitation/sample-qr";
 /** L'ouverture a-t-elle changé ? Ses réglages, ou son code (openingCode). */
 function openingChanged(template, previous) {
   return (
-    template?.opening !== previous?.opening ||
-    template?.openingCode !== previous?.openingCode
+    template?.opening !== previous?.opening || template?.openingCode !== previous?.openingCode
   );
 }
 
 /**
- * Aperçu des éditeurs de template.
+ * Aperçu des éditeurs de modèle, avec un invité et un QR code d'exemple.
  *
  * L'écran d'ouverture masquerait le contenu à chaque frappe : il n'est donc
- * affiché que sur demande (bouton « Voir l'ouverture »), ou quand on modifie
- * justement ses réglages. Modifier autre chose le fait disparaître.
- *
- * L'invitation y porte un QR code d'entrée d'exemple, comme celle que chaque
- * invité recevra avec le sien.
+ * affiché que sur demande, ou quand on modifie justement ses réglages.
+ * Modifier autre chose le fait disparaître.
  */
-export default function LivePreview({ template, event, guestName }) {
+export default function LivePreview({ template, event }) {
   const { t } = useTranslation();
   // L'aperçu reconstruit tout le document à chaque changement : on le laisse
   // prendre du retard sur la frappe plutôt que de ralentir le formulaire.
@@ -45,7 +41,7 @@ export default function LivePreview({ template, event, guestName }) {
         key={replay}
         template={deferred}
         event={event}
-        guestName={guestName}
+        guestName={t("common.sample_guest")}
         guestQr={SAMPLE_GUEST_QR}
         showOpening={showOpening}
       />
@@ -55,12 +51,14 @@ export default function LivePreview({ template, event, guestName }) {
           setShowOpening(true);
           setReplay((value) => value + 1);
         }}
-        className="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-ink-850/90 px-3 py-1.5 text-xs text-gold shadow-elevation-1 backdrop-blur transition-colors hover:bg-ink-800"
+        className="absolute top-3 right-3 z-10 inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-ink-600 bg-ink-900/95 px-3 text-xs font-medium text-ink-50 shadow-elevation-1 transition-colors hover:border-flame hover:text-flame"
       >
-        <MailOpen className="h-3.5 w-3.5" />
-        {showOpening
-          ? t("portal.editor.general.replay_opening")
-          : t("portal.editor.general.show_opening")}
+        <MailOpen className="size-4" aria-hidden="true" />
+        {t(
+          showOpening
+            ? "portal.editor.general.replay_opening"
+            : "portal.editor.general.show_opening",
+        )}
       </button>
     </div>
   );

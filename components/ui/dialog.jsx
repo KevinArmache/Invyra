@@ -2,14 +2,20 @@
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "lucide-react";
+
+import {
+  closeClasses,
+  dialogClasses,
+  dialogTextClasses,
+  dialogTitleClasses,
+  overlayClasses,
+} from "@/components/ui/overlay";
+import { useReturnFocus } from "@/hooks/useReturnFocus";
+import { useTranslation } from "@/lib/i18n/Context";
 import { cn } from "@/lib/utils";
 
 function Dialog({ ...props }) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
-}
-
-function DialogTrigger({ ...props }) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
 function DialogPortal({ ...props }) {
@@ -24,40 +30,45 @@ function DialogOverlay({ className, ...props }) {
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn(
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/60 backdrop-blur-sm duration-300",
-        className,
-      )}
+      className={cn(overlayClasses, className)}
       {...props}
     />
   );
 }
 
+/**
+ * @param {boolean} [props.showOverlay]  sans voile pour un contenu plein écran :
+ *   en se dissipant, il retiendrait le toucher suivant
+ */
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  showOverlay = true,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }) {
+  const { t } = useTranslation();
+  const focus = useReturnFocus({ onOpenAutoFocus, onCloseAutoFocus });
+
   return (
-    <DialogPortal data-slot="dialog-portal">
-      <DialogOverlay />
+    <DialogPortal>
+      {showOverlay && <DialogOverlay />}
       <DialogPrimitive.Content
         data-slot="dialog-content"
-        className={cn(
-          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-90 data-[state=open]:slide-in-from-bottom-4 ease-[cubic-bezier(0.16,1,0.3,1)] fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-elevation-3 duration-300 sm:max-w-lg",
-          className,
-        )}
+        className={cn(dialogClasses, className)}
+        {...focus}
         {...props}
       >
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className={cn(closeClasses, "top-4 right-4")}
           >
-            <XIcon />
-            <span className="sr-only">Close</span>
+            <XIcon aria-hidden="true" />
+            <span className="sr-only">{t("common.close")}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>
@@ -67,11 +78,7 @@ function DialogContent({
 
 function DialogHeader({ className, ...props }) {
   return (
-    <div
-      data-slot="dialog-header"
-      className={cn("flex flex-col gap-2 text-center sm:text-left", className)}
-      {...props}
-    />
+    <div data-slot="dialog-header" className={cn("flex flex-col gap-2.5", className)} {...props} />
   );
 }
 
@@ -79,10 +86,7 @@ function DialogFooter({ className, ...props }) {
   return (
     <div
       data-slot="dialog-footer"
-      className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
-        className,
-      )}
+      className={cn("flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end", className)}
       {...props}
     />
   );
@@ -92,7 +96,7 @@ function DialogTitle({ className, ...props }) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-none font-semibold", className)}
+      className={cn(dialogTitleClasses, className)}
       {...props}
     />
   );
@@ -102,7 +106,7 @@ function DialogDescription({ className, ...props }) {
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn(dialogTextClasses, className)}
       {...props}
     />
   );
@@ -118,5 +122,4 @@ export {
   DialogOverlay,
   DialogPortal,
   DialogTitle,
-  DialogTrigger,
 };

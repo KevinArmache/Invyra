@@ -1,257 +1,165 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  ChevronLeft,
-  ChevronRight,
-  LogOut,
-  Plus,
-  X,
-} from "lucide-react";
+import { LogOut, PanelLeftClose, PanelLeftOpen, Plus } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import BrandMark from "@/components/common/BrandMark";
+import InitialAvatar from "@/components/common/InitialAvatar";
 import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
+import { isPageActive } from "@/components/shell/navigation";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useTranslation } from "@/lib/i18n/Context";
 
-function isActive(pathname, href, exact) {
-  // Une racine de section (`/dashboard`, `/admin`) ne doit pas rester active
-  // sur ses pages filles, alors que `/dashboard/events` doit l'être sur
-  // `/dashboard/events/123`.
-  if (exact) return pathname === href;
-  return pathname === href || pathname.startsWith(`${href}/`);
+/** Un élément du panneau replié n'a plus de libellé : une étiquette le dit. */
+function WithLabel({ show, label, children }) {
+  if (!show) return children;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="right">{label}</TooltipContent>
+    </Tooltip>
+  );
 }
 
 /**
- * Panneau latéral de l'espace connecté.
- *
- * Le repère de la page active est un filet or qui se déplie, l'icône prend
- * l'or ; au survol, l'icône avance d'un cran. En bas, la carte du compte
- * rappelle le rôle de la personne : administrateur ou éditeur.
- *
- * @param {boolean} props.showQuickAction  bouton « Nouvel événement » en tête
+ * Panneau latéral, sur grand écran. La page ouverte est éclairée depuis la
+ * gauche. En pied, le compte mène aux paramètres.
  */
-export default function Sidebar({
-  user,
-  navigation,
-  homeHref = "/dashboard",
-  footerLink,
-  showQuickAction = true,
-  isOpen,
-  isCollapsed,
-  onClose,
-  onToggleCollapse,
-}) {
+export default function Sidebar({ user, navigation, canCreate, isCollapsed, onToggleCollapse }) {
   const pathname = usePathname();
   const { t } = useTranslation();
-
-  // Une navigation ferme le tiroir mobile, sinon il masque la page d'arrivée.
-  useEffect(() => {
-    onClose();
-  }, [pathname, onClose]);
-
-  // Le repli ne vaut qu'en grand écran : en mobile le tiroir est toujours
-  // déployé, sinon il n'offrirait que des icônes sans libellé.
-  const showLabels = !isCollapsed || isOpen;
-
-  const initials = (user.name || user.email || "?").charAt(0).toUpperCase();
-
-  /** Lien avec infobulle quand le panneau est replié. */
-  function withTooltip(element, label, key) {
-    if (showLabels) return <li key={key}>{element}</li>;
-    return (
-      <li key={key}>
-        <Tooltip>
-          <TooltipTrigger asChild>{element}</TooltipTrigger>
-          <TooltipContent side="right" className="ml-1">
-            {label}
-          </TooltipContent>
-        </Tooltip>
-      </li>
-    );
-  }
-
-  function navLink(item) {
-    const active = isActive(pathname, item.href, item.exact);
-    const label = t(item.key);
-
-    const link = (
-      <Link
-        href={item.href}
-        aria-current={active ? "page" : undefined}
-        className={`group relative flex items-center rounded-md transition-colors duration-300 ${
-          showLabels ? "gap-3 px-3 py-2.5" : "justify-center p-2.5"
-        } ${
-          active
-            ? "bg-sidebar-accent text-ink-50"
-            : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-ink-50"
-        }`}
-      >
-        {/* Le repère actif est un filet doré à gauche, pas un aplat : l'or
-            reste un accent même quand cinq entrées sont visibles. */}
-        {active && (
-          <span
-            aria-hidden="true"
-            className="animate-draw-y absolute inset-y-1.5 -left-3 w-0.5 rounded-full bg-gold shadow-[0_0_10px_var(--gold)]"
-          />
-        )}
-        <item.icon
-          size={19}
-          strokeWidth={1.75}
-          className={`shrink-0 transition-[color,translate] duration-300 group-hover:translate-x-0.5 ${
-            active ? "text-gold" : ""
-          }`}
-        />
-        {showLabels && <span className="truncate text-sm">{label}</span>}
-      </Link>
-    );
-
-    return withTooltip(link, label, item.href);
-  }
-
-  const newEventLabel = t("portal.sidebar.new_event");
-  const newEventButton = (
-    <Button asChild className="group w-full">
-      <Link href="/dashboard/events/new" aria-label={newEventLabel}>
-        <Plus className="transition-transform duration-300 group-hover:rotate-90" />
-        {showLabels && <span className="truncate">{newEventLabel}</span>}
-      </Link>
-    </Button>
-  );
+  const name = user.name || user.email;
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-50 flex h-[100dvh] flex-col border-r border-sidebar-border bg-sidebar transition-[width,transform] duration-300 ease-out lg:translate-x-0 ${
-        isOpen ? "w-64 translate-x-0" : "-translate-x-full"
-      } ${isCollapsed ? "lg:w-[72px]" : "lg:w-64"}`}
-      style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+      className={`fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 lg:flex ${
+        isCollapsed ? "w-[76px]" : "w-62"
+      }`}
     >
-      {/* Lueur discrète en haut du panneau. */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-40"
-        style={{
-          background:
-            "radial-gradient(ellipse 80% 60% at 30% 0%, color-mix(in oklch, var(--gold) 8%, transparent), transparent 70%)",
-        }}
-      />
-
-      {/* ── En-tête ─────────────────────────────────────────────────── */}
-      <div className="relative flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border px-3">
-        <BrandMark
-          href={homeHref}
-          size="sm"
-          showName={showLabels}
-          className={showLabels ? "px-1.5" : "mx-auto"}
-        />
-
-        <button
-          type="button"
-          onClick={onToggleCollapse}
-          className="ml-auto hidden h-8 w-8 items-center justify-center rounded-md text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-ink-50 lg:flex"
-          aria-label={
-            isCollapsed
-              ? t("portal.sidebar.expand")
-              : t("portal.sidebar.collapse")
-          }
-        >
-          {isCollapsed ? (
-            <ChevronRight size={16} />
-          ) : (
-            <ChevronLeft size={16} />
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="ml-auto rounded-md p-2 text-sidebar-foreground transition-colors hover:bg-sidebar-accent lg:hidden"
-          aria-label={t("portal.sidebar.close_sidebar")}
-        >
-          <X size={20} />
-        </button>
+        className={`flex h-20 shrink-0 items-center ${isCollapsed ? "justify-center" : "justify-between pr-3 pl-6"}`}
+      >
+        <BrandMark href="/dashboard" showName={!isCollapsed} />
+        {!isCollapsed && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onToggleCollapse}
+            aria-label={t("portal.sidebar.collapse")}
+          >
+            <PanelLeftClose strokeWidth={1.5} />
+          </Button>
+        )}
       </div>
 
-      {/* ── Action principale ───────────────────────────────────────── */}
-      {showQuickAction && (
-        <div className="relative px-3 pt-5">
-          {showLabels ? (
-            newEventButton
-          ) : (
-            <Tooltip>
-              <TooltipTrigger asChild>{newEventButton}</TooltipTrigger>
-              <TooltipContent side="right" className="ml-1">
-                {newEventLabel}
-              </TooltipContent>
-            </Tooltip>
-          )}
+      {canCreate && (
+        <div className="px-4 pb-2">
+          <WithLabel show={isCollapsed} label={t("portal.sidebar.new_event")}>
+            <Button asChild variant="outline" size={isCollapsed ? "icon" : "default"} className={isCollapsed ? "" : "w-full"}>
+              <Link href="/dashboard/events/new" aria-label={t("portal.sidebar.new_event")}>
+                <Plus />
+                {!isCollapsed && t("portal.sidebar.new_event")}
+              </Link>
+            </Button>
+          </WithLabel>
         </div>
       )}
 
-      {/* ── Navigation ──────────────────────────────────────────────── */}
       <nav
         aria-label={t("portal.sidebar.main_nav")}
-        className="no-scrollbar relative flex-1 overflow-y-auto px-3 py-5"
+        className="no-scrollbar flex-1 overflow-y-auto px-4 py-4"
       >
-        <ul className="space-y-1">{navigation.map(navLink)}</ul>
-
-        {footerLink && (
-          <>
-            <hr className="my-5 border-sidebar-border" />
-            <ul>{navLink(footerLink)}</ul>
-          </>
-        )}
+        {navigation.map((group) => (
+          <div key={group.key} className="mb-6 last:mb-0">
+            {group.label &&
+              (isCollapsed ? (
+                <hr className="mx-2 mb-4 border-sidebar-border" />
+              ) : (
+                <p className="mb-2 px-3 text-xs text-ink-400">{t(group.label)}</p>
+              ))}
+            <ul className="space-y-0.5">
+              {group.items.map(({ key, icon: Icon, pages }) => {
+                const active = pages.some((page) => isPageActive(pathname, page));
+                return (
+                  <li key={key}>
+                    <WithLabel show={isCollapsed} label={t(key)}>
+                      <Link
+                        href={pages[0].href}
+                        aria-current={active ? "page" : undefined}
+                        aria-label={isCollapsed ? t(key) : undefined}
+                        className={`flex h-11 items-center gap-3 rounded-md text-sm font-medium transition-colors duration-150 ${
+                          isCollapsed ? "justify-center" : "px-3"
+                        } ${
+                          active
+                            ? "bg-linear-to-r from-flame/22 to-transparent text-ink-50"
+                            : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-ink-50"
+                        }`}
+                      >
+                        <Icon
+                          className={`size-5 shrink-0 ${active ? "text-flame" : "text-ink-400"}`}
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
+                        {!isCollapsed && t(key)}
+                      </Link>
+                    </WithLabel>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
 
-      {/* ── Pied ────────────────────────────────────────────────────── */}
-      <div className="relative shrink-0 space-y-3 border-t border-sidebar-border p-3">
-        <div
-          className={`flex items-center gap-3 ${showLabels ? "px-2" : "justify-center"}`}
-        >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/25 bg-gold/10 font-display text-sm text-gold">
-            {initials}
-          </span>
-          {showLabels && (
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm text-ink-100">
-                {user.name || t("portal.sidebar.account")}
-              </p>
-              <p title={user.email} className="truncate text-xs text-ink-400">
-                {user.email}
-              </p>
-              <p className="mt-1 text-[11px] leading-tight text-gold">
-                {t(`portal.admin.role_${user.role}`)}
-              </p>
-            </div>
-          )}
-        </div>
-
-        <div
-          className={`flex gap-1 ${showLabels ? "items-center" : "flex-col items-stretch"}`}
-        >
-          <LanguageSwitcher />
-          <Button
-            variant="ghost"
-            size="sm"
-            className={`text-ink-400 hover:text-ink-50 ${showLabels ? "flex-1 justify-start" : "justify-center px-0"}`}
-            asChild
+      <div className={`border-t border-sidebar-border p-3 ${isCollapsed ? "space-y-1" : ""}`}>
+        <WithLabel show={isCollapsed} label={t("portal.sidebar.settings")}>
+          <Link
+            href="/dashboard/settings"
+            aria-current={pathname === "/dashboard/settings" ? "page" : undefined}
+            aria-label={isCollapsed ? t("portal.sidebar.settings") : undefined}
+            className={`flex items-center gap-3 rounded-md py-2 transition-colors hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent ${
+              isCollapsed ? "justify-center" : "px-2.5"
+            }`}
           >
-            <button type="submit" form="logout-form">
-              <LogOut size={17} className="shrink-0" />
-              {showLabels && (
-                <span className="ml-2 truncate">
-                  {t("portal.sidebar.sign_out")}
+            <InitialAvatar name={name} />
+            {!isCollapsed && (
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-ink-50">{name}</span>
+                <span className="block truncate text-xs text-ink-400">
+                  {t(`portal.admin.role_${user.role}`)}
                 </span>
-              )}
-            </button>
-          </Button>
+              </span>
+            )}
+          </Link>
+        </WithLabel>
+
+        <div className={`mt-1 flex items-center ${isCollapsed ? "flex-col gap-1" : "justify-between"}`}>
+          {isCollapsed ? (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={onToggleCollapse}
+              aria-label={t("portal.sidebar.expand")}
+            >
+              <PanelLeftOpen strokeWidth={1.5} />
+            </Button>
+          ) : (
+            <LanguageSwitcher />
+          )}
+          <WithLabel show={isCollapsed} label={t("portal.sidebar.sign_out")}>
+            <Button
+              variant="ghost"
+              size={isCollapsed ? "icon-sm" : "sm"}
+              type="submit"
+              form="logout-form"
+              aria-label={isCollapsed ? t("portal.sidebar.sign_out") : undefined}
+            >
+              <LogOut strokeWidth={1.5} />
+              {!isCollapsed && t("portal.sidebar.sign_out")}
+            </Button>
+          </WithLabel>
         </div>
       </div>
     </aside>

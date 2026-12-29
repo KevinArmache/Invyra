@@ -1,46 +1,34 @@
 import { StatusBadge } from "@/components/shell/primitives";
+import { formatCount } from "@/lib/i18n/config";
 
 /**
- * Pièces communes à l'historique des envois (Server Component) et à la page
- * d'envoi (client) : sans état ni "use client", elles servent aux deux.
+ * Pièces communes à l'historique des envois (page serveur) et à la page d'un
+ * envoi (client) : sans état ni « use client », elles servent aux deux. `t`
+ * vient de getTranslations ou de useTranslation.
  */
 
-/** État d'un envoi → style de pastille de StatusBadge. */
-const BADGE_STATUS = {
-  sending: "active",
-  paused: "pending",
-  sent: "completed",
-};
+/** État d'un envoi → repère de StatusBadge. */
+const MARKS = { sending: "pending", paused: "draft", sent: "sent" };
 
-/** Pastille d'état d'un envoi. `t` vient de getTranslations ou useTranslation. */
-export function CampaignStatusBadge({ status, t }) {
+export function CampaignStatus({ status, t }) {
   return (
     <StatusBadge
-      status={BADGE_STATUS[status] ?? "draft"}
+      status={MARKS[status] ?? "draft"}
       label={t(`portal.campaigns.status_${status}`)}
     />
   );
 }
 
 /**
- * Barre d'avancement : la part des destinataires déjà traités. Les envoyés
- * en or, puis les échecs en rouge et les ignorés en gris ; le texte voisin
- * donne les nombres, la couleur n'est jamais seule à porter l'information.
+ * Part des destinataires déjà traités : les e-mails partis, les échecs, puis
+ * les personnes ignorées. Les nombres sont toujours écrits à côté.
  */
-export function CampaignProgress({
-  sent,
-  failed = 0,
-  skipped = 0,
-  total,
-  label,
-  className = "",
-}) {
-  const share = (value) => (total > 0 ? Math.min(100, (value / total) * 100) : 0);
-  const segments = [
-    { value: sent, color: "bg-gold" },
-    { value: failed, color: "bg-negative" },
-    { value: skipped, color: "bg-ink-400" },
-  ].filter((segment) => segment.value > 0);
+export function ProgressBar({ sent, failed = 0, skipped = 0, total, label }) {
+  const parts = [
+    { key: "sent", value: sent, color: "bg-flame" },
+    { key: "failed", value: failed, color: "bg-negative" },
+    { key: "skipped", value: skipped, color: "bg-ink-500" },
+  ].filter(({ value }) => value > 0);
 
   return (
     <div
@@ -48,16 +36,43 @@ export function CampaignProgress({
       aria-label={label}
       aria-valuemin={0}
       aria-valuemax={total}
-      aria-valuenow={sent + failed + skipped}
-      className={`flex h-1.5 w-full overflow-hidden rounded-full bg-ink-800 ${className}`}
+      aria-valuenow={Math.min(total, sent + failed + skipped)}
+      className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-ink-700"
     >
-      {segments.map((segment) => (
+      {parts.map(({ key, value, color }) => (
         <span
-          key={segment.color}
-          className={`h-full transition-[width] duration-500 ${segment.color}`}
-          style={{ width: `${share(segment.value)}%` }}
+          key={key}
+          className={`h-full rounded-full transition-[width] duration-500 ${color}`}
+          style={{ width: `${total > 0 ? Math.min(100, (value / total) * 100) : 0}%` }}
         />
       ))}
     </div>
+  );
+}
+
+/** L'avancement d'un envoi dans l'historique. */
+export function CampaignProgress({ campaign, t, locale }) {
+  const { sentCount, failedCount, total } = campaign;
+  const label = t("portal.campaigns.progress_label")
+    .replace("{done}", formatCount(sentCount, locale))
+    .replace("{total}", formatCount(total, locale));
+
+  return (
+    <span className="block">
+      <span className="mb-2 flex justify-between gap-3 text-xs">
+        <span data-numeric className="text-ink-100">
+          {label}
+        </span>
+        {failedCount > 0 && (
+          <span className="text-negative">
+            {t(`portal.campaigns.failed_${failedCount === 1 ? "one" : "other"}`).replace(
+              "{count}",
+              formatCount(failedCount, locale),
+            )}
+          </span>
+        )}
+      </span>
+      <ProgressBar sent={sentCount} failed={failedCount} total={total} label={label} />
+    </span>
   );
 }

@@ -1426,7 +1426,7 @@ export type $TemplatePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     status: $Enums.TemplateStatus | null
     config: runtime.JsonValue
     /**
-     * Groupe du modèle dans la galerie (voir lib/invitation/categories.js) :
+     * Groupe du modèle dans la galerie (voir lib/templates/categories.js) :
      * "wedding", "birthday", "party"… ; null = sans catégorie.
      */
     category: string | null

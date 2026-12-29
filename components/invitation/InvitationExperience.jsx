@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { updateRsvpStatus } from "@/app/actions/invitation";
-import GuestBar from "@/components/invitation/GuestBar";
+import WaitingLotus from "@/components/common/WaitingLotus";
+import GuestDock from "@/components/invitation/GuestDock";
 import InvitationPreview from "@/components/invitation/InvitationPreview";
 import RsvpDetailsSheet from "@/components/invitation/RsvpDetailsSheet";
 import WelcomeNote from "@/components/invitation/WelcomeNote";
@@ -30,12 +31,13 @@ const SHEET_DELAY = 1400;
  * `contentWindow` de notre propre iframe. Sans ce contrôle, n'importe quel
  * script de la page pourrait envoyer une réponse à la place de l'invité.
  *
- * Après une réponse, le panneau de réponse (RsvpDetailsSheet) s'ouvre
- * par-dessus le modèle. Une fois l'enveloppe ouverte (`INVITATION_OPENED`),
- * la barre de l'invité (GuestBar) mène à son billet et aux souvenirs.
+ * Après une réponse, le carton-réponse (RsvpDetailsSheet) monte par-dessus le
+ * modèle. Une fois l'enveloppe ouverte (`INVITATION_OPENED`), GuestDock mène au
+ * billet, à l'itinéraire et aux souvenirs.
  *
+ * @param {object} props.space       pages ouvertes à l'invité (lib/invitation/guest-space.js)
  * @param {string} props.background  couleur de fond du modèle
- * @param {string} [props.accent]    couleur d'accent du modèle
+ * @param {string} props.accent      couleur d'accent du modèle, pour l'attente
  * @param {{ code: string, svg: string }} [props.ticket]  QR code d'entrée de
  *   l'invité, affiché sur l'invitation (lib/invitation/guest-qr.js)
  * @param {boolean} [props.welcome]  l'invité vient de s'inscrire par le lien
@@ -46,7 +48,8 @@ export default function InvitationExperience({
   event,
   guest,
   ticket,
-  background = "#0a0a0a",
+  space,
+  background,
   accent,
   welcome = false,
 }) {
@@ -57,9 +60,9 @@ export default function InvitationExperience({
   // l'invité. Si ces données changeaient, le document serait reconstruit et
   // l'invitation rechargée (retour en haut, animations rejouées).
   const [initialRsvp] = useState(guest);
-  // Réponse à jour, pour le panneau et la barre de l'invité.
+  // Réponse à jour, pour le carton-réponse et les pages de l'invité.
   const [rsvp, setRsvp] = useState(guest);
-  // `key` remonte le panneau à chaque réponse, avec ses champs à jour.
+  // `key` remonte le carton à chaque réponse, avec ses champs à jour.
   const [sheet, setSheet] = useState(null);
   const iframeRef = useRef(null);
   const sheetTimer = useRef(null);
@@ -125,40 +128,17 @@ export default function InvitationExperience({
     meta.content = background;
   }, [background]);
 
-  const template = event.invitationTemplate;
-
-  if (!template) {
-    return (
-      <main
-        className="flex min-h-dvh flex-col items-center justify-center px-8 text-center text-white/60"
-        style={{ background }}
-      >
-        <span aria-hidden="true" className="animate-breathe mb-8 block">
-          <span className="animate-draw-x block h-px w-16 bg-[#e2b963]/70" />
-        </span>
-        <p className="animate-rise font-display text-2xl text-white/90">
-          {t("invite.preparing_title")}
-        </p>
-        <p
-          className="animate-rise mt-3 max-w-sm text-sm leading-relaxed"
-          style={{ "--rise-delay": "120ms" }}
-        >
-          {t("invite.preparing_desc")}
-        </p>
-      </main>
-    );
-  }
-
   return (
     <main className="fixed inset-0" style={{ background }}>
+      <h1 className="sr-only">{event.title}</h1>
       <InvitationPreview
         iframeRef={iframeRef}
-        template={template}
+        template={event.invitationTemplate}
         event={event}
         guestName={guest.name}
         rsvpData={initialRsvp}
         guestQr={ticket}
-        title={t("invite.frame_title").replace("{title}", event.title)}
+        title={t("common.invitation_frame").replace("{title}", event.title)}
         onLoad={() => setIsLoaded(true)}
         // Invisible, l'invitation ne reçoit pas les touchers : sinon un
         // invité impatient ouvrirait l'enveloppe sans la voir.
@@ -167,26 +147,23 @@ export default function InvitationExperience({
         }`}
       />
 
-      {/* Pendant le chargement du modèle (polices, photos) : le fond a déjà
-          la couleur de l'invitation, seul un filet doré respire. */}
+      {/* Pendant le chargement du modèle (polices, photos) : le fond et le
+          lotus ont déjà ses couleurs. */}
       <div
         aria-hidden={isLoaded}
-        className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-500 ${
+        className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
           isLoaded ? "opacity-0" : "opacity-100"
         }`}
       >
-        <span className="sr-only">{t("invite.loading")}</span>
-        <span className="block h-px w-16 animate-pulse bg-[#e2b963]/70" />
+        <WaitingLotus label={t("invite.loading")} className="size-full" style={{ color: accent }} />
       </div>
 
       {welcome && isOpened && <WelcomeNote eventTitle={event.title} />}
 
       {isOpened && !sheet?.open && (
-        <GuestBar
+        <GuestDock
           token={token}
-          showTicket={rsvp.rsvp_status === "confirmed"}
-          showDirections={Boolean(event.hasDirections)}
-          showMemories={Boolean(event.guestbookEnabled || event.photosEnabled)}
+          space={{ ...space, ticket: rsvp.rsvp_status === "confirmed" }}
         />
       )}
 
@@ -198,8 +175,6 @@ export default function InvitationExperience({
           status={sheet.status}
           token={token}
           guest={rsvp}
-          accent={accent}
-          showMemories={Boolean(event.guestbookEnabled || event.photosEnabled)}
           onSaved={setRsvp}
         />
       )}

@@ -16,3 +16,7 @@ prisma/backups/
 .env.*.local
 
 .DS_Store
+
+# Rendus intermédiaires de Blender (design/3d)
+design/3d/build/
+__pycache__/

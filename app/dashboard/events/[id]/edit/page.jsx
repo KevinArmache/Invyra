@@ -15,12 +15,8 @@ export default async function EditEventPage({ params }) {
   const { permissions } = await requireAuth();
   if (!permissions["event.edit"]) redirect(`/dashboard/events/${id}`);
 
-  let event;
-  try {
-    event = await getEventById(id);
-  } catch {
-    notFound();
-  }
+  const event = await getEventById(id);
+  if (!event) notFound();
 
   return <EditEventForm event={event} />;
 }

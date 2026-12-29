@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/app/actions/auth";
+import { PUBLIC_TEMPLATE_WHERE } from "@/lib/catalog/data";
 import { buildAnnouncementEmail } from "@/lib/email/announcement-email";
 import {
   countContactRecipients,
@@ -20,7 +21,7 @@ import { sendMail } from "@/lib/email/transport";
 import { contactSubject, unsubscribeHeaders, unsubscribeUrl } from "@/lib/email/unsubscribe";
 import { translate } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/server";
-import { PUBLIC_TEMPLATE_WHERE } from "@/lib/landing/data";
+import { Refusal, refusable } from "@/lib/refusal";
 import { templateLook } from "@/lib/templates/look";
 import { toEditableConfig } from "@/lib/templates/validation";
 
@@ -57,18 +58,21 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * Erreurs qui touchent tout l'envoi et pas un destinataire : quota du jour
  * atteint, serveur SMTP injoignable ou identifiants refusés. L'envoi se met
  * en pause au lieu de marquer chaque destinataire en échec.
+ *
+ * @returns {"smtp" | "quota" | null}  gardé en base (`lastError`), écrit en
+ *   toutes lettres par CampaignSender
  */
 function blockingError(error) {
   const code = error?.code;
   if (["EAUTH", "ECONNECTION", "ETIMEDOUT", "ESOCKET", "EDNS"].includes(code)) {
-    return "Le serveur d'envoi ne répond pas ou refuse la connexion. Vérifiez la configuration SMTP, puis reprenez l'envoi.";
+    return "smtp";
   }
   const details = `${error?.response ?? ""} ${error?.message ?? ""}`;
   if (
     [421, 450, 451, 452, 454, 550, 552, 554].includes(error?.responseCode) &&
     /quota|limit|rate|too many|exceeded/i.test(details)
   ) {
-    return "Quota d'envoi atteint sur le serveur SMTP. Reprenez l'envoi plus tard (avec Gmail, la limite se réinitialise en 24 heures).";
+    return "quota";
   }
   return null;
 }
@@ -90,7 +94,7 @@ async function templateForEmail(templateId) {
     id: template.id,
     name: template.name,
     categoryLabel: template.category
-      ? translate(getDictionary("fr"), `portal.templates.categories.${template.category}`)
+      ? translate(getDictionary("fr"), `common.categories.${template.category}`)
       : "",
     imageUrl: templateLook(toEditableConfig(template.config)).image || "",
   };
@@ -122,7 +126,7 @@ async function prepare(input) {
   const campaign = normalizeCampaignInput(input);
   const template = await templateForEmail(campaign.templateId);
   if (campaign.templateId && !template) {
-    throw new Error("Ce modèle n'est pas publié : il ne peut pas être annoncé.");
+    throw new Refusal("campaign_template");
   }
   return { campaign, template };
 }
@@ -249,39 +253,42 @@ async function chosenOrigins({ origins }) {
  * destinataire.
  */
 export async function previewCampaign(input) {
-  const session = await requirePermission("campaign.send");
-  const { campaign, template } = await prepare({ ...input, audience: "all" });
-  const { subject, html } = emailFor(campaign, template, await senderRecipient(session, input));
-  return { subject, html };
+  return refusable(async () => {
+    const session = await requirePermission("campaign.send");
+    const { campaign, template } = await prepare({ ...input, audience: "all" });
+    const { subject, html } = emailFor(campaign, template, await senderRecipient(session, input));
+    return { subject, html };
+  });
 }
 
 /** Envoie l'e-mail à qui l'écrit, pour le vérifier dans une vraie messagerie. */
 export async function sendCampaignTest(input) {
-  const session = await requirePermission("campaign.send");
-  const { campaign, template } = await prepare({ ...input, audience: "all" });
-  const { subject, text, html } = emailFor(
-    campaign,
-    template,
-    await senderRecipient(session, input),
-  );
+  return refusable(async () => {
+    const session = await requirePermission("campaign.send");
+    const { campaign, template } = await prepare({ ...input, audience: "all" });
+    const { subject, text, html } = emailFor(
+      campaign,
+      template,
+      await senderRecipient(session, input),
+    );
 
-  await sendMail({
-    to: session.email,
-    subject: `[Test] ${subject}`,
-    text,
-    html,
-    headers: unsubscribeHeaders(session.userId),
+    try {
+      await sendMail({
+        to: session.email,
+        subject: `[Test] ${subject}`,
+        text,
+        html,
+        headers: unsubscribeHeaders(session.userId),
+      });
+    } catch (error) {
+      console.error("[Annonce] Test non envoyé :", error.message);
+      throw new Refusal("mail_failed", { email: session.email });
+    }
+    return { email: session.email };
   });
-  return { email: session.email };
 }
 
 // ─── Envoi ───────────────────────────────────────────────────────────────────
-
-/** Message quand une audience est vide. */
-const NOBODY = {
-  user: "Cette personne ne reçoit pas les nouveautés d'Invyra : elle s'est désabonnée ou son compte est suspendu.",
-  contacts: "Aucun contact joignable ne correspond à cette origine.",
-};
 
 /** Destinataires d'un envoi. `userId` est vide pour un contact invité. */
 async function findRecipients(audience, { recipientId, contactFilter }) {
@@ -301,46 +308,46 @@ async function findRecipients(audience, { recipientId, contactFilter }) {
  * fois.
  */
 export async function launchCampaign(input) {
-  const session = await requirePermission("campaign.send");
-  const {
-    campaign: { recipientId, contactFilter, ...campaign },
-  } = await prepare(input);
+  return refusable(async () => {
+    const session = await requirePermission("campaign.send");
+    const {
+      campaign: { recipientId, contactFilter, ...campaign },
+    } = await prepare(input);
 
-  const recipients = await findRecipients(campaign.audience, { recipientId, contactFilter });
-  if (recipients.length === 0) {
-    throw new Error(
-      NOBODY[campaign.audience] ?? "Aucun utilisateur ne correspond à cette audience.",
-    );
-  }
-  // Les titres sont gardés, pas les clés : l'historique reste lisible même si
-  // l'événement est supprimé.
-  const origin = contactFilter && {
-    source: contactFilter.source,
-    events:
-      contactFilter.origins.length > 0
-        ? (await chosenOrigins(contactFilter)).map(({ title }) => title)
-        : [],
-  };
+    const recipients = await findRecipients(campaign.audience, { recipientId, contactFilter });
+    if (recipients.length === 0) {
+      throw new Refusal(campaign.audience === "user" ? "campaign_opted_out" : "campaign_nobody");
+    }
+    // Les titres sont gardés, pas les clés : l'historique reste lisible même si
+    // l'événement est supprimé.
+    const origin = contactFilter && {
+      source: contactFilter.source,
+      events:
+        contactFilter.origins.length > 0
+          ? (await chosenOrigins(contactFilter)).map(({ title }) => title)
+          : [],
+    };
 
-  const created = await prisma.$transaction(async (tx) => {
-    const row = await tx.emailCampaign.create({
-      data: {
-        ...campaign,
-        ...(origin && { contactFilter: origin }),
-        status: "sending",
-        total: recipients.length,
-        createdById: session.userId,
-      },
-      select: { id: true },
+    const created = await prisma.$transaction(async (tx) => {
+      const row = await tx.emailCampaign.create({
+        data: {
+          ...campaign,
+          ...(origin && { contactFilter: origin }),
+          status: "sending",
+          total: recipients.length,
+          createdById: session.userId,
+        },
+        select: { id: true },
+      });
+      await tx.emailCampaignRecipient.createMany({
+        data: recipients.map((recipient) => ({ ...recipient, campaignId: row.id })),
+        skipDuplicates: true,
+      });
+      return row;
     });
-    await tx.emailCampaignRecipient.createMany({
-      data: recipients.map((recipient) => ({ ...recipient, campaignId: row.id })),
-      skipDuplicates: true,
-    });
-    return row;
+
+    return { id: created.id };
   });
-
-  return { id: created.id };
 }
 
 /**
@@ -353,7 +360,7 @@ export async function sendCampaignBatch(campaignId) {
   await requirePermission("campaign.send");
 
   const campaign = await prisma.emailCampaign.findUnique({ where: { id: campaignId } });
-  if (!campaign) throw new Error("Envoi introuvable");
+  if (!campaign) return { error: "campaign_gone" };
 
   let processed = 0;
   let blocked = null;

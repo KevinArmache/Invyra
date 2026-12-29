@@ -56,7 +56,7 @@ async function shrink(file, kind) {
 export default function ImagePicker({ kind, value, onChange }) {
   const { t } = useTranslation();
   const c = (key) => t(`business_cards.image.${key}`);
-  const inputId = useId();
+  const nameId = useId();
   const inputRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -83,44 +83,64 @@ export default function ImagePicker({ kind, value, onChange }) {
   }
 
   return (
-    <div>
-      <p className="eyebrow">{c(`${kind}_label`)}</p>
+    <div role="group" aria-labelledby={nameId} className="min-w-0">
+      <p id={nameId} className="text-sm font-medium text-ink-100">
+        {c(`${kind}_label`)}
+      </p>
       <div className="mt-3 flex items-center gap-4">
         <span
-          className={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden border border-border bg-ink-850 ${
-            kind === "photo" ? "rounded-full" : "rounded-lg"
+          className={`flex size-16 shrink-0 items-center justify-center overflow-hidden border border-ink-600 bg-ink-850 ${
+            kind === "photo" ? "rounded-full" : ""
           }`}
         >
           {value ? (
             // eslint-disable-next-line @next/next/no-img-element -- image locale (data URL), jamais optimisée
-            <img src={value} alt="" className={`h-full w-full ${kind === "photo" ? "object-cover" : "object-contain p-1.5"}`} />
+            <img
+              src={value}
+              alt=""
+              className={`size-full ${kind === "photo" ? "object-cover" : "object-contain p-1.5"}`}
+            />
           ) : (
-            <ImagePlus className="h-5 w-5 text-ink-400" aria-hidden="true" />
+            <ImagePlus className="size-5 text-ink-400" aria-hidden="true" />
           )}
         </span>
         <div className="flex flex-wrap gap-2">
           <input
             ref={inputRef}
-            id={inputId}
             type="file"
             accept="image/png,image/jpeg,image/webp,image/svg+xml,image/heic,image/heif"
             className="sr-only"
+            aria-label={c(`${kind}_label`)}
+            tabIndex={-1}
             onChange={handleFile}
           />
-          <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()} disabled={busy}>
-            {busy ? <Loader2 className="animate-spin" /> : <ImagePlus />}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => inputRef.current?.click()}
+            disabled={busy}
+          >
+            {busy ? (
+              <Loader2 className="animate-spin" aria-hidden="true" />
+            ) : (
+              <ImagePlus aria-hidden="true" />
+            )}
             {value ? c("replace") : c(`${kind}_add`)}
           </Button>
           {value && (
-            <Button type="button" variant="ghost" size="sm" onClick={() => onChange("")} className="text-ink-400">
-              <X />
+            <Button type="button" variant="ghost" size="sm" onClick={() => onChange("")}>
+              <X aria-hidden="true" />
               {c("remove")}
             </Button>
           )}
         </div>
       </div>
-      <p className="mt-2 text-xs leading-relaxed text-ink-400" aria-live="polite">
-        {error || c("hint")}
+      <p
+        aria-live="polite"
+        className="text-xs leading-relaxed text-pretty text-negative not-empty:mt-3"
+      >
+        {error}
       </p>
     </div>
   );

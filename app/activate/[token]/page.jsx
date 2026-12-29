@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { LogIn } from "lucide-react";
 
 import ActivateForm from "@/components/auth/ActivateForm";
 import AuthShell from "@/components/auth/AuthShell";
-import InvitationUnavailable from "@/components/invitation/InvitationUnavailable";
+import Texts from "@/components/common/Texts";
+import Unavailable from "@/components/site/Unavailable";
 import { Button } from "@/components/ui/button";
 import { PASSWORD_MIN, findActivation } from "@/lib/auth/access";
 import { getTranslations } from "@/lib/i18n/server";
-import { SITE_NAME } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
 /**
  * Activation d'un accès : la personne arrive par le lien que
@@ -19,28 +19,16 @@ import { SITE_NAME } from "@/lib/site";
  */
 
 export async function generateMetadata() {
-  const { t, locale } = await getTranslations();
-  const title = t("activate.meta_title");
-  const description = t("activate.meta_description");
-  // Comme /templates : une page qui définit son propre `openGraph` ne reprend
-  // pas d'elle-même l'image générale du site.
-  const image = { url: "/opengraph-image", width: 1200, height: 630, alt: t("landing.meta.og_alt") };
+  const i18n = await getTranslations();
   return {
-    title,
-    description,
+    ...pageMetadata(i18n, {
+      title: i18n.t("activate.meta_title"),
+      description: i18n.t("activate.meta_description"),
+    }),
     // Lien personnel : jamais indexé, et jamais transmis à un autre site.
     // Rien sur la personne ici : l'aperçu se voit dans la conversation.
     robots: { index: false, follow: false },
     referrer: "no-referrer",
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      siteName: SITE_NAME,
-      locale: locale === "fr" ? "fr_FR" : "en_US",
-      images: [image],
-    },
-    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
@@ -55,7 +43,7 @@ export default async function ActivatePage({ params }) {
     // La base n'a pas répondu : pas « lien expiré », la personne doit
     // pouvoir réessayer.
     console.error("[activate] Chargement impossible :", error.message);
-    return <InvitationUnavailable />;
+    return <Unavailable />;
   }
 
   if (!user) {
@@ -63,13 +51,9 @@ export default async function ActivatePage({ params }) {
       <AuthShell
         title={t("activate.invalid_title")}
         subtitle={t("activate.invalid_desc")}
-        tagline={t("activate.tagline")}
       >
-        <Button asChild size="lg" variant="outline" className="h-11 w-full">
-          <Link href="/login">
-            <LogIn />
-            {t("nav.sign_in")}
-          </Link>
+        <Button asChild size="lg" className="w-full">
+          <Link href="/login">{t("site.sign_in")}</Link>
         </Button>
       </AuthShell>
     );
@@ -83,9 +67,11 @@ export default async function ActivatePage({ params }) {
           ? t("activate.subtitle").replace("{name}", user.name)
           : t("activate.subtitle_unnamed")
       }
-      tagline={t("activate.tagline")}
+      guest={user.name?.split(" ")[0]}
     >
-      <ActivateForm token={token} email={user.email} minLength={PASSWORD_MIN} />
+      <Texts names={["login", "activate"]}>
+        <ActivateForm token={token} email={user.email} minLength={PASSWORD_MIN} />
+      </Texts>
     </AuthShell>
   );
 }

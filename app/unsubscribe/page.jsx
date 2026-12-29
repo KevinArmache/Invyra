@@ -1,12 +1,10 @@
 import Link from "next/link";
-import { ArrowLeft, BellOff, BellRing, Settings } from "lucide-react";
 
-import { findSubscription } from "@/lib/email/subscription";
 import { updateSubscription } from "@/app/actions/unsubscribe";
-import { getTranslations } from "@/lib/i18n/server";
-import { Button } from "@/components/ui/button";
 import BrandMark from "@/components/common/BrandMark";
 import SubmitButton from "@/components/common/SubmitButton";
+import { findSubscription } from "@/lib/email/subscription";
+import { getTranslations } from "@/lib/i18n/server";
 
 export async function generateMetadata() {
   const { t } = await getTranslations();
@@ -66,81 +64,49 @@ export default async function UnsubscribePage({ searchParams }) {
   return (
     <main
       id="main"
-      className="grain relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden px-4 py-24 sm:px-6"
+      className="lit flex min-h-dvh flex-col items-center px-4 py-10 [--lit-x:50%] [--lit-y:38%] sm:px-6"
     >
-      <div
-        aria-hidden="true"
-        className="animate-breathe pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 50% 45% at 50% 40%, color-mix(in oklch, var(--gold) 11%, transparent), transparent 70%)",
-        }}
-      />
+      <BrandMark href="/" size="sm" />
 
-      <div className="animate-fade-in absolute top-6 left-1/2 -translate-x-1/2">
-        <BrandMark href="/" size="sm" priority />
-      </div>
-
-      <section className="surface animate-rise relative w-full max-w-lg rounded-2xl px-6 py-10 text-center sm:px-10">
-        <span className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full border border-gold/25 bg-gold/5">
-          {subscription && !subscribed ? (
-            <BellOff className="h-5 w-5 text-gold/80" strokeWidth={1.5} aria-hidden="true" />
-          ) : (
-            <BellRing className="h-5 w-5 text-gold/80" strokeWidth={1.5} aria-hidden="true" />
-          )}
-        </span>
-
-        <p className="eyebrow text-gold/80">{t("unsubscribe.eyebrow")}</p>
-        <h1 className="mt-3 text-3xl text-balance text-ink-50 sm:text-4xl">{title}</h1>
-        <hr className="rule-gold animate-draw-x mx-auto mt-5 w-20" />
-        <p className="mx-auto mt-5 max-w-sm text-sm leading-relaxed text-pretty text-ink-300">
-          {description}
-        </p>
-
-        {subscription && (
-          <form action={updateSubscription} className="mt-8">
-            <input type="hidden" name="token" value={tokenValue} />
-            <input type="hidden" name="subscribe" value={subscribed ? "0" : "1"} />
-            {subscribed ? (
-              <SubmitButton size="lg" icon={<BellOff />}>
-                {t("unsubscribe.unsubscribe_btn")}
-              </SubmitButton>
-            ) : (
-              <SubmitButton size="lg" variant="outline" icon={<BellRing />}>
-                {t("unsubscribe.resubscribe_btn")}
-              </SubmitButton>
-            )}
-          </form>
-        )}
-
-        {subscription && (
-          <p className="mx-auto mt-6 max-w-sm text-xs leading-relaxed text-ink-400">
-            {t(
-              subscription.hasAccount
-                ? "unsubscribe.events_note"
-                : "unsubscribe.invitations_note",
-            )}
+      <div className="my-auto w-full max-w-lg py-10">
+        <section className="paper plate-lg filet animate-arrive px-7 py-11 text-center shadow-elevation-3 sm:px-12 sm:py-14">
+          <h1 className="display-3 text-ink-50">{title}</h1>
+          <p className="mx-auto mt-4 max-w-sm leading-relaxed text-pretty text-ink-300">
+            {description}
           </p>
-        )}
 
-        <div className="mt-8 flex flex-col items-center justify-center gap-2 border-t border-border/60 pt-6 sm:flex-row sm:gap-4">
+          {subscription && (
+            <>
+              <form action={updateSubscription} className="mt-8">
+                <input type="hidden" name="token" value={tokenValue} />
+                <input type="hidden" name="subscribe" value={subscribed ? "0" : "1"} />
+                <SubmitButton size="lg" variant={subscribed ? "default" : "outline"}>
+                  {t(subscribed ? "unsubscribe.unsubscribe_btn" : "unsubscribe.resubscribe_btn")}
+                </SubmitButton>
+              </form>
+              <p className="mx-auto mt-6 max-w-sm text-sm leading-relaxed text-pretty text-ink-400">
+                {t(
+                  subscription.hasAccount
+                    ? "unsubscribe.events_note"
+                    : "unsubscribe.invitations_note",
+                )}
+              </p>
+            </>
+          )}
+        </section>
+
+        <p className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-3 text-sm">
           {/* Un contact invité sans compte n'a pas de paramètres à ouvrir. */}
           {(!subscription || subscription.hasAccount) && (
-            <Button asChild variant="ghost" size="sm" className="text-ink-300 hover:text-ink-50">
-              <Link href="/dashboard/settings">
-                <Settings className="h-4 w-4" />
-                {t("unsubscribe.settings_link")}
-              </Link>
-            </Button>
-          )}
-          <Button asChild variant="ghost" size="sm" className="text-ink-300 hover:text-ink-50">
-            <Link href="/">
-              <ArrowLeft className="h-4 w-4" />
-              {t("unsubscribe.home")}
+            <Link href="/dashboard/settings" className="link">
+              {t("unsubscribe.settings_link")}
             </Link>
-          </Button>
-        </div>
-      </section>
+          )}
+          <Link href="/" className="link">
+            {t("unsubscribe.home")}
+          </Link>
+        </p>
+      </div>
     </main>
   );
 }

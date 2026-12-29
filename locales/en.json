@@ -1,32 +1,13 @@
 {
-  "nav": {
-    "features": "Features",
-    "how_it_works": "How it works",
-    "pricing": "Pricing",
-    "sign_in": "Sign in",
-    "dashboard": "Dashboard",
-    "templates": "Templates",
-    "availability": "Availability",
-    "faq": "FAQ",
-    "open_menu": "Open menu",
-    "close_menu": "Close menu",
-    "main": "Main navigation",
-    "skip": "Skip to content",
-    "stationery": "Stationery",
-    "business_cards": "Business cards"
-  },
   "login": {
-    "title": "Welcome back",
+    "title": "Sign in",
     "subtitle": "Sign in to get back to your events and your guests' replies.",
-    "email": "Email",
+    "email": "Email address",
     "password": "Password",
-    "password_placeholder": "Enter your password",
     "submit": "Sign in",
-    "submitting": "Signing in...",
-    "error_generic": "Invalid email or password",
+    "error_generic": "Incorrect email address or password.",
     "error_suspended": "This account has been suspended. Contact the administrator.",
     "help": "No account or forgotten password? Ask the administrator for a link.",
-    "tagline": "Your invitations are waiting.",
     "meta_title": "Sign in",
     "meta_description": "Sign in to Invyra to manage your events, your invitations and your guests' replies."
   },
@@ -34,87 +15,54 @@
     "title": "Choose your password",
     "subtitle": "Hello {name}. You will use this password to sign in to Invyra with the address below.",
     "subtitle_unnamed": "You will use this password to sign in to Invyra with the address below.",
-    "tagline": "The team is waiting for you.",
     "password": "Password",
-    "password_hint": "At least 8 characters.",
-    "confirm": "Confirm password",
     "submit": "Save and sign in",
-    "submitting": "Saving...",
     "invalid_title": "This link no longer works",
     "invalid_desc": "It has expired, has already been used or was replaced. If you have already chosen your password, sign in. Otherwise, ask the administrator for a new link.",
     "meta_title": "Activate your access",
-    "meta_description": "Choose your password to open your Invyra workspace.",
-    "errors": {
-      "length": "The password must be between 8 and 128 characters long.",
-      "mismatch": "The passwords do not match.",
-      "expired": "This link has expired or has already been used. Ask the administrator for a new one.",
-      "unknown": "Your password could not be saved. Please try again in a moment."
-    }
+    "meta_description": "Choose your password to open your Invyra workspace."
   },
   "settings": {
     "title": "Settings",
     "subtitle": "Your profile, your password and your emails.",
     "profile_success": "Profile updated",
     "profile_title": "Profile",
-    "profile_desc": "Your personal information",
-    "email": "Email",
-    "email_desc": "Email cannot be changed",
+    "profile_desc": "What the team sees about you.",
+    "email": "Email address",
+    "email_desc": "You sign in with it, and it cannot be changed here.",
     "name": "Full name",
-    "name_placeholder": "Your name",
     "company": "Company",
-    "company_placeholder": "Your company",
-    "phone": "Phone number",
-    "phone_placeholder": "+1 234 567 8900",
+    "phone": "Phone",
+    "phone_placeholder": "+243 81 234 5678",
     "phone_hint": "So the administrator can reach you on WhatsApp.",
     "save": "Save changes",
-    "saving": "Saving...",
-    "password_title": "Change password",
-    "password_desc": "Your other signed-in devices will be signed out",
+    "password_title": "Password",
+    "password_desc": "Changing it signs out your other devices.",
     "current_password": "Current password",
-    "current_password_placeholder": "Enter current password",
     "new_password": "New password",
-    "new_password_placeholder": "Enter new password",
-    "confirm_password": "Confirm new password",
-    "confirm_password_placeholder": "Confirm new password",
     "change_password": "Change password",
-    "changing": "Changing...",
     "password_success": "Password changed",
-    "password_mismatch": "New passwords do not match",
-    "password_length": "Password must be at least 8 characters",
     "emails_title": "Emails",
-    "emails_desc": "What you receive from Invyra",
+    "emails_desc": "What Invyra sends you.",
     "marketing_label": "Invyra news",
-    "marketing_desc": "New templates and new features. Emails about your events, such as your guests' replies, always arrive.",
+    "marketing_desc": "New templates and new features. Emails about events, such as guests' replies, always arrive.",
     "marketing_on": "You will receive Invyra news",
     "marketing_off": "You will no longer receive Invyra news"
   },
   "dashboard": {
-    "title": "Dashboard",
+    "title": "Home",
     "welcome": "Here is where your events stand.",
     "greeting": "Hello {name}",
     "greeting_anonymous": "Hello",
-    "create_event": "Create event",
-    "total_events": "Events",
-    "total_guests": "Guests",
-    "invitations_viewed": "Invitations opened",
-    "confirmed_rsvps": "Confirmed attendance",
+    "create_event": "New event",
     "recent_events": "Recent events",
     "no_events": "No events yet",
     "no_events_desc": "Create your first event: a template, your guests, and you are ready.",
     "view_all": "View all events",
-    "guests": "guests",
     "next_event": "Next event",
     "no_upcoming_title": "No upcoming event",
     "no_upcoming_desc": "Give your event a date to follow the countdown here.",
     "open_event": "Open event",
-    "checklist": {
-      "title": "Getting started",
-      "progress": "{done} of {total}",
-      "create": "Create your event",
-      "template": "Choose the invitation template",
-      "guests": "Add your guests",
-      "send": "Send the invitations"
-    },
     "activity": {
       "title": "Recent activity",
       "empty": "Your guests' openings and replies will show up here.",
@@ -122,30 +70,50 @@
       "confirmed": "confirmed attendance",
       "declined": "can't make it",
       "maybe": "is not sure yet"
+    },
+    "lotus_one": "One point per guest, lit if they are coming.",
+    "lotus_many": "One point for {count} guests, lit if they are coming.",
+    "lotus_empty": "The lotus lights up as guests reply.",
+    "todo": {
+      "title": "To do",
+      "empty": "Nothing pending: upcoming events are ready.",
+      "date": "Set the date",
+      "template": "Choose the invitation template",
+      "guests": "Add the guests",
+      "send": "Send the remaining invitations ({count})",
+      "share": "Share the single link"
+    },
+    "later": "Coming up",
+    "coming_of": "{count} coming out of {total}",
+    "figures": {
+      "title": "All events",
+      "events": "Events",
+      "guests": "Guests",
+      "opened": "Invitations opened",
+      "answered": "Guests who replied",
+      "out_of": "{count} of {total}",
+      "answers": "Breakdown of replies"
     }
   },
   "portal": {
     "sidebar": {
-      "dashboard": "Dashboard",
       "events": "Events",
       "templates": "Templates",
-      "analytics": "Analytics",
       "settings": "Settings",
       "sign_out": "Sign out",
-      "open_sidebar": "Open menu",
-      "close_sidebar": "Close menu",
       "collapse": "Collapse menu",
       "expand": "Expand menu",
       "main_nav": "Workspace navigation",
-      "admin": "Admin panel",
-      "account": "My account",
-      "new_event": "New event"
+      "admin": "Administration",
+      "new_event": "New event",
+      "home": "Home",
+      "team": "Team",
+      "contacts": "Contacts",
+      "menu": "Menu"
     },
     "admin": {
-      "overview": "Overview",
-      "overview_subtitle": "The numbers of the Invyra platform",
       "users": "Team",
-      "users_subtitle": "You create the accesses. Editors work on every event, with the rights you set in Permissions.",
+      "users_subtitle": "You decide who has access. Editors work on every event, with the rights you set in Permissions.",
       "group_admins": "Administrators",
       "group_admins_desc": "Full access to the platform.",
       "group_editors": "Editors",
@@ -153,19 +121,14 @@
       "group_suspended": "Suspended accounts",
       "group_suspended_desc": "No access. Their events and guests are kept.",
       "no_editors": "No editors yet",
-      "no_editors_desc": "Create an access to entrust the events to someone else.",
+      "no_editors_desc": "Give someone access to entrust them with the events.",
       "search_members": "Name, email, company or phone",
       "permissions": {
         "title": "Permissions",
-        "subtitle": "Everything each role can do. A change applies right away, to all editors.",
-        "caption": "Rights of administrators and editors",
-        "col_permission": "Right",
-        "col_admin_short": "Admin",
-        "always": "Always allowed",
-        "locked": "Administrators only",
+        "subtitle": "What editors can do. Administrators always have every right. A change applies right away, to all editors.",
+        "locked": "Administrators only.",
         "granted": "{permission}: editors can do this",
         "revoked": "{permission}: editors can no longer do this",
-        "set_link": "Set their rights",
         "groups": {
           "events": "Events",
           "guests": "Guests",
@@ -184,8 +147,8 @@
               "desc": "Title, date, venue, schedule, message and status, archiving included."
             },
             "design": {
-              "label": "Customize the invitation",
-              "desc": "Pick a template, then change its texts, photos, colors and music."
+              "label": "Customise the invitation",
+              "desc": "Pick a template, then change its texts, photos, colours and music."
             },
             "delete": {
               "label": "Delete an event",
@@ -206,7 +169,7 @@
               "desc": "By email, to one person or the whole list, and by WhatsApp."
             },
             "link": {
-              "label": "Manage the shared link",
+              "label": "Manage the single link",
               "desc": "Open sign-ups, set how many are accepted and share the guest list."
             },
             "export": {
@@ -229,7 +192,7 @@
           "stats": {
             "view": {
               "label": "See the statistics",
-              "desc": "The page that gathers opens and replies for every event."
+              "desc": "Opened invitations and replies for every event, on the home page and in the list."
             }
           },
           "stationery": {
@@ -259,15 +222,12 @@
           "team": {
             "manage": {
               "label": "Manage the team and permissions",
-              "desc": "Create an access, change a role, suspend an account and set this page."
+              "desc": "Give access, change a role, suspend an account and set this page."
             }
           }
         }
       },
       "events": "Events",
-      "templates": "Templates",
-      "quick_actions": "Quick actions",
-      "manage_users": "Manage the team",
       "user": "Member",
       "phone": "Phone",
       "role_admin": "Administrator",
@@ -276,13 +236,9 @@
       "active": "Active",
       "pending": "To activate",
       "suspended": "Suspended",
-      "role_updated": "{name}'s role: {role}",
-      "account_suspended": "Account suspended",
-      "account_reactivated": "Account reactivated",
-      "account_deleted": "Account deleted. Its events are now under your name.",
       "promote_admin": "Make administrator",
       "demote_editor": "Make editor",
-      "renew_access": "Give a new access",
+      "renew_access": "Renew access",
       "promote_confirm": "Make {name} an administrator?",
       "promote_body": "This person will have the same rights as you: accounts, templates, contacts and emails. They will also be able to change your own access.",
       "reactivate_confirm": "Reactivate the account of {name}?",
@@ -295,29 +251,15 @@
       "you": "you",
       "actions": "Actions",
       "actions_for": "Actions for {name}",
-      "events_management": "All events",
-      "events_count": "{count} event(s) on the platform",
-      "view_events": "View events",
-      "event": "Event",
-      "date": "Date",
       "guests": "Guests",
       "created_on": "Created on",
-      "no_events": "No events yet",
-      "search_events": "Event, venue or creator…",
-      "filter_status": "Filter by status",
-      "all_statuses": "All",
-      "view_event": "View event",
-      "edit_event": "Edit event",
-      "emails": "Emails",
       "send_email": "Send an email",
       "contacts": "Contacts",
       "contacts_title": "Guest contacts",
-      "contacts_count": "{count} contact(s) saved, with the event where we got them",
-      "contacts_found": "{count} result(s)",
       "contacts_search": "Name, email, phone or event",
       "contacts_show_all": "See all contacts",
       "contacts_empty": "No contacts yet",
-      "contacts_empty_desc": "Each guest's email and phone number are added here as soon as they register.",
+      "contacts_empty_desc": "Every guest's email and phone number appear here as soon as they are on a guest list.",
       "contacts_col_name": "Name",
       "contacts_col_coordinates": "Contact details",
       "contacts_col_email": "Email",
@@ -326,93 +268,72 @@
       "contacts_col_event_date": "Event date",
       "contacts_col_source": "Obtained by",
       "contacts_col_date": "Saved on",
-      "contacts_source_host": "Added by the host",
-      "contacts_source_link": "Shared link",
+      "contacts_source_host": "Guest list",
+      "contacts_source_link": "Single link",
       "contacts_event_deleted": "Event deleted",
       "contacts_export": "Export as CSV",
-      "contacts_export_error": "The export failed. Please try again.",
+      "contacts_export_error": "The export did not work. Try again.",
       "contacts_delete_label": "Delete contact {name}",
       "contacts_delete_confirm": "Delete contact {name}?",
       "contacts_delete_body": "Their details are erased from the directory. If their event still exists, they stay in its guest list.",
-      "contacts_deleted": "Contact deleted"
+      "contacts_deleted": "Contact deleted",
+      "tabs": {
+        "access": "Access",
+        "permissions": "Permissions",
+        "contacts": "Directory",
+        "emails": "Announcement emails"
+      },
+      "promote_done": "{name} is now an administrator",
+      "demote_done": "{name} is now an editor",
+      "suspend_done": "{name}'s account is suspended",
+      "reactivate_done": "{name}'s account is active again",
+      "delete_done": "{name}'s account is deleted. Its events are now under your name.",
+      "contacts_subtitle": "Each guest's email and phone number, with the event where we got them.",
+      "contacts_write": "Write to them",
+      "contacts_count_one": "{count} contact",
+      "contacts_count_other": "{count} contacts",
+      "contacts_found_one": "{count} result",
+      "contacts_found_other": "{count} results"
     },
     "access": {
-      "new": "Create an access",
-      "new_title": "Create an access",
+      "new": "Give access",
+      "new_title": "Give someone access",
       "new_desc": "This person becomes an editor: they see every event on the platform and work on them with the rights set in Permissions.",
       "name": "Full name",
       "email": "Email",
       "phone": "Phone (optional)",
-      "phone_hint": "With the country code, WhatsApp opens directly on this person.",
       "method": "How do you want to share the access?",
       "method_link": "Activation link",
       "method_link_desc": "The person chooses their password. The link works once, for 7 days.",
       "method_password": "Generated password",
       "method_password_desc": "You see it only once and pass it on yourself.",
-      "submit": "Create the access",
-      "renew_title": "New access for {name}",
+      "submit": "Give access",
+      "renew_title": "Renew access for {name}",
       "renew_desc": "For a forgotten password or an expired link. A generated password replaces the old one right away and signs the person out.",
-      "renew_submit": "Give access",
-      "ready_title": "The access for {name} is ready",
+      "renew_submit": "Renew access",
+      "ready_title": "Access for {name} is ready",
       "ready_link": "Send this link to the person. It is shown only once: if you lose it, create another one.",
       "ready_password": "Pass on these details now: the password will not be shown again.",
       "link_label": "Activation link",
       "password_label": "Password",
-      "copy_link": "Copy link",
       "copy_password": "Copy details",
-      "copied": "Copied",
       "whatsapp": "Send on WhatsApp",
       "send_email": "Send by email",
       "email_sent": "Email sent",
       "emailed": "Link sent to {email}",
       "done": "Done",
       "message_link": "Hello {name}, here is your access to Invyra. Open this link to choose your password (valid for 7 days):\n{url}",
-      "message_password": "Hello {name}, here is your access to Invyra.\nEmail: {email}\nPassword: {password}\nSign in: {url}",
-      "errors": {
-        "name": "Enter the person's name.",
-        "email": "This email address is not valid.",
-        "phone": "This phone number is not valid.",
-        "exists": "An account already uses this address. Find it in the list to give it a new access.",
-        "expired": "This link is no longer valid. Create a new one.",
-        "mail": "The email was not sent. Send the link on WhatsApp, or try again.",
-        "self": "You cannot change your own account here.",
-        "not_found": "This account no longer exists.",
-        "suspended": "This account is suspended. Reactivate it first.",
-        "unknown": "Something went wrong. Please try again in a moment."
-      }
-    },
-    "analytics": {
-      "title": "Analytics",
-      "subtitle": "Openings and replies across all your events",
-      "total_events": "Events",
-      "total_guests": "Guests",
-      "view_rate": "Open rate",
-      "response_rate": "Response rate",
-      "views": "openings",
-      "rsvp_breakdown_title": "Replies breakdown",
-      "rsvp_breakdown_desc": "All your guests' replies",
-      "confirmed": "Attending",
-      "declined": "Not attending",
-      "pending": "No reply",
-      "event_performance_title": "By event",
-      "event_performance_desc": "Guests, openings and attendance for each event",
-      "no_events": "No events yet. Create an event to see its analytics.",
-      "no_date": "No date set",
-      "guests": "Guests",
-      "rate": "Attendance rate"
+      "message_password": "Hello {name}, here is your access to Invyra.\nEmail: {email}\nPassword: {password}\nSign in: {url}"
     },
     "error": {
-      "title": "This page could not be displayed",
-      "desc": "Something went wrong while loading. Try again; if the problem persists, reload the page.",
-      "reference": "Reference:",
-      "retry": "Try again"
+      "reference": "Reference:"
     },
     "events": {
       "list": {
         "title": "Events",
         "subtitle": "All events, their invitations and their guests",
         "create_btn": "Create event",
-        "search_placeholder": "Event, venue or creator",
+        "search_placeholder": "Title, venue or creator",
         "no_events_found": "No events found",
         "try_different_search": "Try a different search term",
         "show_all": "Show all events",
@@ -424,74 +345,60 @@
         "delete_btn": "Delete",
         "edit_btn": "Edit",
         "preview_btn": "Preview invitation",
-        "no_template": "Template to choose"
+        "no_template": "Template to choose",
+        "all": "All",
+        "view_label": "View",
+        "view_cards": "Cards",
+        "view_table": "Table",
+        "filter_label": "Filter by status",
+        "actions_for": "Actions for {title}",
+        "no_guests": "No guests",
+        "you": "you",
+        "delete_title": "Delete “{title}”?",
+        "col_event": "Event",
+        "col_date": "Date",
+        "col_status": "Status",
+        "col_created": "Created",
+        "col_guests": "Guests",
+        "col_opened": "Opened",
+        "col_coming": "Coming",
+        "col_actions": "Actions"
       },
       "created_by": "Created by",
       "new": {
         "title": "Create an event",
-        "subtitle": "Three steps: the event, its template, its guests.",
+        "subtitle": "The event first, then its invitation. Guests are added on its page.",
         "steps": {
-          "details": "Details",
-          "template": "Template",
-          "guests": "Guests"
+          "details": "The event",
+          "template": "The invitation"
         },
-        "success_event": "Event created",
-        "success_guest": "Guest added",
-        "error_guest": "Error adding guest",
-        "import_csv": "CSV import",
-        "add_guest": "Add manually",
-        "details_title": "Event information",
-        "details_desc": "This information fills in the invitation automatically.",
         "labels": {
-          "title": "Title *",
-          "date": "Date",
-          "time": "Time (shown on the invitation)",
-          "dress_code": "Dress code",
-          "description": "Description",
-          "name": "Full name *",
-          "email": "Email *",
-          "phone": "Phone (for WhatsApp)",
-          "contact_phone": "Contact number",
-          "itinerary": "Venue and itinerary"
+          "name": "Full name",
+          "email": "Email",
+          "phone": "Phone (WhatsApp)"
         },
         "placeholders": {
-          "title": "Sarah & Mark's Wedding",
-          "time": "19:00",
-          "dress_code": "Black Tie",
-          "desc": "Describe your event...",
-          "contact_phone": "+1 234 567 8900"
+          "contact_phone": "+243 81 234 5678"
         },
         "buttons": {
           "continue": "Continue",
-          "creating": "Creating...",
-          "first_template": "Create the first template",
+          "creating": "Creating…",
           "continue_with_template": "Continue with this template",
           "skip": "Choose later",
-          "add": "Add guest",
-          "finish": "Finish & manage event"
+          "add": "Add guest"
         },
-        "template_title": "Choose the invitation template",
-        "template_desc": "Pick a template from the gallery: you can then change its text, photos and colours.",
-        "no_templates": "No template is available yet.",
-        "guest_list": "Guest list",
-        "guests_added": "guest(s) added",
-        "no_guests_yet": "No guests yet",
-        "hints": {
-          "contact_phone": "Shown on every invitation for guests who have a question.",
-          "itinerary": "Add each place in the order of the day. Search for it, tap the map or type the address yourself."
-        }
+        "template_title": "Choose the invitation",
+        "template_desc": "Start from a template: its words, photos and colours can then be changed for this event.",
+        "no_templates": "No template is available yet."
       },
       "edit": {
         "title": "Edit event",
-        "update_btn": "Update",
         "success": "Event updated",
-        "preview_title": "Preview",
         "no_preview": "No template has been chosen for this invitation yet.",
         "select_template": "Choose a template",
         "configure_invitation": "Customise the invitation",
         "save_and_exit": "Save and exit",
         "template_saved": "This event's invitation has been saved.",
-        "template_applied": "The template was applied to the event.",
         "status_label": "Status",
         "status_draft": "Draft",
         "status_active": "Active",
@@ -499,49 +406,50 @@
         "tab_gallery": "Templates",
         "tab_customize": "Customise",
         "template_applied_pending": "Template applied. Customise it, then save.",
-        "copy_notice": "You are only editing this event's invitation: the original template is never changed.",
+        "copy_notice": "You are only changing this event's invitation, never the template.",
         "copy_source": "Starting template:",
-        "empty_desc": "Pick a template from the gallery, then customise its text, images and colours.",
-        "blank_code": "Blank page (code)"
+        "empty_desc": "You can then change its text, images and colours.",
+        "blank_code": "Blank page (code)",
+        "status_hint": "To sort your events. The invitation works in every case.",
+        "tab_music": "Music"
       },
       "csv": {
-        "hint": "One line per guest: {format}. Phone and seats are optional (1 seat by default) and a header line is ignored.",
-        "format": "Name,Email,Phone,Seats",
-        "choose_file": "Choose a file",
-        "check": "Check",
-        "content_label": "CSV content",
-        "valid": "valid",
-        "invalid": "with errors",
-        "import": "Import {count}",
-        "importing": "Importing…",
-        "error_missing": "Line {line}: missing name or email",
-        "error_email": "Line {line}: invalid email ({email})"
+        "hint": "One line per guest: {format}. Phone and seats are optional.",
+        "format": "Name, Email, Phone, Seats",
+        "choose_file": "Choose a CSV file",
+        "content_label": "Lines to import",
+        "import": "Import ({count})",
+        "importing": "Importing: {done} of {total}",
+        "error_missing": "Line {line}: the name or email is missing.",
+        "error_email": "Line {line}: unreadable email address ({email}).",
+        "added": "Guests added: {count}",
+        "refused": "Lines not imported: {count}",
+        "interrupted": "The import was interrupted. The remaining lines are still there: run it again."
       },
       "details": {
         "actions": {
           "event_deleted": "Event deleted.",
-          "sending": "Sending...",
-          "send_invitations": "Send by email",
-          "email_sent": "Email sent",
-          "guest_deleted": "Guest deleted.",
           "back_to_events": "Back to events",
           "edit": "Edit",
           "customize_invitation": "Customise the invitation",
           "download_pdf": "Download PDF",
-          "downloading_pdf": "Preparing PDF…"
+          "downloading_pdf": "Preparing PDF…",
+          "choose_invitation": "Choose the invitation"
         },
         "tabs": {
           "overview": "Overview",
           "guests": "Guests",
           "checkin": "Event day",
           "memories": "Memories",
-          "stationery": "Stationery"
+          "stationery": "Paper"
         },
         "kpi": {
           "invited": "Guests",
           "sent": "Sent",
           "opened": "Opened",
-          "responded": "Replies"
+          "responded": "Replies",
+          "invited_max": "out of {max} at most",
+          "expected": "People expected"
         },
         "meta": {
           "date": "Date",
@@ -553,44 +461,31 @@
         "overview": {
           "stats_title": "Guest replies",
           "copy_link": "Copy this page's link",
-          "copy_link_hint": "Handy to share it with a team member.",
-          "link_copied": "Link copied",
           "active_template": "The invitation",
           "summary": "Details",
           "message": "Personal message",
           "no_details": "No description or personal message yet.",
-          "pdf_guest": "Dear guest",
-          "copy_public_link": "Copy shared link"
+          "copy_public_link": "Copy the single link",
+          "expected": "People expected, companions included: {count}.",
+          "pdf_guest": "Dear guests"
         },
         "guests": {
           "title": "Guest list",
-          "subtitle": "Add your guests, then send them their personal link",
-          "add_btn": "Add",
+          "add_btn": "Add guests",
           "table": {
             "email": "Email",
             "whatsapp": "WhatsApp"
           },
-          "status": {
-            "pending": "Pending",
-            "attending": "Attending",
-            "declined": "Not attending",
-            "maybe": "Maybe"
-          },
-          "opened": "Opened",
           "not_opened": "Not opened yet",
-          "opened_on": "Invitation opened on {date}",
-          "delete_confirm": "Delete this guest?",
-          "resend": "Resend",
-          "search": "Search a guest...",
-          "import_failed": "import(s) failed",
-          "bulk_needs_template": "Choose the invitation template first to be able to send it.",
-          "bulk_hint": "Sends the email to guests who have not received it yet.",
+          "opened_on": "Opened on {date}",
+          "search": "Name, email or phone",
+          "bulk_needs_template": "Choose the invitation before sending it: the link would lead to an empty page.",
           "export": {
-            "button": "Export PDF",
-            "exporting": "Exporting…",
+            "button": "Export as PDF",
+            "exporting": "Preparing the PDF…",
             "all": "All guests",
-            "confirmed": "Confirmed only",
-            "error": "PDF export failed. Please try again.",
+            "confirmed": "Only those coming",
+            "error": "The PDF could not be prepared. Try again.",
             "filename": "guests",
             "filename_confirmed": "confirmed-guests",
             "pdf": {
@@ -599,21 +494,16 @@
               "contact": "Contact:",
               "columns": {
                 "name": "Name",
-                "email": "Email",
-                "phone": "Phone",
-                "status": "Status",
                 "notes": "Diet · Notes",
                 "people": "Ppl",
-                "arrived": "Arrival"
+                "arrived": "Arrival",
+                "contact": "Contact",
+                "answer": "Reply"
               },
               "summary": {
                 "total": "Guests",
-                "confirmed": "Attending",
-                "declined": "Not attending",
-                "maybe": "Maybe",
-                "pending": "Pending",
-                "expected": "Expected people",
-                "arrived": "Arrived"
+                "expected": "People expected",
+                "arrived": "People checked in"
               },
               "generated_on": "Generated on {date}",
               "page": "Page {page} / {total}",
@@ -623,114 +513,126 @@
           "seats_label": "Seats",
           "seats_hint": "Reserved seats, guest included",
           "seats_badge": "{count} seats",
-          "attending_badge": "{attending}/{seats} ppl",
-          "arrived_badge": "In {time}",
+          "attending_badge": "{attending} of {seats} seats",
+          "arrived_badge": "In the room since {time}",
           "edit": "Edit",
           "edit_title": "Edit guest",
           "edit_desc": "Seats include the guest themselves.",
           "save": "Save",
           "saved": "Guest updated",
-          "download_invitation": "Download {name}'s invitation as PDF",
-          "via_link": "Via link",
-          "via_link_hint": "Joined through the invitation's shared link",
+          "download_invitation": "Invitation as PDF",
+          "via_link": "signed up through the link",
           "public_link": {
-            "title": "Shared invitation link",
-            "desc": "Share a single link. Each guest writes their name, gets their personal invitation and appears in your list.",
+            "title": "Single link",
             "step_1": "You send the same link to everyone: WhatsApp, social media, printed QR code.",
             "step_2": "Each guest enters their name and phone number.",
             "step_3": "They get an invitation in their name, with their reply and entry ticket.",
-            "enable": "Turn on the shared link",
-            "enabled": "Shared link turned on",
-            "needs_template": "Choose the invitation design first",
-            "status_on": "Active",
+            "enable": "Turn on the single link",
+            "enabled": "The single link is open.",
+            "needs_template": "Choose the invitation first: the link's page would be empty.",
+            "status_on": "Open",
             "status_off": "Paused",
-            "paused_desc": "The link is paused: nobody can join. Guests who already joined keep their invitation.",
-            "resume": "Turn back on",
+            "paused_desc": "The link is paused: nobody can sign up. Guests who already signed up keep their invitation.",
+            "resume": "Reopen the link",
             "pause": "Pause",
             "paused": "Link paused",
-            "copy": "Copy",
-            "copied": "Shared link copied",
-            "whatsapp": "WhatsApp",
-            "whatsapp_message": "You're invited to “{title}”. Open this link, write your name and get your invitation: {url}",
-            "open": "Open",
-            "seats_label": "People per registration",
+            "whatsapp_message": "You're invited to “{title}”. Open this link and write your name to get your invitation: {url}",
+            "seats_label": "People per sign-up",
             "seats_hint": "The most a guest can announce, themselves included.",
             "saved": "Setting saved",
-            "joined_none": "Nobody has joined through this link yet",
-            "joined_one": "1 guest joined through this link",
-            "joined_other": "{count} guests joined through this link",
-            "regenerate": "Regenerate",
-            "regenerate_title": "Regenerate the shared link?",
-            "regenerate_desc": "The old link will stop working immediately, including QR codes already printed. Guests who already joined keep their invitation.",
+            "regenerate_title": "Replace the single link?",
+            "regenerate_desc": "The old link will stop working immediately, including QR codes already printed. Guests who already signed up keep their invitation.",
             "regenerated": "New link created",
-            "qr_alt": "QR code of the shared link",
-            "qr_hint": "To print on an invitation card or a poster",
-            "qr_download": "Download",
-            "choice_hint": "Shared link or guest list: an event uses one or the other. Once the link is on, guests can no longer be added by hand.",
+            "qr_alt": "QR code of the single link",
+            "qr_hint": "To print on a card or a poster.",
+            "qr_download": "Download the QR code",
             "limit_label": "Maximum sign-ups",
             "limit_hint": "The link closes as soon as this number is reached.",
-            "limit_save": "Save",
             "limit_invalid": "Enter a number of sign-ups greater than zero.",
-            "limit_missing": "This link has no limit yet. Enter the maximum number of sign-ups.",
-            "joined_progress": "{count} / {max} sign-ups",
             "joined_full": "Full: the link no longer accepts sign-ups.",
-            "list_mode_title": "This event uses a guest list",
-            "list_mode_desc": "The shared link and a guest list can't be combined. To switch to the shared link, first remove the guests you added by hand.",
-            "copy_list": "Copy the list",
-            "list_copied": "Sign-up list copied",
-            "list_heading": "Signed up through the shared link: {count}",
+            "copy_list": "Copy as text",
+            "list_heading": "Guest list: {count}",
             "list_people": "{count} people",
-            "list_link_title": "Share the guest list",
-            "list_link_desc": "Anyone with this link can see the list, even without an Invyra account: names, number of people and responses. Phone numbers and emails stay private.",
+            "list_link_title": "Share the list",
+            "list_link_desc": "For the protocol team, family or a partner. This link shows names, party sizes and replies, with no account needed. Phone numbers and emails stay private.",
             "list_link_create": "Create the list link",
             "list_link_created": "List link created",
             "list_link_label": "Guest list link",
-            "list_link_copied": "List link copied",
-            "list_link_whatsapp": "Here is the guest list for \"{title}\", updated live: {url}",
-            "list_link_regenerate_title": "Regenerate the list link?",
+            "list_link_whatsapp": "Here is the guest list for “{title}”, updated live: {url}",
+            "list_link_regenerate_title": "Replace the list link?",
             "list_link_regenerate_desc": "The old link will stop working immediately. Send the new one to the people who need to see the list.",
             "list_link_regenerated": "New list link created",
             "list_link_disable": "Turn off",
             "list_link_disabled": "List link turned off",
-            "list_files_hint": "Or send it as a file:",
-            "list_pdf": "PDF"
+            "list_files_hint": "Or send it once:",
+            "joined": "sign-ups",
+            "joined_of": "of {max} sign-ups"
           },
-          "subtitle_link": "Your guests sign up themselves through the shared link and appear here."
+          "add_title": "Add guests",
+          "add_mode": "How to add",
+          "add_one": "One by one",
+          "add_file": "From a spreadsheet",
+          "added": "{name} is on the list.",
+          "empty": "No guests yet",
+          "empty_link": "People who sign up through the link will appear here.",
+          "filter_label": "Filter by reply",
+          "unsent": "Not sent yet",
+          "show_more": "Show {count} more",
+          "email_first": "Send the invitation to {name} by email",
+          "email_again": "Send the invitation to {name} by email again",
+          "whatsapp_first": "Send the invitation to {name} on WhatsApp",
+          "whatsapp_again": "Send the invitation to {name} on WhatsApp again",
+          "email_sent": "Invitation sent to {name}",
+          "actions_for": "Actions for {name}",
+          "remove": "Remove",
+          "remove_title": "Remove {name} from the list?",
+          "remove_desc": "Their invitation link and ticket will stop working. Their reply will be lost.",
+          "removed": "{name} is no longer on the list.",
+          "send_all": {
+            "action": "Send by email",
+            "title": "Send {count} invitations by email?",
+            "desc": "Every guest with an email address who has not received this email yet will get their personal link.",
+            "confirm": "Send",
+            "sending": "Sending: {done} of {total}",
+            "sent": "Invitations sent: {count}",
+            "failed": "Failed to send: {count}",
+            "failed_hint": "Check these addresses, then send again: they are still marked as not sent."
+          },
+          "start": {
+            "title": "How do you invite people?",
+            "list_title": "You have the list of names",
+            "list_desc": "Add your guests one by one or from a spreadsheet. Each one receives a personal invitation by email or on WhatsApp.",
+            "list_action": "Make the list",
+            "link_title": "You prefer a single link",
+            "link_desc": "Share the same address with everyone. Each person writes their name there and receives their invitation, up to the number you set.",
+            "link_action": "Create the link",
+            "hint": "An event uses one or the other. You can switch as long as nobody has signed up."
+          }
         },
         "checkin": {
-          "title": "Event-day check-in",
-          "subtitle": "Guests show their ticket at the entrance, your team scans it.",
-          "arrived_people": "People arrived",
-          "arrived_guests": "Guests arrived",
-          "of_expected": "of {count} expected",
-          "of_confirmed": "of {count} confirmed",
+          "arrived_guests": "Tickets scanned: {count} of {total}.",
+          "of_expected": "of {count} people expected",
           "link_title": "Check-in team link",
-          "link_desc": "Send this link to the people at the door. They scan tickets from their phone, without an Invyra account.",
+          "link_desc": "Send it to the people at the door. They scan tickets with their phone, with no account.",
           "create": "Create the check-in link",
-          "copy": "Copy",
-          "copied": "Link copied",
-          "whatsapp": "WhatsApp",
-          "whatsapp_message": "Here is the link to check in the guests of \"{title}\". Open it on your phone on the day to scan tickets: {url}",
-          "open": "Open",
-          "regenerate": "Regenerate",
-          "regenerate_title": "Regenerate the check-in link?",
-          "regenerate_desc": "The old link will stop working immediately. Remember to send the new one to your team.",
-          "regenerated": "New link created",
+          "whatsapp_message": "Here is the link to check in the guests of “{title}”. Open it on your phone on the day to scan tickets: {url}",
+          "regenerate_title": "Replace the check-in link?",
+          "regenerate_desc": "The old link stops right away. Send the new one to the team at the door.",
+          "regenerated": "The check-in link is ready.",
           "arrivals": "Arrivals",
-          "arrivals_empty": "No arrivals yet. They will show up here on the day.",
-          "people_one": "1 person",
-          "people_other": "{count} people"
+          "arrivals_empty": "Nobody yet",
+          "inside": "In the room",
+          "arrivals_hint": "Arrivals show up here on the day, with each ticket scanned."
         },
         "memories": {
           "title": "Memories",
-          "subtitle": "Guestbook messages, photos and videos shared by your guests.",
           "guestbook": "Guestbook",
           "photos": "Photos and videos",
           "guestbook_toggle": "Guestbook open to guests",
           "photos_toggle": "Photo and video sharing open to guests",
           "settings_saved": "Setting saved",
-          "messages_empty": "No messages yet.",
-          "photos_empty": "No photos or videos yet.",
+          "messages_empty": "No messages",
+          "photos_empty": "No photos",
           "hide": "Hide",
           "show": "Show",
           "hidden": "Hidden",
@@ -741,25 +643,27 @@
           "deleted": "Deleted",
           "open_original": "Open original",
           "by": "by {name}",
-          "guest_access": "Your guests reach it from their invitation (\"Memories\" button) and from their ticket.",
+          "guest_access": "Your guests open memories from their invitation and their ticket.",
           "delete_video_confirm": "Delete this video?",
-          "video": "Video"
+          "video": "Video",
+          "messages_hint": "Messages left by your guests will show up here.",
+          "photos_hint": "Photos and videos shared by your guests will show up here."
         },
         "stationery": {
-          "title": "Printed invitations",
+          "title": "Paper invitations",
           "subtitle": "Pick a card to print: it uses your event details and photos.",
-          "empty_title": "No print template yet",
-          "empty_desc": "Printed invitations will soon be available in your space.",
-          "choose": "Print templates",
+          "empty_title": "No paper template yet",
+          "empty_desc": "Paper invitations will soon be available in your space.",
+          "choose": "Paper templates",
           "photos_from_invitation": "The photos of your online invitation are reused on the card. We adjust framing and text before the proof.",
           "photos_sample": "The photos shown are samples. Add your photos to your online invitation: they will be reused on the card.",
           "mode_label": "Printing",
           "generic_option": "The same card for everyone",
-          "generic_hint": "The QR code leads to the shared link: each guest writes their name there.",
-          "generic_hint_no_link": "Without an active shared link, the card has no QR code.",
+          "generic_hint": "The QR code leads to the single link: each guest writes their name there.",
+          "generic_hint_no_link": "Without an active single link, the card has no QR code.",
           "named_option": "One card per guest, with their name ({count} cards)",
           "named_hint": "Each card carries the guest's name and personal QR code: reply, directions and ticket in one scan.",
-          "enable_link_tip": "Turn on the shared link in the Guests tab to print a common QR code on every card.",
+          "enable_link_tip": "Turn on the single link in the Guests tab to print a common QR code on every card.",
           "order_message": "Hello, I would like to print the invitations for “{event}” with the “{name}” design ({format}): {mode}, {quantity} cards at {price}, {total} in total.",
           "order_mode_generic": "the same card for everyone",
           "order_mode_named": "one card with each guest's name",
@@ -799,6 +703,31 @@
         "remove_stop": "Remove stop",
         "add_stop": "Add a stop",
         "max_stops": "{count} stops maximum."
+      },
+      "form": {
+        "main_title": "The event",
+        "main_hint": "These details fill in the invitation, the ticket and the emails.",
+        "title": "Title",
+        "title_placeholder": "Marie and Jean's wedding",
+        "date": "Day",
+        "time": "Time",
+        "time_placeholder": "From 6 pm",
+        "time_hint": "Shown as written on the invitation. The countdown follows the first time you write.",
+        "time_written": "Write it another way (“from 6 pm”)",
+        "time_clock": "Pick an exact time",
+        "place_title": "The place",
+        "place_hint": "One stop per place, in the order of the day. Guests open directions from their invitation.",
+        "guests_title": "For your guests",
+        "guests_hint": "What they need to know before coming. All optional.",
+        "dress_code": "Dress code",
+        "dress_code_placeholder": "Black tie",
+        "contact_phone": "Number to call",
+        "contact_phone_placeholder": "+243 81 234 5678",
+        "contact_phone_hint": "Shown on the invitation, for questions.",
+        "message": "A word from the hosts",
+        "message_hint": "Used in the invitation and in the email that comes with it.",
+        "description": "Description",
+        "description_placeholder": "How the evening will unfold, what is planned for children…"
       }
     },
     "templates": {
@@ -807,71 +736,48 @@
         "subtitle": "The gallery of invitation templates. You pick your event's template from its page, then customise it.",
         "subtitle_admin": "Create and manage the templates offered in the gallery.",
         "new_btn": "New template",
-        "no_templates": "No template is available yet",
-        "no_templates_desc": "Templates published by the Invyra team will show up here.",
-        "no_templates_desc_admin": "Create the first template of the gallery.",
-        "create_first": "Create the first template",
-        "delete_confirm": "Are you sure you want to delete this template?",
+        "no_templates": "The gallery is empty",
+        "no_templates_desc": "Templates published by the team will appear here.",
+        "delete_confirm": "The template leaves the gallery. Events that use it keep their invitation.",
         "delete_success": "Template deleted",
-        "preview_btn": "Preview template",
-        "edit_btn": "Edit template",
+        "edit_btn": "Edit",
         "status_draft_badge": "Draft",
         "status_in_progress_badge": "In progress",
         "status_completed_badge": "Completed",
-        "search_placeholder": "Search a template...",
-        "usage_label": "uses",
-        "usage_hint": "How many times this template was picked for an event",
+        "search_placeholder": "Template name",
         "duplicate_btn": "Duplicate",
         "duplicate_success": "Template duplicated: you can now customise it.",
-        "feature_btn": "Show on home page",
-        "unfeature_btn": "Remove from home page",
-        "featured_badge": "Home",
-        "feature_success": "The template now appears on the home page.",
-        "unfeature_success": "The template was removed from the home page.",
+        "feature_btn": "Add to the public catalogue",
+        "unfeature_btn": "Remove from the public catalogue",
+        "featured_badge": "In the catalogue",
+        "feature_success": "The template is now in the public catalogue.",
+        "unfeature_success": "The template is no longer in the public catalogue.",
         "reset_filters": "Show all templates",
         "announce_btn": "Announce by email",
         "medium_label": "Template type",
         "medium_digital": "Online invitations",
-        "medium_print": "Stationery",
-        "no_print_templates": "No print template yet",
-        "no_print_templates_desc": "Add a print template with the prisma/scripts/seed-code-template.mjs script, or duplicate an existing one.",
+        "medium_print": "Paper",
+        "no_print_templates": "No paper template",
         "medium_card": "Business cards",
-        "no_card_templates": "No business card yet",
-        "no_card_templates_desc": "Add a business card with the prisma/scripts/seed-code-template.mjs script (\"medium\": \"card\"), or duplicate an existing one."
+        "no_card_templates": "No business card",
+        "actions_for": "Actions for {name}",
+        "preview_of": "Preview {name}",
+        "used_never": "Not chosen yet",
+        "used_once": "Chosen once",
+        "used_times": "Chosen {count} times",
+        "delete_btn": "Delete",
+        "delete_title": "Delete “{name}”?",
+        "no_paper_templates_desc": "The technical team adds them. You can then duplicate and edit them here."
       },
       "editor": {
-        "save_btn": "Save template",
-        "saving": "Saving...",
+        "save_btn": "Save",
+        "saving": "Saving…",
         "success": "Template saved",
-        "name_placeholder": "Template name",
         "status_label": "Progress",
-        "status_draft_option": "⚪ Draft",
-        "status_in_progress_option": "🟡 In progress",
-        "status_completed_option": "🟢 Completed",
         "mode_preview": "Preview",
-        "title_new": "Create a template",
+        "title_new": "New template",
         "title_edit": "Edit template",
-        "name_required": "Give your template a name."
-      },
-      "categories": {
-        "label": "Category",
-        "all": "All",
-        "none": "No category",
-        "wedding": "Wedding",
-        "engagement": "Engagement",
-        "birthday": "Birthday",
-        "babyshower": "Baby shower",
-        "baptism": "Christening",
-        "party": "House parties & nights out",
-        "gala": "Gala",
-        "corporate": "Corporate",
-        "other": "Other"
-      },
-      "pagination": {
-        "label": "Template pages",
-        "previous": "Previous page",
-        "next": "Next page",
-        "results": "templates in total"
+        "name_label": "Name"
       }
     },
     "editor": {
@@ -892,14 +798,13 @@
         "hint": "Call to open"
       },
       "image": {
-        "url_placeholder": "Or paste an image link (https://…)",
-        "url_label": "Image link",
+        "url_placeholder": "Or an image link (https://…)",
         "invalid_url": "The link must start with https://",
-        "drop_title": "Drop an image here",
-        "drop_hint": "Or upload one from your device. JPG, PNG, WebP or GIF, 25 MB max. It is resized and fits its slot automatically.",
+        "drop_title": "Drop an image here, or upload it.",
+        "drop_hint": "JPG, PNG, WebP or GIF, 25 MB at most. It adjusts to its frame.",
         "upload": "Upload",
         "replace": "Replace",
-        "processing": "Optimizing the image…",
+        "processing": "Optimising the image…",
         "uploading": "Uploading… {n}%",
         "remove": "Remove",
         "upload_error": "The image could not be uploaded. Try again, or paste a link.",
@@ -929,7 +834,7 @@
         "code": "Code"
       },
       "visual": {
-        "intro": "Edit the invitation's text, images, links and colours, from the opening screen to the footer. The layout stays the template's.",
+        "intro": "Everything the guest reads and sees can be changed here, from the opening screen to the footer. The layout stays that of the template.",
         "content": "Content",
         "backgrounds": "Background images",
         "colors": "Colours",
@@ -942,7 +847,8 @@
         "list_item": "List item",
         "text": "Text",
         "image": "Image",
-        "link": "Link"
+        "link": "Link",
+        "token": "{token}: {meaning}"
       },
       "code": {
         "scope_label": "Part of the invitation",
@@ -959,45 +865,55 @@
         "exit_fullscreen": "Exit full screen",
         "exit_fullscreen_hint": "Exit full screen (Esc)",
         "show_preview": "Show preview",
-        "hide_preview": "Hide preview"
+        "hide_preview": "Hide preview",
+        "loading": "Loading the editor…",
+        "files_label": "Template files",
+        "reset_btn": "Start again from the starter code",
+        "reset_title": "Start again from the starter code?",
+        "reset_desc": "The current HTML, CSS and JavaScript will be replaced. Nothing is saved until you click Save.",
+        "variables": {
+          "title": "Available tokens",
+          "note": "An element marked data-if=\"DRESS_CODE\" only shows if the event provides that value. The JavaScript runs inside the invitation, isolated from the page: it sends the guest's reply with postMessage.",
+          "EVENT_TITLE": "Event title",
+          "GUEST_NAME": "Guest name",
+          "EVENT_DATE": "Date in full",
+          "TIME": "Time, or the date if there is none",
+          "EVENT_LOCATION": "Venue",
+          "DRESS_CODE": "Dress code",
+          "EVENT_DESCRIPTION": "Description",
+          "CUSTOM_MESSAGE": "Message from the hosts",
+          "CONTACT_PHONE": "Number to call",
+          "COUNTDOWN_DATE": "Moment of the event, for a countdown",
+          "MONOGRAM": "Opening monogram",
+          "GUEST_QR": "Guest entry QR code, placed where you want it"
+        }
       }
     },
     "campaigns": {
-      "title": "Emails",
-      "subtitle": "Announce a new template or a new feature to Invyra accounts, to a single person, or to guest contacts by source event.",
+      "title": "Announcement emails",
+      "subtitle": "A new template, some news: write to the team, to a single person, or to guest contacts.",
       "new": "New email",
       "history": "Previous emails",
-      "history_desc": "The last 100, newest first",
       "empty_title": "No emails yet",
-      "empty_desc": "Your first announcement will show up here, with the number of people who received it.",
+      "empty_desc": "Your first announcement will appear here, with the number of people who received it.",
       "subject": "Subject",
-      "audience": "Audience",
+      "audience": "Recipients",
       "status": "Status",
       "progress": "Sent",
       "date": "Date",
-      "author": "By",
-      "view": "View email",
       "status_sending": "Sending",
       "status_paused": "Paused",
       "status_sent": "Sent",
-      "audience_all": "All active accounts",
+      "audience_all": "The whole team",
       "audience_free": "Trial accounts",
       "audience_premium": "Activated accounts",
-      "failed_count": "{count} failed",
       "new_title": "New email",
-      "new_subtitle": "Write the announcement, check the preview, then send it.",
+      "new_subtitle": "Choose who you are writing to, write, check the preview, then send.",
       "back": "All emails",
-      "kind_title": "Email type",
-      "kind_desc": "Announce a gallery template, or write your own message.",
-      "kind_template": "Template announcement",
-      "kind_free": "Custom message",
       "template_label": "Announced template",
-      "template_placeholder": "Pick a published template",
-      "template_hint": "The fields are filled with a suggested text you can edit. The template's photo illustrates the email.",
-      "no_templates": "No published template yet.",
-      "content_title": "Content",
-      "content_desc": "Each email starts with « Bonjour » and the recipient's first name.",
-      "subject_placeholder": "Nouveau modèle : …",
+      "template_hint": "With a template, the fields are filled with a text you can edit, and its photo illustrates the email.",
+      "content_title": "The email",
+      "content_desc": "It starts with “Bonjour” and the person's first name.",
       "preheader": "Preview text",
       "preheader_hint": "Shown after the subject in the inbox.",
       "heading": "Heading",
@@ -1007,19 +923,14 @@
       "cta_url": "Button link",
       "cta_hint": "A page of the site (/templates/…) or an https address. Leave both fields empty for an email without a button.",
       "audience_title": "Recipients",
-      "audience_desc": "Only active accounts that accept announcements receive the email.",
-      "recipients_count": "{count} recipient(s)",
+      "audience_desc": "Each address receives the email only once. People who unsubscribed and suspended accounts are left out.",
       "quota_hint": "With Gmail, about 500 emails go out per day. Beyond that, sending pauses and you resume it the next day.",
       "preview": "Preview",
       "preview_title": "Email preview",
-      "preview_frame": "Preview of the email as users will receive it",
       "send_test": "Send me a test",
       "test_sent": "Test email sent to {email}",
-      "send": "Send to {count} people",
-      "confirm_title": "Send this email to {count} people?",
       "confirm_body": "Emails go out in small batches. Keep the page open until the end: if sending stops, you can resume it and nobody will get it twice.",
       "confirm_send": "Send",
-      "no_recipients": "No recipients for this audience.",
       "created_by": "Created by {name} on {date}",
       "sent": "Sent",
       "pending": "Pending",
@@ -1027,51 +938,59 @@
       "skipped": "Skipped",
       "skipped_hint": "Unsubscribed, suspended or deleted since launch",
       "progress_label": "{done} of {total}",
-      "keep_open": "Keep this page open while sending.",
-      "sending_now": "Sending…",
+      "sending_now": "Sending. Keep this page open.",
       "start": "Start sending",
       "pause": "Pause",
       "pausing": "Pausing after this batch…",
       "resume": "Resume sending",
       "retry_failed": "Retry failed",
-      "retry_done": "{count} recipient(s) queued again",
       "done": "Sending complete",
-      "done_toast": "Sending complete: {count} email(s) sent",
       "paused_msg": "Sending is paused. Resume it whenever you like: it picks up where it stopped.",
       "stalled": "Some emails are being sent from another tab, or were interrupted. Try again in a few minutes.",
       "failures_title": "Failed deliveries",
       "failures_desc": "The last 50. An invalid address will fail again.",
       "content_recap": "Email content",
-      "template_linked": "Announced template",
       "button_recap": "Button",
-      "audience_user": "One person",
-      "person_search_label": "Pick the recipient",
-      "person_search_placeholder": "Name or email address…",
+      "audience_user": "One person on the team",
       "person_none": "No account found",
       "person_opted_out": "Opted out",
-      "person_suspended": "Suspended",
+      "person_suspended": "Account suspended",
       "person_remove": "Remove {name}",
-      "person_required": "Pick the person to write to.",
-      "send_to_person": "Send to {name}",
-      "confirm_title_person": "Send this email to {name}?",
       "confirm_body_person": "The email goes out as soon as you confirm. You can follow it on the next page.",
       "audience_contacts": "Guest contacts",
-      "contacts_desc": "Each address receives the email only once. People who unsubscribed are left out.",
-      "contacts_source": "Obtained by",
+      "contacts_source": "How they came in",
       "contacts_source_all": "All",
-      "contacts_events": "Source event",
+      "contacts_events": "Source events",
       "contacts_all_events": "All events",
       "contacts_event_search": "Search for an event",
       "contacts_none": "No reachable contacts yet.",
-      "counting": "Counting…"
+      "counting": "Counting…",
+      "no_author": "a deleted account",
+      "failed_one": "{count} failed",
+      "failed_other": "{count} failed",
+      "audience_question": "Who are you writing to?",
+      "audience_all_desc": "Active accounts that accept Invyra news.",
+      "audience_user_desc": "Search by name or email address.",
+      "audience_contacts_desc": "Every guest who left an email address, or those of certain events.",
+      "template_none": "None, my own message",
+      "person_search": "Name or email address",
+      "send_one": "Send to {count} person",
+      "send_other": "Send to {count} people",
+      "send_person": "Send to {name}",
+      "confirm_one": "Send this email to {count} person?",
+      "confirm_other": "Send this email to {count} people?",
+      "confirm_person": "Send this email to {name}?",
+      "progress_title": "Progress",
+      "stopped": {
+        "smtp": "The mail server is not responding or refuses the connection. Check its settings, then resume sending.",
+        "quota": "The sending limit has been reached. Resume later: with Gmail, the limit resets within 24 hours."
+      }
     }
   },
   "common": {
-    "error": "An error occurred",
+    "error": "That did not work. Check your network, then try again.",
     "cancel": "Cancel",
     "close": "Close",
-    "search": "Search...",
-    "search_submit": "Search",
     "no_results": "No results",
     "loading": "Loading",
     "retry": "Try again",
@@ -1091,13 +1010,75 @@
         "minutes": "m",
         "seconds": "s"
       }
-    }
+    },
+    "pagination": {
+      "label": "List pages",
+      "previous": "Previous page",
+      "next": "Next page"
+    },
+    "copy": "Copy",
+    "copied": "Copied",
+    "copy_failed": "Could not copy. Select the link to copy it.",
+    "language": "Language",
+    "rsvp": {
+      "confirmed": "Coming",
+      "maybe": "Maybe",
+      "waiting": "No reply yet",
+      "declined": "Not coming",
+      "part": "{answer}: {n} ({share})"
+    },
+    "save": "Save",
+    "open": "Open",
+    "all": "All",
+    "replace_link": "Replace link",
+    "fewer_seats": "One seat fewer",
+    "more_seats": "One more seat",
+    "sample_guest": "Sophie",
+    "answer": {
+      "confirmed": "Coming",
+      "maybe": "Maybe",
+      "waiting": "No reply",
+      "declined": "Not coming"
+    },
+    "show_password": "Show password",
+    "hide_password": "Hide password",
+    "show": "Show",
+    "hide": "Hide",
+    "password_hint": "At least 8 characters.",
+    "categories": {
+      "label": "Category",
+      "all": "All",
+      "none": "No category",
+      "wedding": "Wedding",
+      "engagement": "Engagement",
+      "birthday": "Birthday",
+      "babyshower": "Baby shower",
+      "baptism": "Christening",
+      "party": "House parties & nights out",
+      "gala": "Gala",
+      "corporate": "Corporate",
+      "other": "Other"
+    },
+    "invitation_frame": "Invitation: {title}",
+    "pdf_error": "The PDF could not be prepared. Try again in a moment.",
+    "optional": "(optional)",
+    "skip": "Skip to content",
+    "unavailable_title": "The page could not open",
+    "unavailable_desc": "Your link is fine: the connection did not respond. Wait a moment, then try again.",
+    "people_one": "1 person",
+    "people_other": "{count} people",
+    "fewer_people": "One person fewer",
+    "more_people": "One more person",
+    "arrived_at": "In at {time}",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "percent": "{n}%",
+    "error_desc": "Something did not respond on our side. Wait a moment, then try again."
   },
   "notfound": {
-    "title": "This page went astray",
+    "title": "This door leads nowhere",
     "desc": "The address may be incomplete, or the page has moved.",
     "home": "Back to home",
-    "dashboard": "My dashboard",
     "meta_title": "Page not found",
     "inside_title": "Not found",
     "inside_desc": "This item does not exist, or you don't have access to it.",
@@ -1105,20 +1086,15 @@
   },
   "invite": {
     "meta_title": "Invitation",
-    "meta_description": "{name}, you are invited. Open your invitation and confirm your attendance.",
+    "meta_description": "An invitation for {name}. Open it and confirm your attendance.",
     "invalid_title": "Invalid link",
-    "invalid_desc": "This invitation does not exist or is no longer active.",
-    "unavailable_title": "Your invitation is on its way",
-    "unavailable_desc": "It could not be loaded this time. Try again in a moment: your link is valid.",
+    "invalid_desc": "This invitation does not exist or is no longer active. Ask your hosts for a new link.",
     "preparing_title": "Invitation being prepared",
-    "preparing_desc": "The host has not chosen the template of this invitation yet.",
+    "preparing_desc": "It is not ready yet. Open this link again a little later.",
     "loading": "Loading your invitation",
-    "rsvp_error": "Your reply could not be saved. Please try again.",
-    "pdf_error": "The PDF couldn't be prepared. Please try again in a moment.",
+    "rsvp_error": "Your reply could not be saved. Try again.",
     "pdf_filename": "invitation",
-    "frame_title": "Invitation: {title}",
     "rsvp_sheet": {
-      "confirmed_eyebrow": "Attendance confirmed",
       "confirmed_title": "Thank you, {name}!",
       "confirmed_desc": "A few details to help the hosts get everything ready.",
       "declined_title": "Thank you for your reply",
@@ -1127,10 +1103,6 @@
       "maybe_desc": "You can confirm later from this invitation. A note for the hosts?",
       "people_label": "How many of you are coming?",
       "people_hint": "{count} seats are reserved in your name.",
-      "people_decrease": "One person less",
-      "people_increase": "One person more",
-      "person_one": "person",
-      "person_other": "people",
       "dietary_label": "Allergies or dietary needs",
       "dietary_placeholder": "Nut-free, vegetarian…",
       "notes_label": "A note for the hosts",
@@ -1138,31 +1110,18 @@
       "submit": "Confirm",
       "send": "Send",
       "later": "Later",
-      "saving": "Saving…",
-      "error": "Your details could not be saved. Please try again.",
+      "error": "Your details could not be saved. Try again.",
       "note_sent": "Your note has been sent.",
       "ticket_title": "Your ticket is ready",
-      "ticket_desc": "Show this QR code at the entrance. You will also receive it by email.",
+      "ticket_desc": "Show this QR code at the entrance.",
       "view_ticket": "View my ticket",
-      "memories": "Guestbook and photos",
-      "back": "Back to the invitation"
-    },
-    "guest_bar": {
-      "label": "Your guest area",
-      "ticket": "My ticket",
-      "memories": "Memories",
-      "directions": "Directions",
-      "pdf": "Download",
-      "pdf_loading": "Preparing…"
+      "back": "Back to the invitation",
+      "ticket_mailed": "You will also find it in your email, at {email}."
     },
     "ticket": {
-      "meta_title": "Ticket",
       "meta_description": "Entry ticket for {name}.",
-      "eyebrow": "Entry ticket",
-      "for": "For {name}",
-      "pass_one": "Pass for 1 person",
-      "pass_other": "Pass for {count} people",
-      "code_label": "Ticket code",
+      "pass_one": "Valid for 1 person",
+      "pass_other": "Valid for {count} people",
       "qr_alt": "Ticket QR code",
       "show_at_entrance": "Show this code at the entrance. Turn up your screen brightness.",
       "when": "When",
@@ -1170,32 +1129,25 @@
       "contact": "Contact",
       "directions": "Get directions",
       "download_pdf": "Download as PDF",
-      "back_to_invitation": "Back to the invitation",
-      "memories": "Guestbook, photos and videos",
       "checked_in": "Checked in on {date}",
       "pending_title": "Your ticket is waiting",
       "pending_desc": "It will appear here as soon as you confirm your attendance from your invitation.",
       "open_invitation": "Open my invitation",
-      "pdf_title": "Entry ticket",
       "pdf_filename": "ticket",
-      "program": "Schedule"
+      "program": "Schedule",
+      "title": "Entry ticket"
     },
     "memories": {
       "meta_title": "Guestbook, photos and videos",
       "meta_description": "Messages, photos and videos from the guests of {title}.",
-      "eyebrow": "Memories",
       "subtitle": "Leave a note for the hosts and share your photos and videos with the other guests.",
-      "back": "Back to the invitation",
-      "ticket": "My ticket",
       "guestbook_title": "Guestbook",
       "guestbook_placeholder": "Write your message…",
       "guestbook_submit": "Post",
-      "guestbook_posting": "Posting…",
       "guestbook_posted": "Message posted",
       "guestbook_empty": "The guestbook is waiting for its first message.",
       "guestbook_disabled": "The hosts have closed the guestbook.",
-      "guestbook_remaining": "{count} characters left",
-      "you": "You",
+      "guestbook_remaining": "Characters left: {count}",
       "delete": "Delete",
       "deleted": "Deleted",
       "delete_message_confirm": "Delete your message?",
@@ -1210,11 +1162,9 @@
       "photos_limit": "You have reached the limit of {count} photos and videos.",
       "photos_hint": "Up to {count} photos or videos per guest, including {videos} videos of up to {size} MB.",
       "photo_by": "Photo by {name}",
-      "viewer_close": "Close",
       "viewer_prev": "Previous",
       "viewer_next": "Next",
       "viewer_original": "Open original",
-      "error": "That did not work. Please try again.",
       "delete_video_confirm": "Delete your video?",
       "videos_added_one": "1 video added",
       "videos_added_other": "{count} videos added",
@@ -1227,19 +1177,21 @@
       "error_video_limit": "Limit of {count} videos reached. Not sent: {files}.",
       "error_closed": "The hosts have closed photo and video sharing.",
       "error_refused": "Upload refused: {files}. Reload the page and try again.",
-      "error_network": "The connection dropped during the upload: {files}. Please try again.",
-      "error_server": "Upload unavailable right now: {files}. Please try again a bit later.",
+      "error_network": "The connection dropped during the upload: {files}. Try again.",
+      "error_server": "Upload unavailable right now: {files}. Try again a bit later.",
       "video_by": "Video by {name}",
       "video_unplayable": "This video cannot be played on this device.",
       "video_open": "Open the video",
-      "photos_percent": "{n}%"
+      "title": "Memories",
+      "delete_message_desc": "It will disappear from the guestbook for everyone.",
+      "delete_media_desc": "It will disappear for all guests. You won't be able to get it back.",
+      "my_photo": "Your photo",
+      "my_video": "Your video",
+      "guestbook_more": "See more messages ({count})"
     },
     "directions": {
       "meta_title": "Directions",
       "meta_description": "Places, times and directions for {title}.",
-      "eyebrow": "Directions",
-      "subtitle": "Open each stop in your navigation app.",
-      "back": "Back to the invitation",
       "step": "Stop {n}",
       "google": "Google Maps",
       "waze": "Waze",
@@ -1250,144 +1202,91 @@
       "show_on_map": "Show on the map",
       "map_label": "Map of the event venues",
       "empty_title": "Directions coming soon",
-      "empty_desc": "The hosts have not shared the venue yet."
+      "empty_desc": "The hosts have not shared the venue yet.",
+      "title": "Getting there"
     },
     "welcome": {
       "title": "Your invitation is ready",
       "desc": "This page is your personal invitation. Keep its address to come back, change your reply or find your ticket.",
       "copy": "Copy link",
-      "copied": "Link copied",
       "whatsapp": "Send it to me on WhatsApp",
       "whatsapp_message": "My invitation to “{title}”: {url}"
+    },
+    "nav": {
+      "label": "Your guest area",
+      "invitation": "Invitation",
+      "ticket": "Ticket",
+      "directions": "Directions",
+      "memories": "Memories",
+      "pdf_label": "Download the invitation as PDF",
+      "pdf_loading": "Preparing the PDF…"
     }
   },
   "join": {
     "meta_title": "Your invitation",
     "meta_description": "Enter your name to receive your invitation and confirm your attendance.",
     "invalid_title": "Invalid link",
-    "invalid_desc": "This invitation link does not exist or is no longer active. Ask the host for the new link.",
+    "invalid_desc": "This invitation link does not exist or is no longer active. Ask your hosts for the new one.",
     "eyebrow": "You're invited",
     "intro": "Write your name as you would like it to appear on your invitation. You get it right away, with your reply and your entry ticket.",
-    "preview_label": "Preview of your invitation",
     "preview_name": "Your name",
     "name_label": "Full name",
     "name_hint": "It appears on the preview as you type.",
     "phone_label": "Phone",
     "email_label": "Email",
-    "optional": "(optional)",
     "email_hint": "To also receive your invitation and ticket by email.",
     "seats_label": "How many of you?",
     "submit": "Get my invitation",
     "submitting": "Preparing your invitation…",
-    "privacy": "Your details are shared with the hosts and kept by Invyra, which may write to you. You can unsubscribe from any email.",
-    "full_title": "Registrations are full",
-    "full_desc": "All the places for this invitation have been taken. Contact the host if you think this is a mistake.",
+    "privacy": "Your details are shared with your hosts and kept by Invyra, which may write to you. You can unsubscribe from any email.",
+    "full_title": "All places are taken",
+    "full_desc": "Every place for this event has been taken. Contact your hosts if you think this is a mistake.",
     "closed_title": "This link is no longer active",
-    "closed_desc": "The host has closed or replaced this link. Ask them for the new one.",
+    "closed_desc": "Your hosts have closed or replaced this link. Ask them for the new one.",
     "errors": {
       "name": "Enter your full name.",
       "phone": "This number does not look valid. Include the country code, for example +243 81 234 5678.",
       "email": "This email address does not look valid.",
-      "duplicate": "These details are already registered for this event. Open your invitation from the link you received, or contact the host.",
-      "full": "Registrations are full.",
+      "duplicate": "These details are already on the guest list. Open your invitation from the link you received, or contact your hosts.",
+      "full": "All places are taken.",
       "closed": "This link is no longer active.",
-      "unknown": "Your registration could not be saved. Please try again in a moment."
+      "unknown": "We could not save your details. Try again in a moment."
     }
   },
   "share": {
     "button": "Share",
-    "button_label": "Share the “{name}” template",
+    "button_label": "Share the “{name}” design",
     "native": "Share…",
     "copy": "Copy link",
     "copied": "Link copied: paste it anywhere.",
     "whatsapp": "WhatsApp",
     "email": "Email",
-    "message": "Have a look at the “{name}” invitation template on Invyra:",
-    "email_subject": "The “{name}” invitation template"
+    "message": "Have a look at the “{name}” invitation design on Invyra:",
+    "email_subject": "The “{name}” invitation design"
   },
   "public_template": {
-    "meta_title": "{name} · Invitation template",
-    "meta_description": "Open the “{name}” invitation template the way your guests will see it, then customise it without code on Invyra.",
-    "eyebrow": "Invitation template",
-    "use": "Use this template",
+    "use": "Use this design",
     "use_short": "Use it",
-    "sample_note": "Preview with a sample guest and sample details.",
-    "open_page": "Open the template page"
-  },
-  "template_feedback": {
-    "vote_label": "Your opinion of this template",
-    "vote_question": "Do you like this template?",
-    "votes": "Votes",
-    "like": "Like",
-    "dislike": "Dislike",
-    "likes_count": "{count} likes",
-    "liked_by_one": "Liked by {name}",
-    "liked_by_more_one": "Liked by {name} and 1 other person",
-    "liked_by_more_other": "Liked by {name} and {count} others",
-    "see_likers": "See who likes this template",
-    "see_votes": "See the votes",
-    "likers_title": "Who likes this template",
-    "likers_empty": "Nobody has liked this template yet.",
-    "dislikers_empty": "No dislikes yet.",
-    "and_more": "and {count} more",
-    "public_note": "Your like is visible to everyone, with your first name and the initial of your last name.",
-    "admin_note": "Full names, emails and dislikes are only visible to administrators.",
-    "login_required": "Log in to share your opinion.",
-    "login": "Log in",
-    "you": "You",
-    "you_inline": "you",
-    "anonymous": "Invyra member",
-    "unavailable": "This template no longer accepts votes."
-  },
-  "templates_page": {
-    "meta_title": "Invitation templates",
-    "meta_description": "Browse our selection of digital invitation templates for weddings, birthdays, christenings and more. Open each template live, then customise it without code.",
-    "eyebrow": "The collection",
-    "title": "Our ",
-    "title_highlight": "favourite templates",
-    "subtitle": "Templates picked by the Invyra team. Open one to see it the way your guests will, then change the text, photos and colours without code.",
-    "count_one": "{count} template",
-    "count_other": "{count} templates",
-    "empty_title": "The collection is coming soon",
-    "empty_desc": "We are putting our selection together. Come back soon.",
-    "empty_cta_dashboard": "Open the gallery",
-    "no_results": "No template in this category yet.",
-    "breadcrumb_label": "Breadcrumb",
-    "breadcrumb_home": "Home",
-    "breadcrumb_current": "Templates"
+    "sample_note": "With a sample guest and sample details.",
+    "open_page": "Open the design page",
+    "all": "All designs",
+    "order": "Request this design",
+    "order_short": "Request",
+    "order_message": "Hello Invyra, I would like the “{name}” design for my event: {url}"
   },
   "stationery": {
-    "meta_title": "Printed invitations",
-    "meta_description": "Printed invitations at $2.50 each, envelope included: flat or folded cards, fine papers and foil, linked to your online invitation.",
-    "template_meta_title": "{name} · Printed invitation",
-    "template_meta_description": "Discover the printed invitation “{name}”: mockup, size, papers and finishes. Print-ready file.",
-    "breadcrumb": "Stationery",
-    "eyebrow": "Stationery",
-    "eyebrow_single": "Printed invitation",
-    "title": "Invitations to ",
-    "title_highlight": "hold in your hands",
-    "subtitle": "Pick your card, we adapt it to your event and prepare a file any print shop accepts.",
-    "count_one": "1 print template",
-    "count_other": "{count} print templates",
-    "empty_title": "Stationery is on its way",
-    "empty_desc": "Our first printed invitations are being prepared. Come back soon.",
-    "badge_foil": "Foil",
-    "open_template": "See the printed invitation",
     "mockup_label": "Mockup of the printed invitation {name}",
     "open_card": "Open the card",
     "close_card": "Close the card",
     "flip_card": "Flip",
-    "named_toggle": "With a guest name",
-    "named_hint": "Each card can carry its guest's name, printed from your guest list.",
     "faces_label": "Card faces",
     "family_desc": {
-      "flat": "A flat card printed on both sides: simple, elegant and affordable in large quantities.",
-      "folded": "A card folded in two: the cover comes first, the inside gathers the text, photos and details of the day."
+      "flat": "A flat card, printed on both sides. On the back, a QR code opens the online invitation: reply, directions and entry ticket.",
+      "folded": "A card folded in half: the cover opens onto the words, the photos and the programme. On the back, a QR code opens the online invitation: reply, directions and entry ticket."
     },
     "size_finished": "Finished size",
     "size_closed": "Closed",
     "size_open": "Open",
-    "size_bleed": "Bleed",
     "paper_label": "Paper",
     "papers": {
       "matte": {
@@ -1396,7 +1295,7 @@
       },
       "cotton": {
         "name": "Cotton",
-        "desc": "Thick and soft to the touch, with a light grain: the paper of fine invitations."
+        "desc": "Thick and soft to the touch, with a light grain. Our most generous paper."
       },
       "laid": {
         "name": "Laid",
@@ -1408,7 +1307,7 @@
       },
       "kraft": {
         "name": "Kraft",
-        "desc": "Natural brown, for a rustic or boho invitation."
+        "desc": "Natural brown, with a rustic or boho feel."
       }
     },
     "finishes_label": "Finishes",
@@ -1424,12 +1323,11 @@
       "rounded-corners": "Rounded corners",
       "laser-cut": "Laser cut"
     },
-    "duo_note": "On the back, a QR code leads to your online invitation: guests confirm, find directions and receive their entry ticket.",
     "order_cta": "Order printing",
     "proof_cta": "Download the proof",
     "create_cta": "Create an event",
-    "order_note": "We adapt the card to your event, you approve the proof, then we print and deliver. {price} per invitation, envelope and online invitation included, from {min} cards.",
-    "order_message": "Hello, I would like to order the printed invitation “{name}” ({format}), at {price} per invitation. {url}",
+    "order_note": "Envelope and online invitation included, from {min} cards. We adapt the card to your event, you approve the proof, then we print and deliver.",
+    "order_message": "Hello Invyra, I would like to order the “{name}” paper invitation ({format}, {paper} paper), at {price} per card. {url}",
     "watermark": "PROOF",
     "proof_filename": "proof",
     "sides": {
@@ -1452,11 +1350,8 @@
       "layer_cut": "Cut line"
     },
     "editor": {
-      "back": "Back to stationery",
-      "name_label": "Template name",
-      "category_label": "Category",
       "css_tab": "Shared CSS",
-      "format_hint": "Each face is measured in mm, bleed included (--trim-w, --trim-h, --bleed, --safe)."
+      "format_hint": "Faces are measured in mm, bleed included (--trim-w, --trim-h, --bleed, --safe)."
     },
     "formats": {
       "flat-a6": "A6 flat card",
@@ -1481,45 +1376,12 @@
       "inside-top": "Inside top",
       "inside-bottom": "Inside bottom"
     },
-    "print_ready": {
-      "eyebrow": "Print-ready",
-      "title": "A file any print shop ",
-      "title_highlight": "accepts",
-      "subtitle": "Every printed invitation leaves the platform as a professional PDF. Your printer prints it as is, without retouching.",
-      "badge": "Real-size PDF · bleed · crop marks",
-      "points": {
-        "formats": {
-          "title": "Standard sizes",
-          "desc": "A6, A5, 5×7, square, long card, folded or flat: the sizes printers keep in stock."
-        },
-        "bleed": {
-          "title": "Bleed and crop marks",
-          "desc": "3 mm bleed around each face, crop and fold marks: the cut lands exactly."
-        },
-        "pdf": {
-          "title": "High-definition PDF",
-          "desc": "Real size, embedded fonts and sharp photos: the file prints without conversion."
-        },
-        "sheets": {
-          "title": "A4, A3, SRA3 sheets",
-          "desc": "Several cards per sheet, front and back already aligned, to print faster and cheaper."
-        },
-        "finishes": {
-          "title": "Finish layers",
-          "desc": "Foil, embossing and spot UV come on separate layers, the way printers ask for them."
-        },
-        "qr": {
-          "title": "Linked to digital",
-          "desc": "A printed QR code leads to the online invitation: reply, directions and entry ticket."
-        }
-      }
-    },
     "steps": {
       "title": "How it works",
       "items": [
         {
-          "title": "Pick your card",
-          "desc": "Browse the stationery and choose the design and paper that suit you."
+          "title": "Choose your card",
+          "desc": "Pick the design and the paper you like."
         },
         {
           "title": "We adapt it",
@@ -1527,351 +1389,36 @@
         },
         {
           "title": "You approve the proof",
-          "desc": "You receive the PDF proof and ask for changes before printing."
+          "desc": "You receive it as a PDF and ask for changes before we print."
         },
         {
-          "title": "Printing and delivery",
-          "desc": "We print with our partner print shop and deliver your cards."
-        }
-      ]
-    }
-  },
-  "landing": {
-    "meta": {
-      "title": "Invyra · Digital invitations that open like a letter",
-      "description": "Digital invitations sent by email or WhatsApp, with reply tracking and QR code tickets. Also on paper, plus printed business cards.",
-      "og_alt": "Invyra, digital invitations"
-    },
-    "hero": {
-      "eyebrow": "Digital invitations",
-      "title_1": "Invitations that open",
-      "title_highlight": "like a letter",
-      "subtitle": "Pick a template, change the text, photos and colours without writing code, then send each guest their personal link by email or WhatsApp. You see who opened it and who replied.",
-      "cta_primary": "Explore the templates",
-      "cta_secondary": "See how it works",
-      "free_note": "$1 per invitation, no subscription",
-      "facts": [
-        {
-          "value": 3,
-          "label": "animated openings"
-        },
-        {
-          "value": 3,
-          "label": "formats: online, paper, business card"
-        },
-        {
-          "value": 0,
-          "label": "lines of code to write"
-        }
-      ],
-      "scene": {
-        "invited": "You're invited",
-        "guest": "Sophie",
-        "hint": "Tap to open",
-        "card_eyebrow": "Sophie, you're invited to the wedding of",
-        "bride": "Camille",
-        "groom": "Antoine",
-        "place": "Domaine de la Roseraie",
-        "rsvp": "I'll be there",
-        "rsvp_done": "Attendance confirmed",
-        "chip_sent": "Sent on WhatsApp",
-        "chip_opened": "Sophie opened the invitation",
-        "chip_confirmed": "Sophie confirmed attendance"
-      }
-    },
-    "marquee": {
-      "label": "For every occasion"
-    },
-    "how_it_works": {
-      "eyebrow": "In four steps",
-      "title": "How it ",
-      "title_highlight": "works",
-      "subtitle": "From creating the event to welcoming your guests.",
-      "steps": {
-        "1": {
-          "title": "Create your event",
-          "desc": "Title, date, time, venue, dress code and a note for your guests: this information fills in the invitation on its own."
-        },
-        "2": {
-          "title": "Pick and customise a template",
-          "desc": "Browse the gallery by type of event, then change the text, photos, colours, opening screen and music. The preview follows every change."
-        },
-        "3": {
-          "title": "Add your guests and send",
-          "desc": "Enter them one by one or import a CSV file. Each one receives their personal link by email, or on WhatsApp with a ready-to-send message."
-        },
-        "4": {
-          "title": "Follow replies, welcome your guests",
-          "desc": "You see who opened their invitation and who is coming. Each guest who confirms gets their ticket, which you scan at the door on the day."
-        }
-      }
-    },
-    "features": {
-      "eyebrow": "Features",
-      "title": "Everything to invite, ",
-      "title_highlight": "nothing to code",
-      "subtitle": "The platform's tools, from the opening screen to the guestbook.",
-      "items": {
-        "opening": {
-          "title": "An opening that makes an entrance",
-          "desc": "Envelope, wax seal or curtain: the guest first sees their name and your monogram, then taps to open."
-        },
-        "music": {
-          "title": "Opening music",
-          "desc": "Add a song: it fades in when the guest opens the invitation, and a button lets them mute it."
-        },
-        "nocode": {
-          "title": "No-code customisation",
-          "desc": "Text, photos, links and colours are edited in a form, with the invitation preview right beside it."
-        },
-        "guests": {
-          "title": "Guest list",
-          "desc": "Add your guests one by one or import a CSV file, reserve seats for each one, then export the list as a PDF for the big day."
-        },
-        "sending": {
-          "title": "Email and WhatsApp",
-          "desc": "The email uses your template's photo. For WhatsApp, a pre-filled message opens with the guest's link: all that is left is to send it."
-        },
-        "tracking": {
-          "title": "Reply tracking",
-          "desc": "Opening and reply for each guest, party size, dietary needs and the note they left you, plus the event totals."
-        },
-        "ticket": {
-          "title": "A ticket for every guest",
-          "desc": "As soon as a guest confirms, they receive a ticket with a QR code by email. They keep it on their phone or download it as a PDF."
-        },
-        "checkin": {
-          "title": "Check-in on the day",
-          "desc": "Send a check-in link to whoever is at the door. They scan tickets with their phone or look up a name, and follow arrivals live, with no account."
-        },
-        "directions": {
-          "title": "Directions and map",
-          "desc": "Ceremony, reception, party: put each stop on the map. Your guests open the route in Google Maps, Waze or Apple Maps."
-        },
-        "memories": {
-          "title": "Guestbook, photos and videos",
-          "desc": "From their invitation, your guests leave a note and share their photos and videos. You can hide, delete or close each space."
-        },
-        "privacy": {
-          "title": "One personal link per guest",
-          "desc": "Each link is unique and hard to guess. Invitations are not listed by search engines, and the link preview shows the invitation's photo."
-        },
-        "team": {
-          "title": "Our team works with you",
-          "desc": "An Invyra editor prepares your event and follows the replies with you."
-        }
-      },
-      "visual": {
-        "title_label": "Title",
-        "typed": "Camille & Antoine",
-        "colors_label": "Colours",
-        "csv_file": "guests.csv",
-        "opened": "Opened",
-        "confirmed": "Attending",
-        "preview_title": "Sophie's invitation",
-        "guestbook_note": "What a lovely evening, thank you!",
-        "team_host": "You",
-        "team_editor": "Invyra editor"
-      }
-    },
-    "opening_demo": {
-      "eyebrow": "Try it",
-      "title": "An opening ",
-      "title_highlight": "with their name",
-      "subtitle": "Before the invitation, your guest sees an opening screen: an envelope, a wax seal or a curtain, with their name and your monogram. Pick a style, then tap the screen.",
-      "hint": "Tap the invitation to open it",
-      "replay": "Replay the opening",
-      "model_note": "Real rendering of the “{name}” template, with a sample guest.",
-      "music_note": "If you add music, it starts at that moment."
-    },
-    "templates": {
-      "eyebrow": "The gallery",
-      "title": "Templates for ",
-      "title_highlight": "every occasion",
-      "subtitle": "Pick a design from the gallery, add your photos and text: your invitation is ready.",
-      "preview": "Live preview",
-      "view_all": "See the full collection"
-    },
-    "availability": {
-      "eyebrow": "Calendar",
-      "title": "Check your ",
-      "title_highlight": "date",
-      "subtitle": "Dates already taken on Invyra show in gold. The calendar updates itself with every new event.",
-      "multiple_note": "A date already taken is still available: several events can happen on the same day.",
-      "legend_free": "Available",
-      "legend_booked": "Taken, still available",
-      "month_free": "No events this month",
-      "month_booked_one": "date taken this month",
-      "month_booked_many": "dates taken this month",
-      "prev": "Previous month",
-      "next": "Next month",
-      "cta": "Book my date",
-      "upcoming": "Next dates taken",
-      "day_free": "No event planned that day: the date is free.",
-      "event_one": "event already planned that day",
-      "event_many": "events already planned that day",
-      "still_possible": "The date is still available: several events can happen on the same day.",
-      "book_this_date": "Book this date",
-      "pick_a_date": "Tap a date to see how many events are already planned.",
-      "mail_subject": "Booking request",
-      "mail_body": "Hello,\n\nI would like to book {date} for our event.\n\nType of event:\nVenue:\nNumber of guests (approx.):\nPhone:\n\nThank you!",
-      "mail_date_placeholder": "(date to be confirmed)"
-    },
-    "pricing": {
-      "eyebrow": "Pricing",
-      "title": "Simple ",
-      "title_highlight": "pricing",
-      "subtitle": "You only pay for the invitations you send, online or on paper.",
-      "badge": "Paper and online",
-      "plans": {
-        "digital": {
-          "name": "Digital",
-          "desc": "The online invitation, sent to each guest",
-          "period": "per invitation",
-          "cta": "Choose my design",
-          "features": [
-            "A personal invitation for each guest",
-            "The whole template gallery",
-            "No-code customisation",
-            "Sending by email and WhatsApp",
-            "Opening and reply tracking",
-            "QR tickets, directions and guestbook"
-          ]
-        },
-        "print": {
-          "name": "Printed",
-          "desc": "The printed card, with its online invitation",
-          "period": "per invitation",
-          "cta": "Choose my paper design",
-          "whatsapp_message": "Hello, I would like to order printed invitations on Invyra.",
-          "features": [
-            "A printed card with each guest's name",
-            "Envelope included",
-            "Digital invitation included, through the QR code on the back",
-            "The papers and finishes of the chosen design",
-            "A proof to approve before printing",
-            "Printing and delivery by our team",
-            "From 100 cards"
-          ]
-        }
-      },
-      "business_cards_note": "Business cards: pick a design and customise it online, we send you the price on WhatsApp.",
-      "business_cards_link": "See the cards"
-    },
-    "faq": {
-      "eyebrow": "FAQ",
-      "title": "Frequently asked ",
-      "title_highlight": "questions",
-      "subtitle": "What to know before choosing your design.",
-      "items": [
-        {
-          "q": "Do my guests need an account?",
-          "a": "No. Each guest opens their invitation with their personal link and replies right inside it."
-        },
-        {
-          "q": "What can I change in a template?",
-          "a": "The text, photos, links, colours, the opening screen (style, title, monogram) and the music. The layout stays the template's."
-        },
-        {
-          "q": "How does sending on WhatsApp work?",
-          "a": "Invyra opens WhatsApp with a ready-to-send message containing the guest's personal link: it only has to be sent. The guest's number just needs to be in the list."
-        },
-        {
-          "q": "What does tracking show?",
-          "a": "For each guest: sending by email or WhatsApp, the opening of the invitation and their reply (attending, not attending or maybe). Each event's totals are in your analytics."
-        },
-        {
-          "q": "Can a guest change their reply?",
-          "a": "Yes. By opening their link again, they can reply again: the new reply replaces the previous one."
-        },
-        {
-          "q": "How does check-in work on the day?",
-          "a": "Each guest who confirms receives a ticket with a QR code. On the day, the person at the door opens the check-in link on their phone: they scan tickets or look up a guest by name, without creating an account."
-        },
-        {
-          "q": "Can my guests share their photos?",
-          "a": "Yes. From their invitation, each guest can reach the guestbook and add their photos and videos, which the other guests can see. You can hide an item or close sharing at any time."
-        },
-        {
-          "q": "How much does an invitation cost?",
-          "a": "$1 per digital invitation. $2.50 per printed invitation, from 100 cards: the card with the guest's name, its envelope and the digital invitation are included."
-        },
-        {
-          "q": "How do I pay?",
-          "a": "Message us on WhatsApp with your number of invitations: we give you the amount, then prepare your event with you."
-        },
-        {
-          "q": "Do you also make business cards?",
-          "a": "Yes. In the Business cards section, pick a design, type your details and add your logo: the card updates live. Send the order on WhatsApp, we send you the proof, then we print."
-        },
-        {
-          "q": "Are my invitations private?",
-          "a": "Each link is unique and hard to guess, and invitation pages are not listed by search engines."
+          "title": "We print and deliver",
+          "desc": "Your cards arrive printed, cut and with their envelopes."
         }
       ]
     },
-    "cta": {
-      "title": "Your invitation can go out ",
-      "title_highlight": "today",
-      "subtitle": "Pick an online or paper design: our team prepares your event and follows the replies with you.",
-      "button": "See pricing"
-    },
-    "footer": {
-      "brand": "Invyra",
-      "headline": "Digital invitations that open like a letter.",
-      "description": "Pick a template, customise it without code, send it by email or WhatsApp, then welcome your guests on the day. We also print your paper invitations and business cards.",
-      "rights": "All rights reserved.",
-      "product": "Product",
-      "account": "Account",
-      "contact": "Contact",
-      "links": {
-        "features": "Features",
-        "opening": "Openings",
-        "templates": "Templates",
-        "how_it_works": "How it works",
-        "availability": "Availability",
-        "pricing": "Pricing",
-        "faq": "FAQ",
-        "sign_in": "Sign in",
-        "dashboard": "Dashboard",
-        "whatsapp": "WhatsApp",
-        "stationery": "Stationery",
-        "business_cards": "Business cards"
-      }
-    },
-    "stationery": {
-      "eyebrow": "Stationery",
-      "title": "Your invitations, ",
-      "title_highlight": "on paper too",
-      "subtitle": "Flat cards, folded cards, thick papers and foil: the same care as your online invitations, ready for the print shop.",
-      "points": [
-        "Standard sizes",
-        "Print-ready file",
-        "QR code to the online invitation"
-      ],
-      "view_all": "See all stationery"
-    },
-    "business_cards": {
-      "eyebrow": "Business cards",
-      "title": "Your business card, ",
-      "title_highlight": "printed by us",
-      "subtitle": "Pick a design, type your name and contact details, add your logo: the card updates as you type. We then print it on thick paper.",
-      "points": [
-        "Live customisation",
-        "QR code that saves your contact",
-        "Proof to approve before printing"
-      ],
-      "view_all": "See all business cards"
+    "format_label": "Format",
+    "named_on": "With a guest's name",
+    "named_off": "Without a name",
+    "price_unit": "per card",
+    "facts": {
+      "title": "What you receive",
+      "formats": "The format",
+      "formats_text": "Flat or folded, from A6 to A5, square, long or shaped like a ticket.",
+      "papers": "The paper",
+      "papers_text": "Your choice of {names}, from {min} to {max} g.",
+      "finishes": "The finishes",
+      "finishes_text": "Depending on the design: {names}.",
+      "name": "The name and the QR code",
+      "name_text": "Each card can carry its guest's name. On the back, a QR code opens the online invitation: reply, directions and entry ticket."
     }
   },
   "checkin": {
     "meta_title": "Guest check-in",
-    "eyebrow": "Check-in",
     "invalid_title": "Invalid check-in link",
-    "invalid_desc": "This link does not exist or was replaced by the host. Ask them for the new link.",
-    "people_counter": "{arrived} / {expected}",
+    "invalid_desc": "This link does not exist, or it has been replaced. Ask the person who sent it to you for the new one.",
     "people_label": "people arrived",
-    "guests_counter": "{arrived} guests out of {confirmed} confirmed",
+    "guests_counter": "Tickets scanned: {arrived} of {confirmed}",
     "tabs": {
       "scan": "Scan",
       "search": "Search"
@@ -1883,10 +1430,9 @@
     "stop": "Stop the camera",
     "camera_denied": "The camera is blocked. Allow it in your browser settings, or search guests by name.",
     "camera_missing": "No camera is available on this device. Search guests by name.",
-    "camera_insecure": "The camera only works over a secure connection (https).",
+    "camera_insecure": "The browser blocks the camera at this address. Open the https link, or search guests by name.",
     "camera_hint": "Fit the QR code inside the frame",
-    "manual_label": "Enter a code",
-    "manual_placeholder": "7K3M-Q9PX-2HTA",
+    "manual_label": "Type the ticket code",
     "manual_submit": "Check",
     "search_placeholder": "Guest name or ticket code",
     "search_hint": "Type at least two letters.",
@@ -1894,38 +1440,29 @@
     "let_in": "Check in",
     "result": {
       "ok_title": "Welcome",
-      "already_title": "Already checked in",
+      "already_title": "Already inside",
       "already_desc": "Checked in at {time}.",
       "not_confirmed_title": "Attendance not confirmed",
-      "not_confirmed_desc": "{name} has not confirmed attendance.",
-      "declined_desc": "{name} declined the invitation.",
+      "declined_desc": "The reply was no. It's up to you.",
       "unknown_title": "Unknown ticket",
-      "unknown_desc": "This code does not match any guest of this event.",
-      "people_one": "1 person",
-      "people_other": "{count} people",
+      "unknown_desc": "This code doesn't match any guest of this event. Look the person up by name.",
       "seats": "{count} seats reserved",
       "fix_count": "People checked in",
       "undo": "Undo check-in",
       "undone": "Check-in undone",
       "admit": "Let in",
       "refuse": "Do not let in",
-      "next": "Next"
+      "next": "Next",
+      "waiting_desc": "No reply received. It's up to you.",
+      "maybe_desc": "The reply was “maybe”. It's up to you."
     },
     "recent": "Latest arrivals",
     "recent_empty": "Nobody has arrived yet.",
-    "status": {
-      "confirmed": "Confirmed",
-      "declined": "Declined",
-      "maybe": "Maybe",
-      "pending": "No reply",
-      "arrived": "In at {time}"
-    },
-    "error": "That did not work. Check the connection and try again.",
-    "camera_unavailable": "Camera unavailable"
+    "camera_unavailable": "Camera unavailable",
+    "camera_busy": "Another app is using the camera. Close it, then try again."
   },
   "unsubscribe": {
     "meta_title": "Email preferences",
-    "eyebrow": "Your emails",
     "invalid_title": "Invalid link",
     "invalid_desc": "This unsubscribe link is not valid or has been altered. You can also manage your emails from your account settings.",
     "subscribed_title": "Stop receiving our news?",
@@ -1942,24 +1479,8 @@
     "home": "Back to home"
   },
   "business_cards": {
-    "meta_title": "Custom business cards",
-    "meta_description": "Business cards to customise online: pick a design, add your details and logo, see the result live. Printed on thick paper in Kinshasa.",
-    "og_alt": "Invyra business cards, customised online",
-    "template_meta_title": "{name} · Business card",
-    "template_meta_description": "Customise the \"{name}\" business card: name, job title, phone, email and logo, with a live front and back preview. Order and proof on WhatsApp.",
-    "breadcrumb": "Business cards",
-    "eyebrow": "Business cards",
-    "eyebrow_single": "Business card",
-    "title": "Business cards ",
-    "title_highlight": "people remember",
-    "subtitle": "Pick a design and customise it online: your name, your details, your logo. We prepare the file, you approve the proof, we print.",
-    "count_one": "1 card design",
-    "count_other": "{count} card designs",
-    "empty_title": "Business cards are coming",
-    "empty_desc": "Our first business card designs are on their way. Come back soon, or message us on WhatsApp for a custom card.",
-    "open_template": "Customise the business card",
     "mockup_label": "Preview of the {name} business card",
-    "intro": "Type your details: the card updates live, front and back. On the back, a QR code saves your contact card to the phone of whoever scans it.",
+    "intro": "Type your details: the card changes as you go, front and back. On the back, a QR code saves your contact in the phone that scans it.",
     "details_label": "Your details",
     "details_hint": "Leave empty anything that should not appear on the card.",
     "reset": "Back to the sample",
@@ -2007,13 +1528,12 @@
       "error_read": "This image could not be read. Try another file."
     },
     "quantity_label": "Quantity",
-    "cards_unit": "cards",
-    "price_label": "Price for {quantity} cards",
+    "price_label": "for {quantity} cards",
     "price_on_request": "On request",
     "price_on_request_note": "The price depends on paper, quantity and finishes. We send it to you on WhatsApp as soon as we get your request.",
     "price_note": "Printing and cutting included. You get the proof before printing.",
     "order_cta": "Order on WhatsApp",
-    "order_note": "Your request goes out on WhatsApp with all your details. We send you the proof as a PDF: printing only starts once you approve it.",
+    "order_note": "Your request goes out on WhatsApp with your details. We send you the proof as a PDF: printing starts once you approve it.",
     "order": {
       "intro": "Hello Invyra, I would like to order business cards.",
       "model": "Design: {name} ({format})",
@@ -2025,30 +1545,29 @@
       "logo_attached": "I am sending my logo in this message.",
       "photo_attached": "I am sending my photo in this message.",
       "both_attached": "I am sending my logo and my photo in this message.",
-      "link": "My card: {url}"
+      "link": "My card: {url}",
+      "detail": "{label}: {value}"
     },
     "admin_files_title": "Print files",
     "admin_files_desc": "Team only: with the details, logo and photo entered here.",
-    "editor_back": "Back to business cards",
     "steps": {
-      "eyebrow": "Ordering",
       "title": "How it works",
       "items": [
         {
-          "title": "Pick a design",
-          "desc": "Browse the cards and keep the style that suits your line of work."
+          "title": "Choose a design",
+          "desc": "Pick the one that suits your work."
         },
         {
-          "title": "Customise it",
-          "desc": "Your name, your details, your logo or photo: the card changes as you type."
+          "title": "Type your details",
+          "desc": "Your name, your contact details, your logo or your photo: the card changes before your eyes."
         },
         {
           "title": "Approve the proof",
-          "desc": "We send you the proof as a PDF on WhatsApp. Nothing is printed without your approval."
+          "desc": "We send it as a PDF on WhatsApp. Nothing is printed without your approval."
         },
         {
-          "title": "Printing and delivery",
-          "desc": "Your cards are printed on thick paper, cut to size, then delivered."
+          "title": "We print and deliver",
+          "desc": "Your cards are printed on heavy paper, cut to size, then delivered."
         }
       ]
     },
@@ -2057,37 +1576,261 @@
       "desc": "Send us your logo, your colours or your old card: we prepare a custom business card.",
       "cta": "Ask for a custom card",
       "message": "Hello Invyra, I would like a custom business card."
-    }
+    },
+    "single": "Business card",
+    "quantity": "{n} cards"
   },
   "guest_list": {
     "meta_title": "Guest list",
-    "meta_description": "Guest list shared by the organizer.",
     "eyebrow": "Guest list",
     "invalid_title": "Invalid guest list link",
-    "invalid_desc": "This link doesn't exist, or the organizer replaced or turned it off. Ask them for the new link.",
-    "summary_title": "Response summary",
-    "list_title": "Guests",
-    "stats": {
-      "guests": "Guests",
-      "max": "Limit: {max}",
-      "confirmed": "Confirmed",
-      "expected": "People expected",
-      "arrived": "People arrived"
-    },
+    "invalid_desc": "This link does not exist, or it has been replaced or turned off. Ask the person who sent it to you for the new one.",
     "search_placeholder": "Search a name",
-    "filter_label": "Filter by response",
-    "filters": {
-      "all": "All",
-      "confirmed": "Attending",
-      "pending": "Pending",
-      "maybe": "Maybe",
-      "declined": "Not attending"
-    },
+    "filter_label": "Filter by reply",
     "empty": "Nobody has signed up yet.",
     "no_results": "No guest matches this search.",
-    "people_one": "1 person",
-    "people_other": "{count} people",
-    "arrived_at": "Arrived at {time}",
-    "privacy": "Read-only list, shared by the organizer and updated automatically. Guests' phone numbers and emails are not shown."
+    "privacy": "Read-only list, updated automatically. Guests' phone numbers and emails are not shown.",
+    "expected": "People expected: {count}",
+    "arrived": "Already in: {count}",
+    "max": "Sign-up limit: {max}"
+  },
+  "errors": {
+    "guest_link_mode": "This event uses the single link: guests sign up themselves. To go back to a guest list, pause the link and remove the people who signed up.",
+    "guest_name": "The guest's name is required.",
+    "guest_email": "Enter a valid email address.",
+    "guest_contact": "Keep at least an email or a phone number for this guest.",
+    "guest_email_taken": "{email} is already on the list.",
+    "guest_gone": "This guest is no longer on the list.",
+    "guest_no_email": "This guest has no email address.",
+    "mail_failed": "The email to {email} was not sent. Check the address and try again.",
+    "link_list_mode": "This event already has a guest list. Remove the guests you added by hand before opening the single link.",
+    "link_limit_required": "Enter the maximum number of sign-ups before turning on the single link.",
+    "link_limit_range": "Enter a number of sign-ups between 1 and {max}.",
+    "link_limit_joined": "Sign-ups already received: {count}. The limit cannot be lower.",
+    "event_title": "Give the event a title.",
+    "template_name": "Give the template a name.",
+    "template_gone": "This template is no longer in the gallery. Reload the page.",
+    "template_too_large": "This template is too large: 200,000 characters at most per file. Upload images instead of pasting them into the code.",
+    "template_opening_too_large": "The opening screen is too large: 200,000 characters at most per file.",
+    "template_code_locked": "Your role does not allow changing this template's code. Text, images, links and colours can still be edited.",
+    "account_name": "The name is required.",
+    "account_email": "This email address is not valid.",
+    "account_phone": "This phone number is not valid.",
+    "account_exists": "An account already uses this address. Find it in the list to renew its access.",
+    "account_self": "You cannot change your own account here.",
+    "account_gone": "This account no longer exists. Reload the page.",
+    "account_suspended": "This account is suspended. Reactivate it first.",
+    "account_link_expired": "This link has expired or has already been used. The administrator can create a new one.",
+    "account_mail": "The email was not sent. Send the link on WhatsApp, or try again.",
+    "password_length": "The password must be between 8 and 128 characters long.",
+    "password_wrong": "The current password is not correct.",
+    "campaign_incomplete": "The email is missing its subject, heading or message.",
+    "campaign_too_long": "One of the texts is too long: {max} characters at most.",
+    "campaign_link": "The button link must start with https://, or with / for a page of the site.",
+    "campaign_button": "The button needs both a text and a link. Fill in both, or leave them empty.",
+    "campaign_person": "Pick the person to write to.",
+    "campaign_template": "This template is no longer published: it cannot be announced.",
+    "campaign_opted_out": "This person does not receive Invyra news: they unsubscribed, or their account is suspended.",
+    "campaign_nobody": "Nobody matches this choice. No email was sent.",
+    "campaign_gone": "This email no longer exists.",
+    "guestbook_closed": "The hosts have closed the guestbook.",
+    "guestbook_empty": "Write your message before posting it.",
+    "guestbook_limit": "You have already posted {max} messages, the most each guest can leave.",
+    "checkin_link": "This check-in link has been replaced. Ask the person who sent it to you for the new one.",
+    "checkin_undone": "This check-in has just been undone. Let the guest in again."
+  },
+  "site": {
+    "main": "Main navigation",
+    "footer": "Footer",
+    "menu": "Menu",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu",
+    "digital": "Designs",
+    "print": "Paper",
+    "card": "Business cards",
+    "pricing": "Pricing",
+    "faq": "Questions",
+    "sign_in": "Sign in",
+    "dashboard": "Dashboard",
+    "request": "Prepare my invitation"
+  },
+  "home": {
+    "meta": {
+      "title": "Online and printed invitations with live replies · Invyra",
+      "description": "We prepare your invitation, online or on paper. Each guest receives it by name on WhatsApp or by email, replies in one tap and enters with a ticket.",
+      "og_alt": "A sealed envelope by candlelight"
+    },
+    "one_seat": "1 seat",
+    "seats": "{n} seats",
+    "envelope": {
+      "title": "The invitation that fills the room",
+      "text": "You write to us, we prepare your invitation. Your guests receive it by name, reply in one tap, and you follow the replies live.",
+      "name_label": "Who is it for?",
+      "name_placeholder": "A first name",
+      "request": "Prepare my invitation",
+      "open": "Open the envelope"
+    },
+    "opening": {
+      "title": "It opens to their name",
+      "text": "{name} first sees their name, taps the screen, and the invitation opens to music. Your photos, your words, your colours: we set them up with you.",
+      "occasion": "For which occasion?",
+      "hint": "Tap the invitation to open it",
+      "frame": "Sample invitation: {model}",
+      "all": "See all designs"
+    },
+    "replies": {
+      "title": "Every yes lights a candle",
+      "text": "Each guest receives their own link on WhatsApp or by email. Or you share a single link with everyone. They reply from their phone, without creating an account.",
+      "present": "attending",
+      "present_one": "attending",
+      "maybe": "maybe",
+      "declined": "not coming",
+      "declined_one": "not coming",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "invited": "{n} guests have replied. A fictional evening, as an example."
+    },
+    "arrival": {
+      "title": "On the day, the door opens",
+      "text": "Every yes comes with a ticket and directions. At the entrance, a phone is enough: scan the code, the name appears, your guest walks in.",
+      "ticket": "Entry ticket",
+      "valid": "Entry confirmed",
+      "arrived": "arrived out of {n}",
+      "arrived_one": "arrived out of {n}"
+    },
+    "paper": {
+      "title": "On paper too",
+      "text": "Folded cards, thick paper, foil: the card bears the guest's name, and the QR code on the back opens their online invitation. You approve the proof, we print and deliver.",
+      "stationery": "Paper invitations",
+      "business_cards": "Business cards"
+    },
+    "memories": {
+      "title": "What remains after the party",
+      "text": "From their invitation, your guests add their photos, their videos and a few words. You can hide, delete or close the space whenever you like.",
+      "notes": [
+        {
+          "text": "What a lovely evening, thank you!",
+          "from": "{name}"
+        },
+        {
+          "text": "We danced until the very end.",
+          "from": "Merveille Luzolo"
+        }
+      ]
+    },
+    "request": {
+      "title": "And you, which date?",
+      "text": "Fill in this card. Your request opens in WhatsApp, ready to send, and we take it from there with you.",
+      "occasion": "Occasion",
+      "date": "Date",
+      "date_hint": "Not set yet? Leave it empty.",
+      "date_free": "No event on that day.",
+      "date_taken_one": "We already have an event on that day. The date is still possible.",
+      "date_taken_many": "We already have {n} events on that day. The date is still possible.",
+      "date_open": "not set yet",
+      "guests": "Number of guests",
+      "format": "Format",
+      "digital": "Online invitation",
+      "digital_text": "Sent to each guest on WhatsApp or by email. Replies, tickets, directions and memories included.",
+      "print": "Paper invitation",
+      "print_text": "Printed with each guest's name and delivered. Envelope and online invitation included.",
+      "estimate": "Estimated amount",
+      "digital_total": "{n} online invitations at {price}",
+      "print_total": "{n} printed invitations at {price}",
+      "minimum": "Paper orders start at {n} cards.",
+      "submit": "Send on WhatsApp",
+      "message": "Hello Invyra,\n\nI am planning an event and would like an invitation.\n\nOccasion: {occasion}\nDate: {date}\nGuests: {guests}\nFormat: {format}\nEstimated amount: {total}\n\nThank you!"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "q": "What happens after my request?",
+          "a": "We reply on WhatsApp, confirm the amount, then prepare the invitation with your words and photos. After that, you follow the replies with us."
+        },
+        {
+          "q": "How much does an invitation cost?",
+          "a": "{digital} per online invitation. {print} per paper invitation, from {min} cards: the card with the guest's name, its envelope and the online invitation are included."
+        },
+        {
+          "q": "Do my guests need an account?",
+          "a": "No. Each guest opens the invitation with their personal link and replies right inside it."
+        },
+        {
+          "q": "Can a guest change their reply?",
+          "a": "Yes. By opening the link again, they can reply again: the new answer replaces the previous one."
+        },
+        {
+          "q": "What can be personalised in a design?",
+          "a": "Texts, photos, links, colours, the opening screen and the music. The layout stays the design's own."
+        },
+        {
+          "q": "How does the entrance work on the day?",
+          "a": "Every guest who says yes receives a ticket with a QR code. The person at the entrance opens the check-in link on their phone: they scan tickets or look up a guest by name, without an account."
+        },
+        {
+          "q": "Do you also make business cards?",
+          "a": "Yes. Choose a design, type your details, add your logo: the card updates as you go. You send the order on WhatsApp, we give you the price and the proof, then we print."
+        },
+        {
+          "q": "Are my invitations private?",
+          "a": "Yes. Each link is unique and hard to guess, and search engines do not index invitation pages."
+        }
+      ]
+    },
+    "lotus": {
+      "title": "From above, the candles draw a lotus",
+      "text": "It is ours. Now tell us who will take a seat.",
+      "cta": "Prepare my invitation"
+    },
+    "level": {
+      "label": "How this page is shown",
+      "full": "3D",
+      "light": "Still pictures"
+    }
+  },
+  "catalog": {
+    "home": "Home",
+    "label": "Our designs",
+    "none": "No design for this occasion yet.",
+    "see_all": "See all designs",
+    "digital": {
+      "tab": "Online",
+      "title": "Online invitation designs",
+      "text": "Open one and see what your guest will see. The words, photos, colours and music all become yours.",
+      "meta_title": "Online invitation designs",
+      "meta_description": "Weddings, birthdays, baptisms, parties: open our online invitations just as your guests will receive them, then ask for yours.",
+      "empty": "Our designs are on their way. Write to us: we can already prepare your invitation.",
+      "next": "Found one you like?",
+      "next_text": "Tell us your date and how many guests you expect. We prepare the invitation, you approve it, then it goes out to your guests.",
+      "template_title": "{name}, online invitation design",
+      "template_description": "Open the “{name}” invitation just as your guests will receive it: how it opens, its words, the reply. Invyra prepares it with your names and your date.",
+      "og_alt": "An invitation addressed to Sophie, out of its envelope"
+    },
+    "print": {
+      "tab": "Paper",
+      "title": "Paper invitations",
+      "text": "Flat or folded cards, heavy paper, foil. {price} per card, envelope included, from {min} cards.",
+      "meta_title": "Paper invitations",
+      "meta_description": "Paper invitations at {price} per card, envelope included: flat or folded, on heavy paper, with foil. A QR code on the back opens the online invitation.",
+      "empty": "Our first paper invitations are on their way. Write to us if you already have something in mind.",
+      "next": "Chosen your card?",
+      "next_text": "Tell us your date and how many cards you need. You receive a proof, and we print once you approve it.",
+      "template_title": "{name}, paper invitation",
+      "template_description": "The “{name}” paper invitation: open the card, try the papers, download the proof. {price} per card, envelope included.",
+      "og_alt": "Paper invitations on a table, by candlelight"
+    },
+    "card": {
+      "tab": "Business cards",
+      "title": "Business cards",
+      "text": "Choose a design, type your details, add your logo: the card changes before your eyes. We print once you approve it.",
+      "meta_title": "Personalised business cards",
+      "meta_description": "Business cards you personalise online: your contact details, your logo, and the result before your eyes. Printed on heavy paper in Kinshasa.",
+      "og_alt": "Three business cards on a wooden table",
+      "empty": "Our first designs are on their way. Write to us for a custom card.",
+      "template_title": "{name}, business card",
+      "template_description": "Personalise the “{name}” business card: name, job title, phone, email and logo, with a preview of both sides. Order on WhatsApp."
+    },
+    "failed": "The designs could not be shown: the connection did not respond. Wait a moment, then try again."
   }
 }

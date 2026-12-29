@@ -8,10 +8,10 @@ import { useRouter } from "next/navigation";
  * formulaire rempli des anciennes valeurs.
  *
  * `router.push()` puis `router.refresh()` juste après `await action()` figent
- * la page (Next 16.1) : l'action occupe encore la file du routeur, `push()`
- * prend sa place, et le `refresh()` accroché derrière elle ne part jamais.
- * Rendre la main une fois laisse Next clore l'action ; la suite passe alors
- * dans l'ordre.
+ * la page (vu avec Next 16.1) : l'action occupe encore la file du routeur,
+ * `push()` prend sa place, et le `refresh()` accroché derrière elle ne part
+ * jamais. Rendre la main une fois laisse Next clore l'action ; la suite passe
+ * alors dans l'ordre.
  *
  * @returns {(href: string) => Promise<void>}
  */

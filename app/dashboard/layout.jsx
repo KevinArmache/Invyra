@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { getCurrentUser, logout } from "@/app/actions/auth";
+import Texts from "@/components/common/Texts";
 import DashboardShell from "@/components/shell/DashboardShell";
 import { getPermissions } from "@/lib/auth/session";
 
@@ -21,13 +22,14 @@ export default async function DashboardLayout({ children }) {
   if (!user) redirect("/login");
 
   return (
-    <DashboardShell
-      user={user}
-      permissions={await getPermissions()}
-      homeHref="/dashboard"
-      logoutAction={logout}
-    >
-      {children}
-    </DashboardShell>
+    <Texts names={["portal", "dashboard", "settings", "stationery", "public_template"]}>
+      <DashboardShell
+        user={user}
+        permissions={await getPermissions()}
+        logoutAction={logout}
+      >
+        {children}
+      </DashboardShell>
+    </Texts>
   );
 }

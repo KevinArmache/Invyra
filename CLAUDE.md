@@ -17,3 +17,4 @@
 * Change le fav.ico par celui du projet ou creer en un 
 * Génere toi meme les secret par exemple de better auth et d'autre secret env qui me demande moi meme de le faire
 
+

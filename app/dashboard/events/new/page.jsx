@@ -10,13 +10,20 @@ export async function generateMetadata() {
   return { title: t("portal.events.new.title") };
 }
 
-export default async function NewEventPage() {
-  const { permissions } = await requireAuth();
+/** `?template=` arrive de la page publique d'un modèle : il est déjà choisi. */
+export default async function NewEventPage({ searchParams }) {
+  const [{ permissions }, { template }] = await Promise.all([requireAuth(), searchParams]);
   if (!permissions["event.create"]) redirect("/dashboard/events");
 
   // Chargés d'emblée plutôt qu'à l'arrivée sur l'étape 2 : l'assistant n'a
   // alors pas à afficher un état de chargement au milieu du parcours.
   const templates = permissions["event.design"] ? await getTemplates() : [];
 
-  return <NewEventWizard templates={templates} can={permissions} />;
+  return (
+    <NewEventWizard
+      templates={templates}
+      initialTemplateId={templates.some(({ id }) => id === template) ? template : null}
+      can={permissions}
+    />
+  );
 }

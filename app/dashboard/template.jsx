@@ -1,8 +1,4 @@
-/**
- * Enveloppe remontée à chaque navigation (c'est le rôle d'un template, à
- * la différence du layout) : chaque page de l'espace connecté arrive en
- * fondu, avec un léger glissement.
- */
+/** Remonté à chaque navigation : la page arrive en un bref fondu. */
 export default function DashboardTemplate({ children }) {
-  return <div className="animate-page-in">{children}</div>;
+  return <div className="animate-appear">{children}</div>;
 }

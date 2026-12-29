@@ -6,21 +6,16 @@ import { requireAuth } from "@/app/actions/auth";
 import { getCheckInLink } from "@/app/actions/checkin";
 import { getPublicLink } from "@/app/actions/public-link";
 import { getEventMemories } from "@/app/actions/memories";
-import { getStationeryCatalog } from "@/lib/landing/data";
-import { normalizePrintConfig } from "@/lib/print/config";
+import { getStationeryChoices } from "@/lib/catalog/data";
 import { countdownTarget } from "@/lib/invitation/document";
 import { getTranslations } from "@/lib/i18n/server";
 import EventDetailView from "@/components/events/detail/EventDetailView";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  try {
-    const event = await getEventById(id);
-    return { title: event.title };
-  } catch {
-    const { t } = await getTranslations();
-    return { title: t("portal.sidebar.events") };
-  }
+  const { t } = await getTranslations();
+  const event = await getEventById(id).catch(() => null);
+  return { title: event?.title ?? t("portal.sidebar.events") };
 }
 
 /** Heure de la requête : une donnée, comme la session (voir le tableau de bord). */
@@ -30,52 +25,43 @@ function requestTime() {
 
 export default async function EventDetailPage({ params }) {
   const { id } = await params;
-  // Hors du try : la redirection vers la connexion ne doit pas finir en 404.
   const session = await requireAuth();
 
-  // Les requêtes partent ensemble : en série, la page attendait
-  // l'événement avant de demander les invités, puis les souvenirs.
-  let data;
-  try {
-    const [event, guests, checkIn, publicLink, memories, catalog] =
-      await Promise.all([
-        getEventById(id),
-        getGuests(id),
-        getCheckInLink(id),
-        getPublicLink(id),
-        getEventMemories(id),
-        getStationeryCatalog(),
-      ]);
-    data = { event, guests, checkIn, publicLink, memories, catalog };
-  } catch {
-    // getEventById lève aussi bien pour un identifiant inconnu que pour un
-    // accès refusé : dans les deux cas l'utilisateur n'a rien à voir ici.
-    notFound();
-  }
+  // Les lectures partent ensemble : en série, la page attendait l'événement
+  // avant de demander les invités, puis les souvenirs. Pour un événement
+  // inconnu elles échouent aussi : c'est la première qui décide de la 404.
+  const reads = Promise.all([
+    getGuests(id),
+    getCheckInLink(id),
+    getPublicLink(id),
+    getEventMemories(id),
+    getStationeryChoices(),
+  ]);
+  reads.catch(() => {});
+  const event = await getEventById(id);
+  if (!event) notFound();
+  const [guests, checkIn, publicLink, memories, stationery] = await reads;
 
   // Toute l'équipe travaille sur les mêmes événements : la fiche dit qui a
   // créé celui-ci, sauf à son créateur.
-  const { creator } = data.event;
+  const { creator } = event;
 
   // Compte à rebours seulement pour un événement daté, pas encore passé.
   const now = requestTime();
-  const target = countdownTarget(data.event);
+  const target = countdownTarget(event);
   const countdown =
     target && new Date(target).getTime() > now ? { target, now } : null;
 
   return (
     <EventDetailView
-      event={data.event}
-      guests={data.guests}
+      event={event}
+      guests={guests}
       countdown={countdown}
       creator={creator?.id === session.userId ? null : creator}
-      checkIn={data.checkIn}
-      publicLink={data.publicLink}
-      memories={data.memories}
-      // Modèles papier proposés, prêts pour l'aperçu (onglet Papeterie).
-      stationery={data.catalog
-        .map((template) => ({ ...template, config: normalizePrintConfig(template.config) }))
-        .filter((template) => template.config)}
+      checkIn={checkIn}
+      publicLink={publicLink}
+      memories={memories}
+      stationery={stationery}
       can={session.permissions}
     />
   );

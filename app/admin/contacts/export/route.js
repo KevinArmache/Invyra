@@ -1,6 +1,7 @@
 import { requirePermission } from "@/app/actions/auth";
 import { contactView, contactsWhere, CONTACT_SELECT } from "@/lib/guests/contacts";
 import { getTranslations } from "@/lib/i18n/server";
+import { recordedDay, shortDay } from "@/lib/invitation/dates";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -47,13 +48,8 @@ export async function GET(request) {
     getTranslations(),
   ]);
 
-  const dateFormat = new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-US", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-  const day = (date) => (date ? dateFormat.format(date) : "");
+  // « 19/12/2026 », pour qu'un tableur reconnaisse une date.
+  const numeric = { day: "2-digit", month: "2-digit" };
 
   const header = ["name", "email", "phone", "event", "event_date", "source", "date"].map(
     (key) => cell(t(`portal.admin.contacts_col_${key}`)),
@@ -63,9 +59,9 @@ export async function GET(request) {
     cell(contact.email),
     phoneCell(contact.phone),
     cell(contact.eventTitle),
-    cell(day(contact.eventDate)),
+    cell(shortDay(contact.eventDate, locale, numeric) ?? ""),
     cell(t(`portal.admin.contacts_source_${contact.source}`)),
-    cell(day(contact.createdAt)),
+    cell(recordedDay(contact.createdAt, locale, numeric)),
   ]);
 
   const lines = [header, ...rows].map((row) => row.join(SEPARATOR));

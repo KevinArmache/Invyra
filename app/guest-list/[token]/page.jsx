@@ -1,10 +1,10 @@
-import { ListChecks } from "lucide-react";
-
+import Texts from "@/components/common/Texts";
 import SharedGuestList from "@/components/guests/SharedGuestList";
-import InvalidLink from "@/components/invitation/InvalidLink";
-import InvitationUnavailable from "@/components/invitation/InvitationUnavailable";
+import ClosedDoor from "@/components/site/ClosedDoor";
+import Unavailable from "@/components/site/Unavailable";
 import { findSharedGuestList } from "@/lib/guests/guest-list";
 import { getTranslations } from "@/lib/i18n/server";
+import { linkReader, privateMetadata } from "@/lib/invitation/private-link";
 
 /**
  * Liste des invités partagée par l'hôte avec des personnes sans compte
@@ -12,39 +12,33 @@ import { getTranslations } from "@/lib/i18n/server";
  * régénérer ou le désactiver. Lecture seule, sans coordonnées.
  */
 
-export async function generateMetadata() {
-  const { t } = await getTranslations();
-  return {
-    title: t("guest_list.meta_title"),
-    description: t("guest_list.meta_description"),
-    // Liste privée : jamais indexée (voir aussi robots.js).
-    robots: { index: false, follow: false },
-  };
+const readList = linkReader("guest-list", findSharedGuestList);
+
+export async function generateMetadata({ params }) {
+  const { token } = await params;
+  const [{ found }, { t }] = await Promise.all([readList(token), getTranslations()]);
+  const kind = t("guest_list.meta_title");
+  if (!found) return privateMetadata(null, { title: kind });
+
+  return privateMetadata(found.event, {
+    title: `${kind} · ${found.event.title}`,
+    description: t("guest_list.privacy"),
+  });
 }
 
 export default async function GuestListPage({ params }) {
   const { token } = await params;
+  const { found, failed } = await readList(token);
 
-  let list;
-  try {
-    list = await findSharedGuestList(token);
-  } catch (error) {
-    // La base n'a pas répondu : pas « lien invalide », la personne doit
-    // pouvoir réessayer.
-    console.error("[guest-list] Chargement impossible :", error.message);
-    return <InvitationUnavailable />;
-  }
-
-  if (!list) {
+  if (failed) return <Unavailable />;
+  if (!found) {
     const { t } = await getTranslations();
-    return (
-      <InvalidLink
-        title={t("guest_list.invalid_title")}
-        description={t("guest_list.invalid_desc")}
-        icon={ListChecks}
-      />
-    );
+    return <ClosedDoor title={t("guest_list.invalid_title")} text={t("guest_list.invalid_desc")} />;
   }
 
-  return <SharedGuestList event={list.event} summary={list.summary} guests={list.guests} />;
+  return (
+    <Texts names={["guest_list"]}>
+      <SharedGuestList event={found.event} summary={found.summary} guests={found.guests} />
+    </Texts>
+  );
 }

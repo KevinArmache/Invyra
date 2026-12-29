@@ -40,7 +40,7 @@ model User {
   /// Hash bcrypt hérité de l'authentification maison. Plus jamais écrit : le
   /// mot de passe vit désormais dans Account.password (providerId
   /// "credential"). Conservé le temps que tous les comptes soient migrés par
-  /// prisma/migrate-passwords.mjs, puis supprimable.
+  /// prisma/scripts/migrate-passwords.mjs, puis supprimable.
   legacyPassword String? @map("password")
 
   createdAt DateTime @default(now())
@@ -149,7 +149,7 @@ model Template {
   status TemplateStatus? @default(draft)
   config Json
 
-  /// Groupe du modèle dans la galerie (voir lib/invitation/categories.js) :
+  /// Groupe du modèle dans la galerie (voir lib/templates/categories.js) :
   /// "wedding", "birthday", "party"… ; null = sans catégorie.
   category String?
 
@@ -183,9 +183,8 @@ model Template {
 
 // ─── Votes sur les modèles ───────────────────────────────────────────────────
 
-/// Vote d'un utilisateur sur un modèle public : un seul par personne (voir
-/// app/actions/feedback.js). Les « j'aime » sont publics, avec le nom de
-/// leur auteur ; les « je n'aime pas » ne sont nominatifs que pour un admin.
+/// Vote d'un utilisateur sur un modèle public. L'interface ne propose plus de
+/// voter et rien ne lit cette table : elle reste pour garder ses données.
 model TemplateVote {
   id         String @id @default(cuid())
   templateId String
@@ -304,6 +303,7 @@ model Event {
   /// sur chaque invitation (voir lib/invitation/document.js).
   contactPhone  String?
 
+  /// Plus lu, comme `emailTemplate` et `autoSend`.
   animationConfig Json?
   /// Déprécié : le design vit dans Template (relation templateCopy).
   /// Encore lu en repli pour les événements créés avant la bascule.
@@ -353,6 +353,8 @@ model Event {
   @@map("events")
 }
 
+/// Plus lue ni écrite : toute l'équipe voit tous les événements, avec les
+/// droits de lib/auth/permissions.js. Gardée pour ses données.
 model EventCollaborator {
   id          String   @id @default(cuid())
   eventId     String

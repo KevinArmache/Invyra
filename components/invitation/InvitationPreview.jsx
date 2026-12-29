@@ -26,8 +26,9 @@
  * La page hôte n'y est pas plus exposée : l'iframe garde son origine opaque.
  */
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
+import { useTranslation } from "@/lib/i18n/Context";
 import { buildInvitationDocument } from "@/lib/invitation/document";
 
 export default function InvitationPreview({
@@ -37,12 +38,16 @@ export default function InvitationPreview({
   rsvpData,
   readOnly,
   guestQr,
-  title = "Aperçu de l'invitation",
+  title,
   iframeRef,
   showOpening = true,
   onLoad,
   className = "",
 }) {
+  const { t } = useTranslation();
+  // Sans réseau rapide, les polices d'une invitation retardent son premier
+  // dessin : le cadre garde le lotus d'attente jusque-là.
+  const [loaded, setLoaded] = useState(false);
   const document_ = useMemo(
     () =>
       template && event
@@ -65,9 +70,12 @@ export default function InvitationPreview({
     <iframe
       ref={iframeRef}
       srcDoc={document_}
-      title={title}
-      onLoad={onLoad}
-      className={`h-full w-full border-0 ${className}`}
+      title={title ?? t("common.invitation_frame").replace("{title}", event.title)}
+      onLoad={(loadEvent) => {
+        setLoaded(true);
+        onLoad?.(loadEvent);
+      }}
+      className={`h-full w-full border-0 ${loaded ? "" : "preview-wait"} ${className}`}
       style={{ minHeight: "100%", display: "block" }}
       // Voir l'en-tête du fichier : `allow-same-origin` est délibérément absent.
       sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"

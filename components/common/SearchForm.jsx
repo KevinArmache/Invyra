@@ -1,49 +1,82 @@
-import Form from "next/form";
-import { Search } from "lucide-react";
+"use client";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { getTranslations } from "@/lib/i18n/server";
+import { useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
+
+import SearchField from "@/components/common/SearchField";
+
+/** Pause après la frappe avant de chercher : un rendu par mot, pas par lettre. */
+const PAUSE = 350;
 
 /**
- * Recherche d'une liste paginée en base : le texte part dans l'adresse
- * (`?q=`), la page le lit et interroge le serveur. Une nouvelle recherche
- * repart de la première page.
+ * Recherche d'une liste paginée en base : l'adresse suit la saisie (`?q=`), la
+ * page la lit et interroge le serveur. Une nouvelle recherche repart de la
+ * première page. Entrée cherche tout de suite, et le formulaire fonctionne
+ * aussi sans JavaScript.
  *
  * @param {string} props.action  chemin de la liste
  * @param {string} props.query   recherche en cours
  * @param {string} props.label   ce que l'on peut chercher
+ * @param {Record<string, string>} [props.keep]  filtres à garder dans l'adresse
  */
-export default async function SearchForm({ action, query, label }) {
-  const { t } = await getTranslations();
+export default function SearchForm({ action, query, label, keep = {}, className = "" }) {
+  const router = useRouter();
+  const [value, setValue] = useState(query);
+  const [isSearching, startSearch] = useTransition();
+
+  // Dernière recherche partie d'ici. Si l'adresse change sans elle (filtre
+  // effacé, retour arrière), le champ suit ; sinon on écraserait les lettres
+  // tapées pendant la navigation.
+  const sent = useRef(query);
+  useEffect(() => {
+    if (query === sent.current) return;
+    sent.current = query;
+    setValue(query);
+  }, [query]);
+
+  function search(next) {
+    if (next === sent.current) return;
+    sent.current = next;
+    const params = new URLSearchParams(
+      Object.entries({ ...keep, q: next }).filter(([, kept]) => kept),
+    ).toString();
+    startSearch(() => router.replace(params ? `${action}?${params}` : action, { scroll: false }));
+  }
+
+  const searchAfterPause = useEffectEvent(() => search(value.trim()));
+  useEffect(() => {
+    const timer = setTimeout(searchAfterPause, PAUSE);
+    return () => clearTimeout(timer);
+  }, [value]);
 
   return (
-    <Form
+    <form
       action={action}
       role="search"
-      className="animate-rise mb-6 flex max-w-xl gap-2"
-      style={{ "--rise-delay": "100ms" }}
+      className={`relative w-full max-w-md ${className}`}
+      onSubmit={(event) => {
+        event.preventDefault();
+        search(value.trim());
+      }}
     >
-      <div className="relative min-w-0 flex-1">
-        <Search
-          className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-400"
+      {Object.entries(keep).map(
+        ([name, kept]) => kept && <input key={name} type="hidden" name={name} value={kept} />,
+      )}
+      <SearchField
+        name="q"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        maxLength={100}
+        label={label}
+        autoComplete="off"
+      />
+      {isSearching && (
+        <Loader2
+          className="absolute top-1/2 right-10 size-4 -translate-y-1/2 animate-spin text-ink-400"
           aria-hidden="true"
         />
-        <Input
-          // Recréé quand la recherche change : le champ suit le retour arrière.
-          key={query}
-          type="search"
-          name="q"
-          defaultValue={query}
-          maxLength={100}
-          placeholder={label}
-          aria-label={label}
-          className="pl-9"
-        />
-      </div>
-      <Button type="submit" variant="outline">
-        {t("common.search_submit")}
-      </Button>
-    </Form>
+      )}
+    </form>
   );
 }

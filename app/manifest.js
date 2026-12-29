@@ -1,25 +1,31 @@
-import { BRAND_HEX } from "@/lib/email/invitation-email";
+import { PALETTE } from "@/lib/brand/palette";
+import { getTranslations } from "@/lib/i18n/server";
 import { SITE_NAME } from "@/lib/site";
 
 /**
  * Manifeste : nom, couleurs et icônes quand le site est ajouté à l'écran
  * d'accueil. Il s'ouvre sur le tableau de bord, qui renvoie à la connexion
- * si besoin.
+ * si besoin : ce sont les personnes de l'équipe qui l'installent.
  */
-export default function manifest() {
+export default async function manifest() {
+  const { t, locale } = await getTranslations();
   return {
-    name: `${SITE_NAME} · Invitations numériques`,
+    name: SITE_NAME,
     short_name: SITE_NAME,
-    description:
-      "Choisissez un modèle d'invitation numérique, envoyez-le par email ou WhatsApp et suivez les réponses. Invitations papier et cartes de visite imprimées.",
+    description: t("home.meta.description"),
     start_url: "/dashboard",
     display: "standalone",
-    background_color: BRAND_HEX.page,
-    theme_color: "#232020",
-    lang: "fr",
-    icons: [
-      { src: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
-      { src: "/apple-icon.png", sizes: "180x180", type: "image/png" },
-    ],
+    background_color: PALETTE.night900,
+    theme_color: PALETTE.night900,
+    lang: locale,
+    // Un carré plein, que chaque système découpe à sa forme (design/icons.mjs).
+    icons: ["any", "maskable"].flatMap((purpose) =>
+      [192, 512].map((size) => ({
+        src: `/icon-${size}.png`,
+        sizes: `${size}x${size}`,
+        type: "image/png",
+        purpose,
+      })),
+    ),
   };
 }

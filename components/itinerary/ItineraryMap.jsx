@@ -17,7 +17,7 @@ const LeafletMap = dynamic(() => import("@/components/itinerary/LeafletMap"), {
 export default function ItineraryMap({ className = "", ...props }) {
   return (
     <div
-      className={`relative isolate overflow-hidden rounded-xl border border-border/60 bg-ink-850 ${className}`}
+      className={`relative isolate overflow-hidden rounded-md border border-ink-700 bg-ink-850 ${className}`}
     >
       <LeafletMap {...props} />
     </div>

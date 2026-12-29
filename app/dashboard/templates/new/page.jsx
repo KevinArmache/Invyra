@@ -16,10 +16,5 @@ export default async function NewTemplatePage() {
 
   // `saveUserTemplate` est une server action : elle se passe telle quelle au
   // composant client, qui l'appellera depuis le navigateur.
-  return (
-    <TemplateEditorForm
-      onSave={saveUserTemplate}
-      allowCode
-    />
-  );
+  return <TemplateEditorForm onSave={saveUserTemplate} />;
 }

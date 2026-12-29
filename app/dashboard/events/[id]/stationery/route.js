@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { canAccessEvent, getSession } from "@/app/actions/auth";
-import { PUBLIC_TEMPLATE_WHERE } from "@/lib/landing/data";
+import { PUBLIC_TEMPLATE_WHERE } from "@/lib/catalog/data";
 import { invitationPhotos, normalizePrintConfig, withPhotos } from "@/lib/print/config";
 import { PRESS_SHEETS } from "@/lib/print/document";
 import { renderPrintPdf } from "@/lib/print/render";

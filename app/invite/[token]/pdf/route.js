@@ -5,7 +5,7 @@ import { renderInvitationPdf } from "@/lib/pdf/invitation-pdf";
 
 /**
  * Invitation d'un invité en PDF, à son nom et fidèle au modèle, avec son QR
- * code d'entrée, téléchargée depuis la barre de l'invité (GuestBar).
+ * code d'entrée, téléchargée depuis les pages de l'invité (GuestDock).
  *
  * Même accès que l'invitation : le jeton suffit. Le téléchargement ne compte
  * pas comme une ouverture (`markViewed: false`) : l'invité a déjà ouvert son

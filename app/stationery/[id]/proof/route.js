@@ -1,5 +1,4 @@
-import { getPublicStationery } from "@/lib/landing/data";
-import { normalizePrintConfig } from "@/lib/print/config";
+import { getPublicTemplate } from "@/lib/catalog/data";
 import { renderPrintPdf } from "@/lib/print/render";
 import { samplePrintEvent } from "@/lib/print/sample";
 import { slugify } from "@/lib/pdf/filename";
@@ -22,15 +21,14 @@ export const maxDuration = 60;
 
 export async function GET(request, { params }) {
   const { id } = await params;
-  const template = await getPublicStationery(id);
-  const config = normalizePrintConfig(template?.config);
-  if (!template || !config) return new Response("Not found", { status: 404 });
+  const template = await getPublicTemplate(id, "print");
+  if (!template) return new Response("Not found", { status: 404 });
 
   const { t } = await getTranslations();
   let buffer;
   try {
     buffer = await renderPrintPdf({
-      config,
+      config: template.config,
       event: samplePrintEvent(template.category),
       recipients: [{ guestName: "", qr: await linkQrSvg(`${SITE_URL}/stationery/${template.id}`) }],
       mode: "proof",

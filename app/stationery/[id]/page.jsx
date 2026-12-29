@@ -1,151 +1,94 @@
-import { cache } from "react";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 
 import { getSession } from "@/app/actions/auth";
-import { getPublicStationery } from "@/lib/landing/data";
-import { getTemplateVotes } from "@/lib/templates/feedback";
-import { normalizePrintConfig, printTemplateImage } from "@/lib/print/config";
+import Texts from "@/components/common/Texts";
+import BackLink from "@/components/site/BackLink";
+import JsonLd from "@/components/site/JsonLd";
+import RequestBand from "@/components/site/RequestBand";
+import SiteFooter from "@/components/site/SiteFooter";
+import SiteHeader from "@/components/site/SiteHeader";
+import Steps from "@/components/site/Steps";
+import StationeryStudio from "@/components/stationery/StationeryStudio";
+import { getPublicTemplate } from "@/lib/catalog/data";
+import { CATALOGS, publicTemplatePath } from "@/lib/catalog/mediums";
+import { catalogText, templateGraph, templateMetadata } from "@/lib/catalog/seo";
+import { getTranslations } from "@/lib/i18n/server";
+import { printTemplateImage } from "@/lib/print/config";
 import { samplePrintEvent } from "@/lib/print/sample";
 import { linkQrSvg } from "@/lib/qr-svg";
-import { getTranslations } from "@/lib/i18n/server";
-import { PRINT_MIN_QUANTITY, PRINT_PRICE_USD, SITE_NAME, SITE_URL } from "@/lib/site";
-import Navbar from "@/components/landing/Navbar";
-import StationeryStudio from "@/components/stationery/StationeryStudio";
-import PrintReadySection from "@/components/stationery/PrintReadySection";
-import FinalCta from "@/components/landing/FinalCta";
-import Footer from "@/components/landing/Footer";
-
-/**
- * Modèle papier public, prêt pour la page : configuration normalisée, ou
- * null s'il n'existe pas, n'est pas public ou n'est pas lisible.
- */
-const loadTemplate = cache(async (id) => {
-  const template = await getPublicStationery(id);
-  const config = normalizePrintConfig(template?.config);
-  return template && config ? { ...template, config } : null;
-});
+import { invitationOffer } from "@/lib/seo";
+import { PRINT_MIN_QUANTITY, PRINT_PRICE_USD, SITE_URL } from "@/lib/site";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const [template, { t, locale }] = await Promise.all([loadTemplate(id), getTranslations()]);
-  if (!template) return { title: t("notfound.meta_title"), robots: { index: false } };
-
-  const title = t("stationery.template_meta_title").replace("{name}", template.name);
-  const description = t("stationery.template_meta_description").replace("{name}", template.name);
-  const image = printTemplateImage(template.config);
-  const path = `/stationery/${template.id}`;
-
-  return {
-    title,
-    description,
-    alternates: { canonical: path },
-    openGraph: {
-      title,
-      description,
-      url: path,
-      type: "website",
-      siteName: SITE_NAME,
-      locale: locale === "fr" ? "fr_FR" : "en_US",
-      ...(image && { images: [{ url: image, alt: template.name }] }),
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      ...(image && { images: [image] }),
-    },
-  };
+  const [template, i18n] = await Promise.all([getPublicTemplate(id, "print"), getTranslations()]);
+  return templateMetadata("print", template, i18n, printTemplateImage(template?.config));
 }
 
-function structuredData(t, template, votes, locale) {
-  const url = `${SITE_URL}/stationery/${template.id}`;
-  const image = printTemplateImage(template.config);
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "CreativeWork",
-        "@id": `${url}#template`,
-        url,
-        name: template.name,
-        description: t("stationery.template_meta_description").replace("{name}", template.name),
-        inLanguage: locale === "fr" ? "fr-FR" : "en-US",
-        isPartOf: { "@id": `${SITE_URL}/#website` },
-        ...(image && { image }),
-        offers: {
-          "@type": "Offer",
-          url,
-          price: String(PRINT_PRICE_USD),
-          priceCurrency: "USD",
-          priceSpecification: {
-            "@type": "UnitPriceSpecification",
-            price: PRINT_PRICE_USD,
-            priceCurrency: "USD",
-            unitText: "invitation",
-          },
-          eligibleQuantity: { "@type": "QuantitativeValue", minValue: PRINT_MIN_QUANTITY },
-          seller: { "@id": `${SITE_URL}/#organization` },
-        },
-        interactionStatistic: [
-          {
-            "@type": "InteractionCounter",
-            interactionType: "https://schema.org/LikeAction",
-            userInteractionCount: votes.likes,
-          },
-        ],
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: t("templates_page.breadcrumb_home"), item: `${SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: t("stationery.breadcrumb"), item: `${SITE_URL}/stationery` },
-          { "@type": "ListItem", position: 3, name: template.name, item: url },
-        ],
-      },
-    ],
-  };
-}
-
-/**
- * Page publique d'une invitation papier : maquette 3D, papiers, format,
- * bon à tirer et demande d'impression. Aucun compte n'est requis pour la
- * voir ; il en faut un pour voter.
- */
+/** La page d'une invitation papier. Aucun compte n'est demandé. */
 export default async function StationeryTemplatePage({ params }) {
   const { id } = await params;
-  const [template, viewer, { t, locale }] = await Promise.all([
-    loadTemplate(id),
+  const [template, viewer, i18n] = await Promise.all([
+    getPublicTemplate(id, "print"),
     getSession(),
     getTranslations(),
   ]);
   if (!template) notFound();
 
-  const isAuthenticated = Boolean(viewer);
-  const [votes, qr] = await Promise.all([
-    getTemplateVotes(template.id, viewer),
-    linkQrSvg(`${SITE_URL}/stationery/${template.id}`),
-  ]);
-  const jsonLd = JSON.stringify(structuredData(t, template, votes, locale)).replace(/</g, "\\u003c");
+  const { t } = i18n;
+  const c = catalogText("print", i18n);
+  const pageUrl = `${SITE_URL}${publicTemplatePath("print", id)}`;
+  const image = printTemplateImage(template.config);
+  const details = {
+    ...(image && { image }),
+    offers: invitationOffer({
+      url: pageUrl,
+      price: PRINT_PRICE_USD,
+      minimum: PRINT_MIN_QUANTITY,
+      seller: { "@id": `${SITE_URL}/#organization` },
+    }),
+  };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <Navbar isAuthenticated={isAuthenticated} hasShowcase hasStationery hasBusinessCards current="stationery" />
+      <JsonLd graph={templateGraph("print", template, i18n, details)} />
+      <SiteHeader current={CATALOGS.print.page} />
       <main id="main">
-        <StationeryStudio
-          template={{ id: template.id, name: template.name, category: template.category, config: template.config }}
-          event={samplePrintEvent(template.category)}
-          qr={qr}
-          votes={{ likes: votes.likes, dislikes: votes.dislikes, myVote: votes.myVote }}
-          isAuthenticated={isAuthenticated}
-          canCreate={Boolean(viewer?.permissions["event.create"])}
-          categoryLabel={template.category ? t(`portal.templates.categories.${template.category}`) : null}
-          pageUrl={`${SITE_URL}/stationery/${template.id}`}
-        />
-        <PrintReadySection />
-        <FinalCta />
+        <section
+          aria-labelledby="page-title"
+          className="mx-auto max-w-[100rem] px-5 pt-24 pb-16 sm:px-8 lg:px-14 lg:pb-24"
+        >
+          <BackLink href={CATALOGS.print.path} className="mb-6">
+            {c("title")}
+          </BackLink>
+          <Texts names={["stationery"]}>
+            <StationeryStudio
+              template={{
+                id: template.id,
+                name: template.name,
+                category: template.category,
+                config: template.config,
+              }}
+              event={samplePrintEvent(template.category)}
+              qr={await linkQrSvg(pageUrl)}
+              canCreate={Boolean(viewer?.permissions["event.create"])}
+              pageUrl={pageUrl}
+            />
+          </Texts>
+        </section>
+        <div className="border-t border-ink-700">
+          <Steps
+            id="steps-title"
+            title={t("stationery.steps.title")}
+            items={t("stationery.steps.items")}
+          />
+        </div>
+        <RequestBand id="request-title" title={c("next")} text={c("next_text")}>
+          <Link href="/#request">{t("site.request")}</Link>
+        </RequestBand>
       </main>
-      <Footer isAuthenticated={isAuthenticated} hasShowcase hasCollection hasStationery hasBusinessCards />
+      <SiteFooter />
     </>
   );
 }

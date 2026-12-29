@@ -1,32 +1,13 @@
 {
-  "nav": {
-    "features": "Fonctionnalités",
-    "how_it_works": "Comment ça marche",
-    "pricing": "Tarifs",
-    "sign_in": "Se connecter",
-    "dashboard": "Tableau de bord",
-    "templates": "Modèles",
-    "availability": "Disponibilités",
-    "faq": "FAQ",
-    "open_menu": "Ouvrir le menu",
-    "close_menu": "Fermer le menu",
-    "main": "Navigation principale",
-    "skip": "Aller au contenu",
-    "stationery": "Papeterie",
-    "business_cards": "Cartes de visite"
-  },
   "login": {
-    "title": "Bon retour !",
+    "title": "Connexion",
     "subtitle": "Connectez-vous pour retrouver vos événements et les réponses de vos invités.",
-    "email": "Email",
+    "email": "Adresse e-mail",
     "password": "Mot de passe",
-    "password_placeholder": "Entrez votre mot de passe",
     "submit": "Se connecter",
-    "submitting": "Connexion...",
-    "error_generic": "Email ou mot de passe invalide",
+    "error_generic": "Adresse e-mail ou mot de passe incorrect.",
     "error_suspended": "Ce compte a été suspendu. Contactez l'administrateur.",
     "help": "Pas de compte ou mot de passe oublié ? Demandez un lien à l'administrateur.",
-    "tagline": "Vos invitations vous attendent.",
     "meta_title": "Connexion",
     "meta_description": "Connectez-vous à Invyra pour gérer vos événements, vos invitations et les réponses de vos invités."
   },
@@ -34,87 +15,54 @@
     "title": "Choisissez votre mot de passe",
     "subtitle": "Bonjour {name}. Ce mot de passe vous servira à vous connecter à Invyra avec l'adresse ci-dessous.",
     "subtitle_unnamed": "Ce mot de passe vous servira à vous connecter à Invyra avec l'adresse ci-dessous.",
-    "tagline": "L'équipe vous attend.",
     "password": "Mot de passe",
-    "password_hint": "8 caractères au minimum.",
-    "confirm": "Confirmer le mot de passe",
     "submit": "Enregistrer et me connecter",
-    "submitting": "Enregistrement...",
     "invalid_title": "Ce lien ne fonctionne plus",
     "invalid_desc": "Il a expiré, a déjà servi ou a été remplacé. Si vous avez déjà choisi votre mot de passe, connectez-vous. Sinon, demandez un nouveau lien à l'administrateur.",
     "meta_title": "Activer votre accès",
-    "meta_description": "Choisissez votre mot de passe pour ouvrir votre espace Invyra.",
-    "errors": {
-      "length": "Le mot de passe doit contenir entre 8 et 128 caractères.",
-      "mismatch": "Les mots de passe ne correspondent pas.",
-      "expired": "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau à l'administrateur.",
-      "unknown": "Votre mot de passe n'a pas pu être enregistré. Réessayez dans un instant."
-    }
+    "meta_description": "Choisissez votre mot de passe pour ouvrir votre espace Invyra."
   },
   "settings": {
     "title": "Paramètres",
     "subtitle": "Votre profil, votre mot de passe et vos e-mails.",
     "profile_success": "Profil mis à jour",
     "profile_title": "Profil",
-    "profile_desc": "Vos informations personnelles",
-    "email": "Email",
-    "email_desc": "L'email ne peut pas être modifié",
+    "profile_desc": "Ce que l'équipe voit de vous.",
+    "email": "Adresse e-mail",
+    "email_desc": "Elle sert à vous connecter et ne se modifie pas ici.",
     "name": "Nom complet",
-    "name_placeholder": "Votre nom",
     "company": "Entreprise",
-    "company_placeholder": "Votre entreprise",
-    "phone": "Numéro de téléphone",
+    "phone": "Téléphone",
     "phone_placeholder": "+243 81 234 5678",
     "phone_hint": "Pour que l'administrateur puisse vous joindre sur WhatsApp.",
     "save": "Enregistrer les modifications",
-    "saving": "Enregistrement...",
-    "password_title": "Changer le mot de passe",
-    "password_desc": "Les autres appareils connectés seront déconnectés",
+    "password_title": "Mot de passe",
+    "password_desc": "Le changer déconnecte vos autres appareils.",
     "current_password": "Mot de passe actuel",
-    "current_password_placeholder": "Entrez le mot de passe actuel",
     "new_password": "Nouveau mot de passe",
-    "new_password_placeholder": "Entrez le nouveau mot de passe",
-    "confirm_password": "Confirmer le nouveau mot de passe",
-    "confirm_password_placeholder": "Confirmez le nouveau mot de passe",
     "change_password": "Changer le mot de passe",
-    "changing": "Modification...",
     "password_success": "Mot de passe modifié",
-    "password_mismatch": "Les nouveaux mots de passe ne correspondent pas",
-    "password_length": "Le mot de passe doit contenir au moins 8 caractères",
     "emails_title": "E-mails",
-    "emails_desc": "Ce que vous recevez de la part d'Invyra",
+    "emails_desc": "Ce qu'Invyra vous envoie.",
     "marketing_label": "Nouveautés d'Invyra",
-    "marketing_desc": "Nouveaux modèles et nouvelles fonctionnalités. Les e-mails liés à vos événements, comme les réponses de vos invités, arrivent toujours.",
+    "marketing_desc": "Nouveaux modèles et nouvelles fonctions. Les e-mails liés aux événements, comme les réponses des invités, arrivent toujours.",
     "marketing_on": "Vous recevrez les nouveautés d'Invyra",
     "marketing_off": "Vous ne recevrez plus les nouveautés d'Invyra"
   },
   "dashboard": {
-    "title": "Tableau de bord",
+    "title": "Accueil",
     "welcome": "Voici où en sont vos événements.",
     "greeting": "Bonjour {name}",
     "greeting_anonymous": "Bonjour",
-    "create_event": "Créer un événement",
-    "total_events": "Événements",
-    "total_guests": "Invités",
-    "invitations_viewed": "Invitations ouvertes",
-    "confirmed_rsvps": "Présences confirmées",
+    "create_event": "Nouvel événement",
     "recent_events": "Événements récents",
     "no_events": "Aucun événement pour l'instant",
     "no_events_desc": "Créez votre premier événement : un modèle, vos invités, et c'est parti.",
     "view_all": "Voir tous les événements",
-    "guests": "invités",
     "next_event": "Prochain événement",
     "no_upcoming_title": "Aucun événement à venir",
     "no_upcoming_desc": "Donnez une date à votre événement pour suivre le compte à rebours ici.",
     "open_event": "Ouvrir l'événement",
-    "checklist": {
-      "title": "Vos premiers pas",
-      "progress": "{done} sur {total}",
-      "create": "Créer votre événement",
-      "template": "Choisir le modèle de l'invitation",
-      "guests": "Ajouter vos invités",
-      "send": "Envoyer les invitations"
-    },
     "activity": {
       "title": "Activité récente",
       "empty": "Les ouvertures et les réponses de vos invités apparaîtront ici.",
@@ -122,28 +70,48 @@
       "confirmed": "a confirmé sa présence",
       "declined": "ne pourra pas venir",
       "maybe": "hésite encore"
+    },
+    "lotus_one": "Un point par invité, allumé s'il vient.",
+    "lotus_many": "Un point pour {count} invités, allumé s'ils viennent.",
+    "lotus_empty": "Le lotus s'allumera à mesure que les invités répondront.",
+    "todo": {
+      "title": "À faire",
+      "empty": "Rien en attente : les événements à venir sont prêts.",
+      "date": "Fixer la date",
+      "template": "Choisir le modèle de l'invitation",
+      "guests": "Ajouter les invités",
+      "send": "Envoyer les invitations restantes ({count})",
+      "share": "Partager le lien unique"
+    },
+    "later": "Ensuite",
+    "coming_of": "{count} présents sur {total}",
+    "figures": {
+      "title": "Tous les événements",
+      "events": "Événements",
+      "guests": "Invités",
+      "opened": "Invitations ouvertes",
+      "answered": "Invités qui ont répondu",
+      "out_of": "{count} sur {total}",
+      "answers": "Répartition des réponses"
     }
   },
   "portal": {
     "sidebar": {
-      "dashboard": "Tableau de bord",
       "events": "Événements",
       "templates": "Modèles",
-      "analytics": "Statistiques",
       "settings": "Paramètres",
       "sign_out": "Déconnexion",
-      "open_sidebar": "Ouvrir le menu",
-      "close_sidebar": "Fermer le menu",
       "collapse": "Replier le menu",
       "expand": "Déplier le menu",
       "main_nav": "Navigation de l'espace",
       "admin": "Administration",
-      "account": "Mon compte",
-      "new_event": "Nouvel événement"
+      "new_event": "Nouvel événement",
+      "home": "Accueil",
+      "team": "Équipe",
+      "contacts": "Contacts",
+      "menu": "Menu"
     },
     "admin": {
-      "overview": "Vue d'ensemble",
-      "overview_subtitle": "Les chiffres de la plateforme Invyra",
       "users": "Équipe",
       "users_subtitle": "Vous créez les accès. Les éditeurs travaillent sur tous les événements, avec les droits que vous réglez dans Permissions.",
       "group_admins": "Administrateurs",
@@ -154,18 +122,13 @@
       "group_suspended_desc": "Aucun accès. Leurs événements et leurs invités sont gardés.",
       "no_editors": "Aucun éditeur pour l'instant",
       "no_editors_desc": "Créez un accès pour confier les événements à une autre personne.",
-      "search_members": "Nom, e-mail, société ou téléphone",
+      "search_members": "Nom, e-mail, entreprise ou téléphone",
       "permissions": {
         "title": "Permissions",
-        "subtitle": "Tout ce que chaque rôle peut faire. Un changement s'applique tout de suite, à tous les éditeurs.",
-        "caption": "Droits de l'administrateur et des éditeurs",
-        "col_permission": "Droit",
-        "col_admin_short": "Admin",
-        "always": "Toujours autorisé",
-        "locked": "Réservé à l'administrateur",
+        "subtitle": "Ce que les éditeurs peuvent faire. L'administrateur a toujours tous les droits. Un changement s'applique tout de suite, à tous les éditeurs.",
+        "locked": "Réservé à l'administrateur.",
         "granted": "{permission} : les éditeurs peuvent le faire",
         "revoked": "{permission} : les éditeurs ne peuvent plus le faire",
-        "set_link": "Régler leurs droits",
         "groups": {
           "events": "Événements",
           "guests": "Invités",
@@ -181,7 +144,7 @@
             },
             "edit": {
               "label": "Modifier un événement",
-              "desc": "Titre, date, lieu, programme, message et statut, archivage compris."
+              "desc": "Titre, date, lieu, programme, message et état, archivage compris."
             },
             "design": {
               "label": "Personnaliser l'invitation",
@@ -229,7 +192,7 @@
           "stats": {
             "view": {
               "label": "Voir les statistiques",
-              "desc": "La page qui réunit les ouvertures et les réponses de tous les événements."
+              "desc": "Les invitations ouvertes et les réponses de tous les événements, sur l'accueil et dans la liste."
             }
           },
           "stationery": {
@@ -265,21 +228,14 @@
         }
       },
       "events": "Événements",
-      "templates": "Modèles",
-      "quick_actions": "Actions rapides",
-      "manage_users": "Gérer l'équipe",
       "user": "Membre",
       "phone": "Téléphone",
       "role_admin": "Administrateur",
       "role_editor": "Éditeur",
-      "status": "Statut",
+      "status": "État",
       "active": "Actif",
       "pending": "À activer",
       "suspended": "Suspendu",
-      "role_updated": "Rôle de {name} : {role}",
-      "account_suspended": "Compte suspendu",
-      "account_reactivated": "Compte réactivé",
-      "account_deleted": "Compte supprimé. Ses événements sont à votre nom.",
       "promote_admin": "Nommer administrateur",
       "demote_editor": "Repasser éditeur",
       "renew_access": "Donner un nouvel accès",
@@ -295,29 +251,15 @@
       "you": "vous",
       "actions": "Actions",
       "actions_for": "Actions pour {name}",
-      "events_management": "Tous les événements",
-      "events_count": "{count} événement(s) sur la plateforme",
-      "view_events": "Voir les événements",
-      "event": "Événement",
-      "date": "Date",
       "guests": "Invités",
       "created_on": "Créé le",
-      "no_events": "Aucun événement pour l'instant",
-      "search_events": "Événement, lieu ou créateur…",
-      "filter_status": "Filtrer par statut",
-      "all_statuses": "Tous",
-      "view_event": "Voir l'événement",
-      "edit_event": "Modifier l'événement",
-      "emails": "E-mails",
       "send_email": "Envoyer un e-mail",
       "contacts": "Contacts",
       "contacts_title": "Contacts des invités",
-      "contacts_count": "{count} contact(s) enregistré(s), avec l'événement où nous les avons obtenus",
-      "contacts_found": "{count} résultat(s)",
       "contacts_search": "Nom, e-mail, téléphone ou événement",
       "contacts_show_all": "Voir tous les contacts",
       "contacts_empty": "Aucun contact pour l'instant",
-      "contacts_empty_desc": "L'e-mail et le téléphone de chaque invité s'ajoutent ici dès son inscription.",
+      "contacts_empty_desc": "L'e-mail et le téléphone de chaque invité s'ajoutent ici dès qu'il est sur une liste.",
       "contacts_col_name": "Nom",
       "contacts_col_coordinates": "Coordonnées",
       "contacts_col_email": "E-mail",
@@ -326,24 +268,40 @@
       "contacts_col_event_date": "Date de l'événement",
       "contacts_col_source": "Obtenu par",
       "contacts_col_date": "Enregistré le",
-      "contacts_source_host": "Ajouté par l'hôte",
+      "contacts_source_host": "Liste des invités",
       "contacts_source_link": "Lien unique",
       "contacts_event_deleted": "Événement supprimé",
       "contacts_export": "Exporter en CSV",
-      "contacts_export_error": "L'export a échoué. Réessayez.",
+      "contacts_export_error": "L'export n'a pas abouti. Réessayez.",
       "contacts_delete_label": "Supprimer le contact {name}",
       "contacts_delete_confirm": "Supprimer le contact {name} ?",
       "contacts_delete_body": "Ses coordonnées sont effacées du répertoire. Si son événement existe encore, la personne reste dans la liste des invités.",
-      "contacts_deleted": "Contact supprimé"
+      "contacts_deleted": "Contact supprimé",
+      "tabs": {
+        "access": "Accès",
+        "permissions": "Permissions",
+        "contacts": "Répertoire",
+        "emails": "E-mails d'annonce"
+      },
+      "promote_done": "Rôle de {name} : administrateur",
+      "demote_done": "Rôle de {name} : éditeur",
+      "suspend_done": "Compte de {name} suspendu",
+      "reactivate_done": "Compte de {name} réactivé",
+      "delete_done": "Compte de {name} supprimé. Ses événements sont à votre nom.",
+      "contacts_subtitle": "L'e-mail et le téléphone de chaque invité, avec l'événement où nous les avons obtenus.",
+      "contacts_write": "Leur écrire",
+      "contacts_count_one": "{count} contact",
+      "contacts_count_other": "{count} contacts",
+      "contacts_found_one": "{count} résultat",
+      "contacts_found_other": "{count} résultats"
     },
     "access": {
       "new": "Créer un accès",
       "new_title": "Créer un accès",
-      "new_desc": "La personne devient éditeur : elle voit tous les événements de la plateforme et y travaille avec les droits réglés dans Permissions.",
+      "new_desc": "La personne devient éditeur : elle voit tous les événements de la plateforme et y travaille avec les droits réglés dans Permissions.",
       "name": "Nom complet",
       "email": "E-mail",
       "phone": "Téléphone (facultatif)",
-      "phone_hint": "Avec l'indicatif du pays, WhatsApp s'ouvre directement sur cette personne.",
       "method": "Comment transmettre l'accès ?",
       "method_link": "Lien d'activation",
       "method_link_desc": "La personne choisit son mot de passe. Le lien sert une seule fois, pendant 7 jours.",
@@ -358,61 +316,24 @@
       "ready_password": "Transmettez ces identifiants maintenant : le mot de passe ne s'affichera plus.",
       "link_label": "Lien d'activation",
       "password_label": "Mot de passe",
-      "copy_link": "Copier le lien",
       "copy_password": "Copier les identifiants",
-      "copied": "Copié",
       "whatsapp": "Envoyer sur WhatsApp",
       "send_email": "Envoyer par e-mail",
       "email_sent": "E-mail envoyé",
       "emailed": "Lien envoyé à {email}",
       "done": "Terminé",
       "message_link": "Bonjour {name}, voici votre accès à Invyra. Ouvrez ce lien pour choisir votre mot de passe (valable 7 jours) :\n{url}",
-      "message_password": "Bonjour {name}, voici votre accès à Invyra.\nE-mail : {email}\nMot de passe : {password}\nConnexion : {url}",
-      "errors": {
-        "name": "Indiquez le nom de la personne.",
-        "email": "Cette adresse e-mail n'est pas valide.",
-        "phone": "Ce numéro de téléphone n'est pas valide.",
-        "exists": "Un compte utilise déjà cette adresse. Cherchez-le dans la liste pour lui donner un nouvel accès.",
-        "expired": "Ce lien n'est plus valable. Créez-en un nouveau.",
-        "mail": "L'e-mail n'est pas parti. Envoyez le lien par WhatsApp, ou réessayez.",
-        "self": "Vous ne pouvez pas modifier votre propre compte ici.",
-        "not_found": "Ce compte n'existe plus.",
-        "suspended": "Ce compte est suspendu. Réactivez-le d'abord.",
-        "unknown": "L'opération a échoué. Réessayez dans un instant."
-      }
-    },
-    "analytics": {
-      "title": "Statistiques",
-      "subtitle": "Ouvertures et réponses, sur tous vos événements",
-      "total_events": "Événements",
-      "total_guests": "Invités",
-      "view_rate": "Taux d'ouverture",
-      "response_rate": "Taux de réponse",
-      "views": "ouvertures",
-      "rsvp_breakdown_title": "Répartition des réponses",
-      "rsvp_breakdown_desc": "Toutes les réponses de vos invités",
-      "confirmed": "Présents",
-      "declined": "Absents",
-      "pending": "Sans réponse",
-      "event_performance_title": "Par événement",
-      "event_performance_desc": "Invités, ouvertures et présences de chaque événement",
-      "no_events": "Aucun événement pour le moment. Créez un événement pour voir ses statistiques.",
-      "no_date": "Date non définie",
-      "guests": "Invités",
-      "rate": "Taux de présence"
+      "message_password": "Bonjour {name}, voici votre accès à Invyra.\nE-mail : {email}\nMot de passe : {password}\nConnexion : {url}"
     },
     "error": {
-      "title": "Cette page n'a pas pu s'afficher",
-      "desc": "Une erreur est survenue pendant le chargement. Réessayez ; si le problème persiste, rechargez la page.",
-      "reference": "Référence :",
-      "retry": "Réessayer"
+      "reference": "Référence :"
     },
     "events": {
       "list": {
         "title": "Événements",
         "subtitle": "Tous les événements, leurs invitations et leurs invités",
         "create_btn": "Créer un événement",
-        "search_placeholder": "Événement, lieu ou créateur",
+        "search_placeholder": "Titre, lieu ou créateur",
         "no_events_found": "Aucun événement trouvé",
         "try_different_search": "Essayez un autre terme de recherche",
         "show_all": "Voir tous les événements",
@@ -424,124 +345,111 @@
         "delete_btn": "Supprimer",
         "edit_btn": "Modifier",
         "preview_btn": "Aperçu de l'invitation",
-        "no_template": "Modèle à choisir"
+        "no_template": "Modèle à choisir",
+        "all": "Tous",
+        "view_label": "Affichage",
+        "view_cards": "Cartes",
+        "view_table": "Tableau",
+        "filter_label": "Filtrer par état",
+        "actions_for": "Actions pour {title}",
+        "no_guests": "Aucun invité",
+        "you": "vous",
+        "delete_title": "Supprimer « {title} » ?",
+        "col_event": "Événement",
+        "col_date": "Date",
+        "col_status": "État",
+        "col_created": "Création",
+        "col_guests": "Invités",
+        "col_opened": "Ouvertes",
+        "col_coming": "Viennent",
+        "col_actions": "Actions"
       },
       "created_by": "Créé par",
       "new": {
         "title": "Créer un événement",
-        "subtitle": "Trois étapes : l'événement, son modèle, ses invités.",
+        "subtitle": "L'événement d'abord, son invitation ensuite. Les invités s'ajoutent sur sa fiche.",
         "steps": {
-          "details": "Détails",
-          "template": "Modèle",
-          "guests": "Invités"
+          "details": "L'événement",
+          "template": "L'invitation"
         },
-        "success_event": "Événement créé",
-        "success_guest": "Invité ajouté",
-        "error_guest": "Erreur lors de l'ajout",
-        "import_csv": "Import CSV",
-        "add_guest": "Ajouter manuellement",
-        "details_title": "Informations de l'événement",
-        "details_desc": "Ces informations remplissent automatiquement l'invitation.",
         "labels": {
-          "title": "Titre *",
-          "date": "Date",
-          "time": "Heure (affichée sur l'invitation)",
-          "dress_code": "Dress code",
-          "description": "Description",
-          "name": "Nom complet *",
-          "email": "Email *",
-          "phone": "Téléphone (pour WhatsApp)",
-          "contact_phone": "Numéro de contact",
-          "itinerary": "Lieu et itinéraire"
+          "name": "Nom complet",
+          "email": "E-mail",
+          "phone": "Téléphone (WhatsApp)"
         },
         "placeholders": {
-          "title": "Mariage de Marie & Jean",
-          "time": "19:00",
-          "dress_code": "Tenue de gala",
-          "desc": "Décrivez votre événement...",
           "contact_phone": "+243 81 234 5678"
         },
         "buttons": {
           "continue": "Continuer",
-          "creating": "Création...",
-          "first_template": "Créer le premier modèle",
+          "creating": "Création…",
           "continue_with_template": "Continuer avec ce modèle",
           "skip": "Choisir plus tard",
-          "add": "Ajouter l'invité",
-          "finish": "Terminer et gérer l'événement"
+          "add": "Ajouter l'invité"
         },
-        "template_title": "Choisir le modèle de l'invitation",
-        "template_desc": "Choisissez un modèle de la galerie : vous pourrez ensuite changer ses textes, ses photos et ses couleurs.",
-        "no_templates": "Aucun modèle n'est disponible pour le moment.",
-        "guest_list": "Liste des invités",
-        "guests_added": "invité(s) ajouté(s)",
-        "no_guests_yet": "Aucun invité pour l'instant",
-        "hints": {
-          "contact_phone": "Affiché sur chaque invitation, pour les invités qui ont une question.",
-          "itinerary": "Ajoutez chaque lieu dans l'ordre de la journée. Cherchez-le, touchez la carte ou saisissez l'adresse à la main."
-        }
+        "template_title": "Choisir l'invitation",
+        "template_desc": "Partez d'un modèle : ses textes, ses photos et ses couleurs se changent ensuite pour cet événement.",
+        "no_templates": "Aucun modèle n'est disponible pour le moment."
       },
       "edit": {
         "title": "Modifier l'événement",
-        "update_btn": "Mettre à jour",
         "success": "Événement mis à jour",
-        "preview_title": "Aperçu",
         "no_preview": "Aucun modèle n'est encore choisi pour cette invitation.",
         "select_template": "Choisir un modèle",
         "configure_invitation": "Personnaliser l'invitation",
         "save_and_exit": "Enregistrer et quitter",
         "template_saved": "L'invitation de cet événement a été enregistrée.",
-        "template_applied": "Le modèle a été appliqué à l'événement.",
-        "status_label": "Statut",
+        "status_label": "État",
         "status_draft": "Brouillon",
         "status_active": "Actif",
         "status_archived": "Archivé",
         "tab_gallery": "Modèles",
         "tab_customize": "Personnaliser",
         "template_applied_pending": "Modèle appliqué. Personnalisez-le puis enregistrez.",
-        "copy_notice": "Vous modifiez uniquement l'invitation de cet événement : le modèle d'origine n'est jamais touché.",
+        "copy_notice": "Vous modifiez l'invitation de cet événement seulement, jamais le modèle.",
         "copy_source": "Modèle de départ :",
-        "empty_desc": "Choisissez un modèle dans la galerie, puis personnalisez ses textes, ses images et ses couleurs.",
-        "blank_code": "Page vierge (code)"
+        "empty_desc": "Vous pourrez ensuite changer ses textes, ses images et ses couleurs.",
+        "blank_code": "Page vierge (code)",
+        "status_hint": "Pour ranger vos événements. L'invitation fonctionne dans tous les cas.",
+        "tab_music": "Musique"
       },
       "csv": {
-        "hint": "Une ligne par invité : {format}. Téléphone et places sont facultatifs (1 place par défaut) et une ligne d'en-tête est ignorée.",
-        "format": "Nom,Email,Téléphone,Places",
-        "choose_file": "Choisir un fichier",
-        "check": "Vérifier",
-        "content_label": "Contenu CSV",
-        "valid": "valides",
-        "invalid": "en erreur",
-        "import": "Importer {count}",
-        "importing": "Import…",
-        "error_missing": "Ligne {line} : nom ou email manquant",
-        "error_email": "Ligne {line} : email invalide ({email})"
+        "hint": "Une ligne par invité : {format}. Téléphone et places sont facultatifs.",
+        "format": "Nom, E-mail, Téléphone, Places",
+        "choose_file": "Choisir un fichier CSV",
+        "content_label": "Lignes à importer",
+        "import": "Importer ({count})",
+        "importing": "Import : {done} sur {total}",
+        "error_missing": "Ligne {line} : il manque le nom ou l'e-mail.",
+        "error_email": "Ligne {line} : adresse e-mail illisible ({email}).",
+        "added": "Invités ajoutés : {count}",
+        "refused": "Lignes non importées : {count}",
+        "interrupted": "L'import s'est interrompu. Les lignes restantes sont toujours là : relancez l'import."
       },
       "details": {
         "actions": {
           "event_deleted": "Événement supprimé.",
-          "sending": "Envoi...",
-          "send_invitations": "Envoyer par email",
-          "email_sent": "Email envoyé",
-          "guest_deleted": "Invité supprimé.",
           "back_to_events": "Retour aux événements",
           "edit": "Modifier",
           "customize_invitation": "Personnaliser l'invitation",
           "download_pdf": "Télécharger en PDF",
-          "downloading_pdf": "Préparation du PDF…"
+          "downloading_pdf": "Préparation du PDF…",
+          "choose_invitation": "Choisir l'invitation"
         },
         "tabs": {
-          "overview": "Aperçu",
+          "overview": "Résumé",
           "guests": "Invités",
           "checkin": "Jour J",
           "memories": "Souvenirs",
-          "stationery": "Papeterie"
+          "stationery": "Papier"
         },
         "kpi": {
           "invited": "Invités",
           "sent": "Envoyées",
           "opened": "Ouvertes",
-          "responded": "Réponses"
+          "responded": "Réponses",
+          "invited_max": "sur {max} au plus",
+          "expected": "Personnes attendues"
         },
         "meta": {
           "date": "Date",
@@ -553,44 +461,31 @@
         "overview": {
           "stats_title": "Réponses des invités",
           "copy_link": "Copier le lien de cette page",
-          "copy_link_hint": "Pratique pour la partager avec un membre de l'équipe.",
-          "link_copied": "Lien copié",
           "active_template": "L'invitation",
           "summary": "Informations",
           "message": "Message personnel",
           "no_details": "Aucune description ni message personnel.",
-          "pdf_guest": "Cher invité",
-          "copy_public_link": "Copier le lien unique"
+          "copy_public_link": "Copier le lien unique",
+          "expected": "Personnes attendues, accompagnants compris : {count}.",
+          "pdf_guest": "Chers invités"
         },
         "guests": {
           "title": "Liste des invités",
-          "subtitle": "Ajoutez vos invités puis envoyez-leur leur lien personnel",
-          "add_btn": "Ajouter",
+          "add_btn": "Ajouter des invités",
           "table": {
-            "email": "Email",
+            "email": "E-mail",
             "whatsapp": "WhatsApp"
           },
-          "status": {
-            "pending": "En attente",
-            "attending": "Présent",
-            "declined": "Absent",
-            "maybe": "Peut-être"
-          },
-          "opened": "Ouverte",
           "not_opened": "Pas encore ouverte",
-          "opened_on": "Invitation ouverte le {date}",
-          "delete_confirm": "Supprimer cet invité ?",
-          "resend": "Renvoyer",
-          "search": "Rechercher un invité...",
-          "import_failed": "import(s) en échec",
-          "bulk_needs_template": "Choisissez d'abord le modèle de l'invitation pour pouvoir l'envoyer.",
-          "bulk_hint": "Envoie l'email aux invités qui ne l'ont pas encore reçu.",
+          "opened_on": "Ouverte le {date}",
+          "search": "Nom, e-mail ou téléphone",
+          "bulk_needs_template": "Choisissez l'invitation avant de l'envoyer : le lien mènerait à une page vide.",
           "export": {
-            "button": "Exporter PDF",
-            "exporting": "Export en cours…",
+            "button": "Exporter en PDF",
+            "exporting": "Préparation du PDF…",
             "all": "Tous les invités",
-            "confirmed": "Confirmés uniquement",
-            "error": "L’export PDF a échoué. Réessayez.",
+            "confirmed": "Seulement ceux qui viennent",
+            "error": "Le PDF n'a pas pu être préparé. Réessayez.",
             "filename": "invites",
             "filename_confirmed": "invites-confirmes",
             "pdf": {
@@ -599,21 +494,16 @@
               "contact": "Contact :",
               "columns": {
                 "name": "Nom",
-                "email": "Email",
-                "phone": "Téléphone",
-                "status": "Statut",
                 "notes": "Régime · Notes",
                 "people": "Pers.",
-                "arrived": "Arrivée"
+                "arrived": "Arrivée",
+                "contact": "Contact",
+                "answer": "Réponse"
               },
               "summary": {
                 "total": "Invités",
-                "confirmed": "Présents",
-                "declined": "Absents",
-                "maybe": "Peut-être",
-                "pending": "En attente",
                 "expected": "Personnes attendues",
-                "arrived": "Arrivées"
+                "arrived": "Personnes entrées"
               },
               "generated_on": "Généré le {date}",
               "page": "Page {page} / {total}",
@@ -623,114 +513,126 @@
           "seats_label": "Places",
           "seats_hint": "Places réservées, invité compris",
           "seats_badge": "{count} places",
-          "attending_badge": "{attending}/{seats} pers.",
-          "arrived_badge": "Arrivé {time}",
+          "attending_badge": "{attending} sur {seats} places",
+          "arrived_badge": "Dans la salle depuis {time}",
           "edit": "Modifier",
           "edit_title": "Modifier l'invité",
           "edit_desc": "Les places comptent l'invité lui-même.",
           "save": "Enregistrer",
           "saved": "Invité modifié",
-          "download_invitation": "Télécharger l'invitation de {name} en PDF",
-          "via_link": "Via le lien",
-          "via_link_hint": "Inscrit par le lien unique de l'invitation",
+          "download_invitation": "Invitation en PDF",
+          "via_link": "inscrit par le lien",
           "public_link": {
-            "title": "Lien unique de l'invitation",
-            "desc": "Partagez un seul lien. Chaque invité y écrit son nom, reçoit son invitation personnelle et apparaît dans votre liste.",
+            "title": "Lien unique",
             "step_1": "Vous envoyez le même lien à tout le monde : WhatsApp, réseaux, QR code imprimé.",
             "step_2": "Chaque invité saisit son nom et son téléphone.",
             "step_3": "Il reçoit son invitation à son nom, avec sa réponse et son billet d'entrée.",
             "enable": "Activer le lien unique",
-            "enabled": "Lien unique activé",
-            "needs_template": "Choisissez d'abord le modèle de l'invitation",
-            "status_on": "Actif",
+            "enabled": "Le lien unique est ouvert.",
+            "needs_template": "Choisissez d'abord l'invitation : la page du lien serait vide.",
+            "status_on": "Ouvert",
             "status_off": "En pause",
             "paused_desc": "Le lien est en pause : personne ne peut s'inscrire. Les invités déjà inscrits gardent leur invitation.",
-            "resume": "Réactiver",
+            "resume": "Rouvrir le lien",
             "pause": "Mettre en pause",
             "paused": "Lien mis en pause",
-            "copy": "Copier",
-            "copied": "Lien unique copié",
-            "whatsapp": "WhatsApp",
-            "whatsapp_message": "Vous êtes invité(e) à « {title} ». Ouvrez ce lien, écrivez votre nom et recevez votre invitation : {url}",
-            "open": "Ouvrir",
+            "whatsapp_message": "Une invitation pour « {title} » vous attend. Ouvrez ce lien et écrivez votre nom pour la recevoir : {url}",
             "seats_label": "Personnes par inscription",
             "seats_hint": "Le maximum qu'un invité peut annoncer, lui compris.",
             "saved": "Réglage enregistré",
-            "joined_none": "Personne ne s'est encore inscrit par ce lien",
-            "joined_one": "1 invité inscrit par ce lien",
-            "joined_other": "{count} invités inscrits par ce lien",
-            "regenerate": "Régénérer",
-            "regenerate_title": "Régénérer le lien unique ?",
+            "regenerate_title": "Remplacer le lien unique ?",
             "regenerate_desc": "L'ancien lien cessera de fonctionner immédiatement, QR codes déjà imprimés compris. Les invités déjà inscrits gardent leur invitation.",
             "regenerated": "Nouveau lien créé",
             "qr_alt": "QR code du lien unique",
-            "qr_hint": "À imprimer sur un faire-part ou une affiche",
-            "qr_download": "Télécharger",
-            "choice_hint": "Lien unique ou liste d'invités : un événement utilise l'un ou l'autre. Une fois le lien activé, les invités ne s'ajoutent plus à la main.",
+            "qr_hint": "À imprimer sur un faire-part ou une affiche.",
+            "qr_download": "Télécharger le QR code",
             "limit_label": "Inscriptions maximum",
             "limit_hint": "Le lien se ferme dès que ce nombre est atteint.",
-            "limit_save": "Enregistrer",
             "limit_invalid": "Indiquez un nombre d'inscriptions supérieur à zéro.",
-            "limit_missing": "Aucune limite n'est fixée pour ce lien. Indiquez le nombre maximal d'inscriptions.",
-            "joined_progress": "{count} / {max} inscriptions",
             "joined_full": "Complet : le lien n'accepte plus d'inscription.",
-            "list_mode_title": "Cet événement utilise une liste d'invités",
-            "list_mode_desc": "Le lien unique et la liste d'invités ne se combinent pas. Pour passer au lien unique, retirez d'abord les invités ajoutés à la main.",
-            "copy_list": "Copier la liste",
-            "list_copied": "Liste des inscrits copiée",
-            "list_heading": "Inscrits par le lien unique : {count}",
+            "copy_list": "Copier en texte",
+            "list_heading": "Liste des invités : {count}",
             "list_people": "{count} pers.",
-            "list_link_title": "Partager la liste des invités",
-            "list_link_desc": "Toute personne qui a ce lien voit la liste, même sans compte Invyra : noms, nombre de personnes et réponses. Les téléphones et e-mails restent privés.",
+            "list_link_title": "Partager la liste",
+            "list_link_desc": "Pour le protocole, la famille ou un partenaire. Avec ce lien, on voit les noms, le nombre de personnes et les réponses, sans compte. Les téléphones et les e-mails restent privés.",
             "list_link_create": "Créer le lien de la liste",
             "list_link_created": "Lien de la liste créé",
             "list_link_label": "Lien de la liste des invités",
-            "list_link_copied": "Lien de la liste copié",
             "list_link_whatsapp": "Voici la liste des invités de « {title} », mise à jour en direct : {url}",
-            "list_link_regenerate_title": "Régénérer le lien de la liste ?",
+            "list_link_regenerate_title": "Remplacer le lien de la liste ?",
             "list_link_regenerate_desc": "L'ancien lien cessera de fonctionner immédiatement. Envoyez le nouveau aux personnes qui doivent voir la liste.",
             "list_link_regenerated": "Nouveau lien de la liste créé",
             "list_link_disable": "Désactiver",
             "list_link_disabled": "Lien de la liste désactivé",
-            "list_files_hint": "Ou envoyez-la en fichier :",
-            "list_pdf": "PDF"
+            "list_files_hint": "Ou envoyez-la une fois :",
+            "joined": "inscriptions",
+            "joined_of": "inscriptions sur {max}"
           },
-          "subtitle_link": "Vos invités s'inscrivent eux-mêmes par le lien unique et apparaissent ici."
+          "add_title": "Ajouter des invités",
+          "add_mode": "Façon d'ajouter",
+          "add_one": "Un par un",
+          "add_file": "Depuis un tableur",
+          "added": "{name} est sur la liste.",
+          "empty": "Aucun invité pour l'instant",
+          "empty_link": "Les personnes qui s'inscrivent par le lien apparaîtront ici.",
+          "filter_label": "Filtrer par réponse",
+          "unsent": "Pas encore envoyée",
+          "show_more": "Afficher {count} de plus",
+          "email_first": "Envoyer l'invitation à {name} par e-mail",
+          "email_again": "Renvoyer l'invitation à {name} par e-mail",
+          "whatsapp_first": "Envoyer l'invitation à {name} sur WhatsApp",
+          "whatsapp_again": "Renvoyer l'invitation à {name} sur WhatsApp",
+          "email_sent": "Invitation envoyée à {name}",
+          "actions_for": "Actions pour {name}",
+          "remove": "Supprimer",
+          "remove_title": "Supprimer {name} de la liste ?",
+          "remove_desc": "Son lien d'invitation et son billet cesseront de fonctionner. Sa réponse sera perdue.",
+          "removed": "{name} n'est plus sur la liste.",
+          "send_all": {
+            "action": "Envoyer par e-mail",
+            "title": "Envoyer {count} invitations par e-mail ?",
+            "desc": "Chaque invité qui a une adresse e-mail et n'a pas encore reçu cet e-mail recevra son lien personnel.",
+            "confirm": "Envoyer",
+            "sending": "Envoi : {done} sur {total}",
+            "sent": "Invitations envoyées : {count}",
+            "failed": "Envois en échec : {count}",
+            "failed_hint": "Vérifiez ces adresses, puis relancez l'envoi : elles restent marquées comme non envoyées."
+          },
+          "start": {
+            "title": "Comment invitez-vous ?",
+            "list_title": "Vous avez la liste des noms",
+            "list_desc": "Ajoutez vos invités un par un ou depuis un tableur. Chacun reçoit son invitation personnelle, par e-mail ou sur WhatsApp.",
+            "list_action": "Faire la liste",
+            "link_title": "Vous préférez un seul lien",
+            "link_desc": "Partagez la même adresse avec tout le monde. Chacun y écrit son nom et reçoit son invitation, jusqu'au nombre que vous fixez.",
+            "link_action": "Créer le lien",
+            "hint": "Un événement utilise l'un ou l'autre. Vous pourrez changer tant que personne n'est inscrit."
+          }
         },
         "checkin": {
-          "title": "Accueil le jour J",
-          "subtitle": "Vos invités montrent leur billet à l'entrée, votre équipe le scanne.",
-          "arrived_people": "Personnes arrivées",
-          "arrived_guests": "Invités arrivés",
-          "of_expected": "sur {count} attendues",
-          "of_confirmed": "sur {count} confirmés",
+          "arrived_guests": "Billets scannés : {count} sur {total}.",
+          "of_expected": "sur {count} personnes attendues",
           "link_title": "Lien de l'équipe d'accueil",
-          "link_desc": "Envoyez ce lien aux personnes qui tiennent l'entrée. Elles scannent les billets depuis leur téléphone, sans compte Invyra.",
+          "link_desc": "À envoyer aux personnes qui tiennent l'entrée. Elles scannent les billets avec leur téléphone, sans compte.",
           "create": "Créer le lien d'accueil",
-          "copy": "Copier",
-          "copied": "Lien copié",
-          "whatsapp": "WhatsApp",
           "whatsapp_message": "Voici le lien pour accueillir les invités de « {title} ». Ouvrez-le sur votre téléphone le jour J pour scanner les billets : {url}",
-          "open": "Ouvrir",
-          "regenerate": "Régénérer",
-          "regenerate_title": "Régénérer le lien d'accueil ?",
-          "regenerate_desc": "L'ancien lien cessera de fonctionner immédiatement. Pensez à envoyer le nouveau à votre équipe.",
-          "regenerated": "Nouveau lien créé",
+          "regenerate_title": "Remplacer le lien d'accueil ?",
+          "regenerate_desc": "L'ancien lien s'arrête tout de suite. Envoyez le nouveau à l'équipe qui tient l'entrée.",
+          "regenerated": "Le lien d'accueil est prêt.",
           "arrivals": "Arrivées",
-          "arrivals_empty": "Aucune arrivée pour l'instant. Elles s'afficheront ici le jour J.",
-          "people_one": "1 personne",
-          "people_other": "{count} personnes"
+          "arrivals_empty": "Personne pour l'instant",
+          "inside": "Dans la salle",
+          "arrivals_hint": "Les arrivées s'affichent ici le jour J, à chaque billet scanné."
         },
         "memories": {
           "title": "Souvenirs",
-          "subtitle": "Messages du livre d'or, photos et vidéos partagées par vos invités.",
           "guestbook": "Livre d'or",
           "photos": "Photos et vidéos",
           "guestbook_toggle": "Livre d'or ouvert aux invités",
           "photos_toggle": "Partage de photos et vidéos ouvert aux invités",
           "settings_saved": "Réglage enregistré",
-          "messages_empty": "Aucun message pour l'instant.",
-          "photos_empty": "Aucune photo ni vidéo pour l'instant.",
+          "messages_empty": "Aucun message",
+          "photos_empty": "Aucune photo",
           "hide": "Masquer",
           "show": "Afficher",
           "hidden": "Masqué",
@@ -741,9 +643,11 @@
           "deleted": "Supprimé",
           "open_original": "Ouvrir l'original",
           "by": "par {name}",
-          "guest_access": "Vos invités y accèdent depuis leur invitation (bouton « Souvenirs ») et depuis leur billet.",
+          "guest_access": "Vos invités ouvrent les souvenirs depuis leur invitation et depuis leur billet.",
           "delete_video_confirm": "Supprimer cette vidéo ?",
-          "video": "Vidéo"
+          "video": "Vidéo",
+          "messages_hint": "Les mots laissés par vos invités s'afficheront ici.",
+          "photos_hint": "Les photos et les vidéos partagées par vos invités s'afficheront ici."
         },
         "stationery": {
           "title": "Invitations papier",
@@ -799,6 +703,31 @@
         "remove_stop": "Supprimer l'étape",
         "add_stop": "Ajouter une étape",
         "max_stops": "{count} étapes au maximum."
+      },
+      "form": {
+        "main_title": "L'événement",
+        "main_hint": "Ces informations remplissent l'invitation, le billet et les e-mails.",
+        "title": "Titre",
+        "title_placeholder": "Mariage de Marie et Jean",
+        "date": "Jour",
+        "time": "Heure",
+        "time_placeholder": "Dès 18 h",
+        "time_hint": "Affichée telle quelle sur l'invitation. Le compte à rebours suit la première heure écrite.",
+        "time_written": "L'écrire autrement (« dès 18 h »)",
+        "time_clock": "Choisir une heure précise",
+        "place_title": "Le lieu",
+        "place_hint": "Une étape par lieu, dans l'ordre de la journée. Vos invités ouvrent l'itinéraire depuis leur invitation.",
+        "guests_title": "Pour vos invités",
+        "guests_hint": "Ce qu'ils doivent savoir avant de venir. Tout est facultatif.",
+        "dress_code": "Tenue",
+        "dress_code_placeholder": "Tenue de gala",
+        "contact_phone": "Numéro à appeler",
+        "contact_phone_placeholder": "+243 81 234 5678",
+        "contact_phone_hint": "Affiché sur l'invitation, pour les questions.",
+        "message": "Mot des hôtes",
+        "message_hint": "Repris dans l'invitation et dans l'e-mail qui l'accompagne.",
+        "description": "Description",
+        "description_placeholder": "Le déroulé de la soirée, ce qui est prévu pour les enfants…"
       }
     },
     "templates": {
@@ -807,76 +736,53 @@
         "subtitle": "La galerie des modèles d'invitation. Vous choisissez celui de votre événement depuis sa page, puis vous le personnalisez.",
         "subtitle_admin": "Créez et gérez les modèles proposés dans la galerie.",
         "new_btn": "Nouveau modèle",
-        "no_templates": "Aucun modèle n'est disponible pour le moment",
-        "no_templates_desc": "Les modèles publiés par l'équipe Invyra apparaîtront ici.",
-        "no_templates_desc_admin": "Créez le premier modèle de la galerie.",
-        "create_first": "Créer le premier modèle",
-        "delete_confirm": "Êtes-vous sûr de vouloir supprimer ce modèle ?",
+        "no_templates": "La galerie est vide",
+        "no_templates_desc": "Les modèles publiés par l'équipe apparaîtront ici.",
+        "delete_confirm": "Le modèle quitte la galerie. Les événements qui l'utilisent gardent leur invitation.",
         "delete_success": "Modèle supprimé",
-        "preview_btn": "Aperçu du modèle",
-        "edit_btn": "Modifier le modèle",
+        "edit_btn": "Modifier",
         "status_draft_badge": "Brouillon",
         "status_in_progress_badge": "En construction",
         "status_completed_badge": "Terminé",
-        "search_placeholder": "Rechercher un modèle...",
-        "usage_label": "utilisations",
-        "usage_hint": "Nombre de fois où ce modèle a été choisi pour un événement",
+        "search_placeholder": "Nom du modèle",
         "duplicate_btn": "Dupliquer",
         "duplicate_success": "Modèle dupliqué : vous pouvez le personnaliser.",
-        "feature_btn": "Afficher sur l'accueil",
-        "unfeature_btn": "Retirer de l'accueil",
-        "featured_badge": "Accueil",
-        "feature_success": "Le modèle apparaît maintenant sur l'accueil.",
-        "unfeature_success": "Le modèle a été retiré de l'accueil.",
+        "feature_btn": "Ajouter au catalogue public",
+        "unfeature_btn": "Retirer du catalogue public",
+        "featured_badge": "Au catalogue",
+        "feature_success": "Le modèle est maintenant au catalogue public.",
+        "unfeature_success": "Le modèle n'est plus au catalogue public.",
         "reset_filters": "Voir tous les modèles",
         "announce_btn": "Annoncer par e-mail",
         "medium_label": "Type de modèle",
         "medium_digital": "Invitations en ligne",
-        "medium_print": "Papeterie",
+        "medium_print": "Papier",
         "no_print_templates": "Aucun modèle papier",
-        "no_print_templates_desc": "Ajoutez un modèle papier avec le script prisma/scripts/seed-code-template.mjs, ou dupliquez un modèle existant.",
         "medium_card": "Cartes de visite",
         "no_card_templates": "Aucune carte de visite",
-        "no_card_templates_desc": "Ajoutez une carte de visite avec le script prisma/scripts/seed-code-template.mjs (« medium »: « card »), ou dupliquez un modèle existant."
+        "actions_for": "Actions pour {name}",
+        "preview_of": "Aperçu de {name}",
+        "used_never": "Pas encore choisi",
+        "used_once": "Choisi une fois",
+        "used_times": "Choisi {count} fois",
+        "delete_btn": "Supprimer",
+        "delete_title": "Supprimer « {name} » ?",
+        "no_paper_templates_desc": "L'équipe technique les ajoute. Vous pourrez ensuite les dupliquer et les modifier ici."
       },
       "editor": {
-        "save_btn": "Enregistrer le modèle",
-        "saving": "Enregistrement...",
+        "save_btn": "Enregistrer",
+        "saving": "Enregistrement…",
         "success": "Modèle enregistré",
-        "name_placeholder": "Nom du modèle",
-        "status_label": "État d'avancement",
-        "status_draft_option": "⚪ Brouillon",
-        "status_in_progress_option": "🟡 En construction",
-        "status_completed_option": "🟢 Terminé",
+        "status_label": "Avancement",
         "mode_preview": "Aperçu",
-        "title_new": "Créer un modèle",
+        "title_new": "Nouveau modèle",
         "title_edit": "Modifier le modèle",
-        "name_required": "Donnez un nom à votre modèle."
-      },
-      "categories": {
-        "label": "Catégorie",
-        "all": "Tous",
-        "none": "Sans catégorie",
-        "wedding": "Mariage",
-        "engagement": "Fiançailles",
-        "birthday": "Anniversaire",
-        "babyshower": "Baby shower",
-        "baptism": "Baptême",
-        "party": "House party & soirées",
-        "gala": "Gala",
-        "corporate": "Professionnel",
-        "other": "Autre"
-      },
-      "pagination": {
-        "label": "Pages de modèles",
-        "previous": "Page précédente",
-        "next": "Page suivante",
-        "results": "modèles au total"
+        "name_label": "Nom"
       }
     },
     "editor": {
       "general": {
-        "mode_edit": "Édition",
+        "mode_edit": "Modifier",
         "opening_hint": "Le premier écran que voit l'invité. Laissez le monogramme vide pour utiliser les initiales du titre de l'événement (Camille & Antoine donne C&A).",
         "show_opening": "Voir l'ouverture",
         "replay_opening": "Rejouer l'ouverture"
@@ -892,11 +798,10 @@
         "hint": "Invitation à ouvrir"
       },
       "image": {
-        "url_placeholder": "Ou collez le lien d'une image (https://…)",
-        "url_label": "Lien de l'image",
+        "url_placeholder": "Ou le lien d'une image (https://…)",
         "invalid_url": "Le lien doit commencer par https://",
-        "drop_title": "Glissez une image ici",
-        "drop_hint": "Ou importez-la depuis votre appareil. JPG, PNG, WebP ou GIF, 25 Mo maximum. Elle est redimensionnée et s'ajuste à son emplacement.",
+        "drop_title": "Glissez une image ici, ou importez-la.",
+        "drop_hint": "JPG, PNG, WebP ou GIF, 25 Mo au plus. Elle s'ajuste à son emplacement.",
         "upload": "Importer",
         "replace": "Remplacer",
         "processing": "Optimisation de l'image…",
@@ -929,7 +834,7 @@
         "code": "Code"
       },
       "visual": {
-        "intro": "Modifiez les textes, les images, les liens et les couleurs de l'invitation, de l'écran d'ouverture jusqu'au pied de page. La mise en page reste celle du modèle.",
+        "intro": "Tout ce que l'invité lit et voit se modifie ici, de l'écran d'ouverture au pied de page. La mise en page reste celle du modèle.",
         "content": "Contenu",
         "backgrounds": "Images de fond",
         "colors": "Couleurs",
@@ -942,7 +847,8 @@
         "list_item": "Élément de liste",
         "text": "Texte",
         "image": "Image",
-        "link": "Lien"
+        "link": "Lien",
+        "token": "{token} : {meaning}"
       },
       "code": {
         "scope_label": "Partie de l'invitation",
@@ -959,45 +865,55 @@
         "exit_fullscreen": "Quitter le plein écran",
         "exit_fullscreen_hint": "Quitter le plein écran (Échap)",
         "show_preview": "Afficher l'aperçu",
-        "hide_preview": "Masquer l'aperçu"
+        "hide_preview": "Masquer l'aperçu",
+        "loading": "Chargement de l'éditeur…",
+        "files_label": "Fichiers du modèle",
+        "reset_btn": "Repartir du code de départ",
+        "reset_title": "Repartir du code de départ ?",
+        "reset_desc": "Le HTML, le CSS et le JavaScript actuels seront remplacés. Rien n'est enregistré tant que vous ne cliquez pas sur Enregistrer.",
+        "variables": {
+          "title": "Jetons disponibles",
+          "note": "Un élément marqué data-if=\"DRESS_CODE\" ne s'affiche que si l'événement renseigne cette valeur. Le JavaScript s'exécute dans l'invitation, isolée de la page : il transmet la réponse de l'invité avec postMessage.",
+          "EVENT_TITLE": "Titre de l'événement",
+          "GUEST_NAME": "Nom de l'invité",
+          "EVENT_DATE": "Date en toutes lettres",
+          "TIME": "Heure, sinon la date",
+          "EVENT_LOCATION": "Lieu",
+          "DRESS_CODE": "Tenue",
+          "EVENT_DESCRIPTION": "Description",
+          "CUSTOM_MESSAGE": "Mot des hôtes",
+          "CONTACT_PHONE": "Numéro à appeler",
+          "COUNTDOWN_DATE": "Moment de l'événement, pour un compte à rebours",
+          "MONOGRAM": "Monogramme de l'ouverture",
+          "GUEST_QR": "QR code d'entrée de l'invité, à l'endroit choisi"
+        }
       }
     },
     "campaigns": {
-      "title": "E-mails",
-      "subtitle": "Annoncez un nouveau modèle ou une nouveauté aux comptes Invyra, à une seule personne, ou aux contacts des invités selon leur événement d'origine.",
+      "title": "E-mails d'annonce",
+      "subtitle": "Un nouveau modèle, une nouveauté : écrivez à l'équipe, à une seule personne, ou aux contacts des invités.",
       "new": "Nouvel envoi",
       "history": "Envois précédents",
-      "history_desc": "Les 100 derniers, du plus récent au plus ancien",
       "empty_title": "Aucun envoi pour l'instant",
       "empty_desc": "Votre premier e-mail d'annonce apparaîtra ici, avec le nombre de personnes qui l'ont reçu.",
       "subject": "Objet",
-      "audience": "Audience",
-      "status": "Statut",
+      "audience": "Destinataires",
+      "status": "État",
       "progress": "Envoyés",
       "date": "Date",
-      "author": "Par",
-      "view": "Voir l'envoi",
       "status_sending": "En cours",
       "status_paused": "En pause",
       "status_sent": "Envoyé",
-      "audience_all": "Tous les comptes actifs",
+      "audience_all": "Toute l'équipe",
       "audience_free": "Comptes en essai",
       "audience_premium": "Comptes activés",
-      "failed_count": "{count} échec(s)",
       "new_title": "Nouvel e-mail",
-      "new_subtitle": "Rédigez l'annonce, vérifiez l'aperçu, puis envoyez-la.",
+      "new_subtitle": "Choisissez à qui vous écrivez, rédigez, vérifiez l'aperçu, puis envoyez.",
       "back": "Tous les envois",
-      "kind_title": "Type d'envoi",
-      "kind_desc": "Annoncez un modèle de la galerie, ou écrivez un message libre.",
-      "kind_template": "Annonce d'un modèle",
-      "kind_free": "Message libre",
       "template_label": "Modèle annoncé",
-      "template_placeholder": "Choisir un modèle publié",
-      "template_hint": "Les champs se remplissent avec un texte proposé, que vous pouvez modifier. La photo du modèle illustre l'e-mail.",
-      "no_templates": "Aucun modèle publié pour l'instant.",
-      "content_title": "Contenu",
-      "content_desc": "Chaque e-mail commence par « Bonjour » et le prénom du destinataire.",
-      "subject_placeholder": "Nouveau modèle : …",
+      "template_hint": "Avec un modèle, les champs se remplissent d'un texte que vous pouvez modifier, et sa photo illustre l'e-mail.",
+      "content_title": "L'e-mail",
+      "content_desc": "Il commence par « Bonjour » et le prénom de la personne.",
       "preheader": "Texte d'aperçu",
       "preheader_hint": "Affiché après l'objet dans la boîte de réception.",
       "heading": "Titre",
@@ -1007,19 +923,14 @@
       "cta_url": "Lien du bouton",
       "cta_hint": "Une page du site (/templates/…) ou une adresse https. Laissez les deux champs vides pour un e-mail sans bouton.",
       "audience_title": "Destinataires",
-      "audience_desc": "Seuls les comptes actifs qui acceptent les nouveautés reçoivent l'e-mail.",
-      "recipients_count": "{count} destinataire(s)",
+      "audience_desc": "Chaque adresse reçoit l'e-mail une seule fois. Les personnes désabonnées et les comptes suspendus sont exclus.",
       "quota_hint": "Avec Gmail, environ 500 e-mails partent par jour. Au-delà, l'envoi se met en pause et vous le reprenez le lendemain.",
       "preview": "Aperçu",
       "preview_title": "Aperçu de l'e-mail",
-      "preview_frame": "Aperçu de l'e-mail tel que le recevront les utilisateurs",
       "send_test": "M'envoyer un test",
       "test_sent": "E-mail de test envoyé à {email}",
-      "send": "Envoyer à {count} personne(s)",
-      "confirm_title": "Envoyer cet e-mail à {count} personne(s) ?",
       "confirm_body": "L'envoi part par petits lots. Gardez la page ouverte jusqu'à la fin : s'il est interrompu, vous pourrez le reprendre sans que personne ne le reçoive deux fois.",
       "confirm_send": "Envoyer",
-      "no_recipients": "Aucun destinataire pour cette audience.",
       "created_by": "Créé par {name} le {date}",
       "sent": "Envoyés",
       "pending": "En attente",
@@ -1027,51 +938,59 @@
       "skipped": "Ignorés",
       "skipped_hint": "Désabonnés, suspendus ou supprimés depuis le lancement",
       "progress_label": "{done} sur {total}",
-      "keep_open": "Gardez cette page ouverte pendant l'envoi.",
-      "sending_now": "Envoi en cours…",
+      "sending_now": "Envoi en cours. Gardez cette page ouverte.",
       "start": "Démarrer l'envoi",
       "pause": "Mettre en pause",
       "pausing": "Pause après ce lot…",
       "resume": "Reprendre l'envoi",
       "retry_failed": "Réessayer les échecs",
-      "retry_done": "{count} destinataire(s) remis en attente",
       "done": "Envoi terminé",
-      "done_toast": "Envoi terminé : {count} e-mail(s) envoyé(s)",
       "paused_msg": "L'envoi est en pause. Reprenez-le quand vous voulez : il repart là où il s'était arrêté.",
       "stalled": "Quelques e-mails sont en cours d'envoi dans un autre onglet, ou ont été interrompus. Réessayez dans quelques minutes.",
       "failures_title": "Échecs d'envoi",
       "failures_desc": "Les 50 derniers. Une adresse invalide échouera de nouveau.",
       "content_recap": "Contenu de l'e-mail",
-      "template_linked": "Modèle annoncé",
       "button_recap": "Bouton",
-      "audience_user": "Une personne",
-      "person_search_label": "Choisir le destinataire",
-      "person_search_placeholder": "Nom ou adresse e-mail…",
+      "audience_user": "Une personne de l'équipe",
       "person_none": "Aucun compte trouvé",
       "person_opted_out": "Nouveautés refusées",
       "person_suspended": "Compte suspendu",
       "person_remove": "Retirer {name}",
-      "person_required": "Choisissez la personne à qui écrire.",
-      "send_to_person": "Envoyer à {name}",
-      "confirm_title_person": "Envoyer cet e-mail à {name} ?",
       "confirm_body_person": "L'e-mail part dès votre confirmation. Vous suivrez son envoi sur la page suivante.",
       "audience_contacts": "Contacts des invités",
-      "contacts_desc": "Chaque adresse reçoit l'e-mail une seule fois. Les personnes désabonnées sont exclues.",
-      "contacts_source": "Obtenus par",
+      "contacts_source": "Comment ils sont arrivés",
       "contacts_source_all": "Tous",
-      "contacts_events": "Événement d'origine",
+      "contacts_events": "Événements d'origine",
       "contacts_all_events": "Tous les événements",
       "contacts_event_search": "Rechercher un événement",
       "contacts_none": "Aucun contact joignable pour l'instant.",
-      "counting": "Calcul…"
+      "counting": "Calcul…",
+      "no_author": "un compte supprimé",
+      "failed_one": "{count} échec",
+      "failed_other": "{count} échecs",
+      "audience_question": "À qui écrivez-vous ?",
+      "audience_all_desc": "Les comptes actifs qui acceptent les nouveautés d'Invyra.",
+      "audience_user_desc": "À chercher par son nom ou son adresse e-mail.",
+      "audience_contacts_desc": "Tous les invités qui ont laissé un e-mail, ou ceux de certains événements.",
+      "template_none": "Aucun, un message libre",
+      "person_search": "Nom ou adresse e-mail",
+      "send_one": "Envoyer à {count} personne",
+      "send_other": "Envoyer à {count} personnes",
+      "send_person": "Envoyer à {name}",
+      "confirm_one": "Envoyer cet e-mail à {count} personne ?",
+      "confirm_other": "Envoyer cet e-mail à {count} personnes ?",
+      "confirm_person": "Envoyer cet e-mail à {name} ?",
+      "progress_title": "Avancement",
+      "stopped": {
+        "smtp": "Le serveur d'envoi ne répond pas ou refuse la connexion. Vérifiez sa configuration, puis reprenez l'envoi.",
+        "quota": "Le nombre d'e-mails autorisé est atteint. Reprenez l'envoi plus tard : avec Gmail, la limite se réinitialise en 24 heures."
+      }
     }
   },
   "common": {
-    "error": "Une erreur est survenue",
+    "error": "L'action n'a pas abouti. Vérifiez votre réseau, puis réessayez.",
     "cancel": "Annuler",
     "close": "Fermer",
-    "search": "Rechercher...",
-    "search_submit": "Rechercher",
     "no_results": "Aucun résultat",
     "loading": "Chargement",
     "retry": "Réessayer",
@@ -1091,13 +1010,75 @@
         "minutes": " min",
         "seconds": " s"
       }
-    }
+    },
+    "pagination": {
+      "label": "Pages de la liste",
+      "previous": "Page précédente",
+      "next": "Page suivante"
+    },
+    "copy": "Copier",
+    "copied": "Copié",
+    "copy_failed": "Copie impossible. Sélectionnez le lien pour le copier.",
+    "language": "Langue",
+    "rsvp": {
+      "confirmed": "Présents",
+      "maybe": "Peut-être",
+      "waiting": "Sans réponse",
+      "declined": "Absents",
+      "part": "{answer} : {n} ({share})"
+    },
+    "save": "Enregistrer",
+    "open": "Ouvrir",
+    "all": "Tous",
+    "replace_link": "Remplacer le lien",
+    "fewer_seats": "Une place de moins",
+    "more_seats": "Une place de plus",
+    "sample_guest": "Sophie",
+    "answer": {
+      "confirmed": "Vient",
+      "maybe": "Peut-être",
+      "waiting": "Sans réponse",
+      "declined": "Ne vient pas"
+    },
+    "show_password": "Afficher le mot de passe",
+    "hide_password": "Masquer le mot de passe",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "password_hint": "8 caractères au minimum.",
+    "categories": {
+      "label": "Catégorie",
+      "all": "Tous",
+      "none": "Sans catégorie",
+      "wedding": "Mariage",
+      "engagement": "Fiançailles",
+      "birthday": "Anniversaire",
+      "babyshower": "Baby shower",
+      "baptism": "Baptême",
+      "party": "House party & soirées",
+      "gala": "Gala",
+      "corporate": "Professionnel",
+      "other": "Autre"
+    },
+    "invitation_frame": "Invitation : {title}",
+    "pdf_error": "Le PDF n'a pas pu être préparé. Réessayez dans un instant.",
+    "optional": "(facultatif)",
+    "skip": "Aller au contenu",
+    "unavailable_title": "La page n'a pas pu s'ouvrir",
+    "unavailable_desc": "Votre lien est bon : c'est la connexion qui n'a pas répondu. Attendez un instant, puis réessayez.",
+    "people_one": "1 personne",
+    "people_other": "{count} personnes",
+    "fewer_people": "Une personne de moins",
+    "more_people": "Une personne de plus",
+    "arrived_at": "Entrée à {time}",
+    "zoom_in": "Zoom avant",
+    "zoom_out": "Zoom arrière",
+    "percent": "{n} %",
+    "error_desc": "Quelque chose n'a pas répondu de notre côté. Attendez un instant, puis réessayez."
   },
   "notfound": {
-    "title": "Cette page s'est égarée",
+    "title": "Cette porte n'ouvre sur rien",
     "desc": "L'adresse est peut-être incomplète, ou la page a été déplacée.",
     "home": "Retour à l'accueil",
-    "dashboard": "Mon tableau de bord",
     "meta_title": "Page introuvable",
     "inside_title": "Introuvable",
     "inside_desc": "Cet élément n'existe pas, ou vous n'y avez pas accès.",
@@ -1105,20 +1086,15 @@
   },
   "invite": {
     "meta_title": "Invitation",
-    "meta_description": "{name}, vous êtes invité(e). Ouvrez votre invitation et confirmez votre présence.",
+    "meta_description": "Une invitation au nom de {name}. Ouvrez-la et confirmez votre présence.",
     "invalid_title": "Lien invalide",
-    "invalid_desc": "Cette invitation n'existe pas ou n'est plus active.",
-    "unavailable_title": "Votre invitation arrive",
-    "unavailable_desc": "Elle n'a pas pu être chargée cette fois-ci. Réessayez dans un instant : votre lien est bien valide.",
+    "invalid_desc": "Cette invitation n'existe pas ou n'est plus active. Demandez un nouveau lien à vos hôtes.",
     "preparing_title": "Invitation en cours de préparation",
-    "preparing_desc": "L'organisateur n'a pas encore choisi le modèle de cette invitation.",
+    "preparing_desc": "Elle n'est pas encore prête. Rouvrez ce lien un peu plus tard.",
     "loading": "Chargement de votre invitation",
     "rsvp_error": "Votre réponse n'a pas pu être enregistrée. Réessayez.",
-    "pdf_error": "Le PDF n'a pas pu être préparé. Réessayez dans un instant.",
     "pdf_filename": "invitation",
-    "frame_title": "Invitation : {title}",
     "rsvp_sheet": {
-      "confirmed_eyebrow": "Présence confirmée",
       "confirmed_title": "Merci {name} !",
       "confirmed_desc": "Quelques précisions pour aider les hôtes à tout préparer.",
       "declined_title": "Merci pour votre réponse",
@@ -1127,10 +1103,6 @@
       "maybe_desc": "Vous pourrez confirmer plus tard depuis cette invitation. Un mot pour les hôtes ?",
       "people_label": "Combien serez-vous ?",
       "people_hint": "{count} places sont réservées à votre nom.",
-      "people_decrease": "Une personne de moins",
-      "people_increase": "Une personne de plus",
-      "person_one": "personne",
-      "person_other": "personnes",
       "dietary_label": "Allergies ou régime alimentaire",
       "dietary_placeholder": "Sans arachides, végétarien…",
       "notes_label": "Un mot pour les hôtes",
@@ -1138,31 +1110,18 @@
       "submit": "Valider",
       "send": "Envoyer",
       "later": "Plus tard",
-      "saving": "Enregistrement…",
       "error": "Vos précisions n'ont pas pu être enregistrées. Réessayez.",
       "note_sent": "Votre mot a bien été transmis.",
       "ticket_title": "Votre billet est prêt",
-      "ticket_desc": "Montrez ce QR code à l'entrée. Vous le recevez aussi par e-mail.",
+      "ticket_desc": "Montrez ce QR code à l'entrée.",
       "view_ticket": "Voir mon billet",
-      "memories": "Livre d'or et photos",
-      "back": "Revenir à l'invitation"
-    },
-    "guest_bar": {
-      "label": "Votre espace invité",
-      "ticket": "Mon billet",
-      "memories": "Souvenirs",
-      "directions": "Itinéraire",
-      "pdf": "Télécharger",
-      "pdf_loading": "Préparation…"
+      "back": "Revenir à l'invitation",
+      "ticket_mailed": "Vous le retrouvez aussi par e-mail, à {email}."
     },
     "ticket": {
-      "meta_title": "Billet",
       "meta_description": "Billet d'entrée de {name}.",
-      "eyebrow": "Billet d'entrée",
-      "for": "Pour {name}",
-      "pass_one": "Pass pour 1 personne",
-      "pass_other": "Pass pour {count} personnes",
-      "code_label": "Code du billet",
+      "pass_one": "Valable pour 1 personne",
+      "pass_other": "Valable pour {count} personnes",
       "qr_alt": "QR code du billet",
       "show_at_entrance": "Montrez ce code à l'entrée. Pensez à augmenter la luminosité de votre écran.",
       "when": "Quand",
@@ -1170,32 +1129,25 @@
       "contact": "Contact",
       "directions": "Voir l'itinéraire",
       "download_pdf": "Télécharger en PDF",
-      "back_to_invitation": "Revenir à l'invitation",
-      "memories": "Livre d'or, photos et vidéos",
       "checked_in": "Entrée enregistrée le {date}",
       "pending_title": "Votre billet vous attend",
       "pending_desc": "Il apparaîtra ici dès que vous aurez confirmé votre présence depuis votre invitation.",
       "open_invitation": "Ouvrir mon invitation",
-      "pdf_title": "Billet d'entrée",
       "pdf_filename": "billet",
-      "program": "Programme"
+      "program": "Programme",
+      "title": "Billet d'entrée"
     },
     "memories": {
       "meta_title": "Livre d'or, photos et vidéos",
       "meta_description": "Messages, photos et vidéos des invités de {title}.",
-      "eyebrow": "Souvenirs",
       "subtitle": "Laissez un mot aux hôtes et partagez vos photos et vidéos avec les autres invités.",
-      "back": "Revenir à l'invitation",
-      "ticket": "Mon billet",
       "guestbook_title": "Livre d'or",
       "guestbook_placeholder": "Écrivez votre message…",
       "guestbook_submit": "Publier",
-      "guestbook_posting": "Publication…",
       "guestbook_posted": "Message publié",
       "guestbook_empty": "Le livre d'or attend son premier message.",
       "guestbook_disabled": "Les hôtes ont fermé le livre d'or.",
-      "guestbook_remaining": "{count} caractères restants",
-      "you": "Vous",
+      "guestbook_remaining": "Caractères restants : {count}",
       "delete": "Supprimer",
       "deleted": "Supprimé",
       "delete_message_confirm": "Supprimer votre message ?",
@@ -1210,11 +1162,9 @@
       "photos_limit": "Vous avez atteint la limite de {count} photos et vidéos.",
       "photos_hint": "Jusqu'à {count} photos ou vidéos par invité, dont {videos} vidéos de {size} Mo maximum.",
       "photo_by": "Photo de {name}",
-      "viewer_close": "Fermer",
       "viewer_prev": "Précédent",
       "viewer_next": "Suivant",
       "viewer_original": "Ouvrir l'original",
-      "error": "L'action n'a pas abouti. Réessayez.",
       "delete_video_confirm": "Supprimer votre vidéo ?",
       "videos_added_one": "1 vidéo ajoutée",
       "videos_added_other": "{count} vidéos ajoutées",
@@ -1232,14 +1182,16 @@
       "video_by": "Vidéo de {name}",
       "video_unplayable": "Cette vidéo ne peut pas être lue sur cet appareil.",
       "video_open": "Ouvrir la vidéo",
-      "photos_percent": "{n} %"
+      "title": "Souvenirs",
+      "delete_message_desc": "Il disparaîtra du livre d'or pour tout le monde.",
+      "delete_media_desc": "Elle disparaîtra pour tous les invités. Vous ne pourrez pas la récupérer.",
+      "my_photo": "Votre photo",
+      "my_video": "Votre vidéo",
+      "guestbook_more": "Voir les messages suivants ({count})"
     },
     "directions": {
       "meta_title": "Itinéraire",
       "meta_description": "Lieux, horaires et itinéraire de {title}.",
-      "eyebrow": "Itinéraire",
-      "subtitle": "Ouvrez chaque étape dans votre application de navigation.",
-      "back": "Revenir à l'invitation",
       "step": "Étape {n}",
       "google": "Google Maps",
       "waze": "Waze",
@@ -1250,45 +1202,52 @@
       "show_on_map": "Voir sur la carte",
       "map_label": "Carte des lieux de l'événement",
       "empty_title": "Itinéraire bientôt disponible",
-      "empty_desc": "Les hôtes n'ont pas encore indiqué le lieu de l'événement."
+      "empty_desc": "Les hôtes n'ont pas encore indiqué le lieu de l'événement.",
+      "title": "Comment venir"
     },
     "welcome": {
       "title": "Votre invitation est prête",
       "desc": "Cette page est votre invitation personnelle. Gardez son adresse pour revenir modifier votre réponse ou retrouver votre billet.",
       "copy": "Copier le lien",
-      "copied": "Lien copié",
       "whatsapp": "M'envoyer sur WhatsApp",
       "whatsapp_message": "Mon invitation pour « {title} » : {url}"
+    },
+    "nav": {
+      "label": "Votre espace invité",
+      "invitation": "Invitation",
+      "ticket": "Billet",
+      "directions": "Itinéraire",
+      "memories": "Souvenirs",
+      "pdf_label": "Télécharger l'invitation en PDF",
+      "pdf_loading": "Préparation du PDF…"
     }
   },
   "join": {
     "meta_title": "Votre invitation",
     "meta_description": "Inscrivez votre nom pour recevoir votre invitation et confirmer votre présence.",
     "invalid_title": "Lien invalide",
-    "invalid_desc": "Ce lien d'invitation n'existe pas ou n'est plus actif. Demandez le nouveau lien à l'organisateur.",
-    "eyebrow": "Vous êtes invité(e)",
+    "invalid_desc": "Ce lien d'invitation n'existe pas ou n'est plus actif. Demandez le nouveau à vos hôtes.",
+    "eyebrow": "Une invitation pour vous",
     "intro": "Écrivez votre nom tel que vous souhaitez le voir sur votre invitation. Vous la recevez aussitôt, avec votre réponse et votre billet d'entrée.",
-    "preview_label": "Aperçu de votre invitation",
     "preview_name": "Votre nom",
     "name_label": "Nom complet",
     "name_hint": "Il s'affiche sur l'aperçu pendant que vous l'écrivez.",
     "phone_label": "Téléphone",
     "email_label": "E-mail",
-    "optional": "(facultatif)",
     "email_hint": "Pour recevoir aussi votre invitation et votre billet par e-mail.",
     "seats_label": "Combien serez-vous ?",
     "submit": "Recevoir mon invitation",
     "submitting": "Préparation de votre invitation…",
-    "privacy": "Vos coordonnées sont transmises aux organisateurs et conservées par Invyra, qui peut vous écrire. Chaque e-mail permet de se désabonner.",
+    "privacy": "Vos coordonnées sont transmises à vos hôtes et conservées par Invyra, qui peut vous écrire. Chaque e-mail permet de se désabonner.",
     "full_title": "Les inscriptions sont complètes",
-    "full_desc": "Toutes les places de cette invitation sont prises. Contactez l'organisateur si vous pensez qu'il s'agit d'une erreur.",
+    "full_desc": "Toutes les places ont été prises. Écrivez à vos hôtes si vous pensez qu'il s'agit d'une erreur.",
     "closed_title": "Ce lien n'est plus actif",
-    "closed_desc": "L'organisateur a fermé ou remplacé ce lien. Demandez-lui le nouveau.",
+    "closed_desc": "Vos hôtes ont fermé ou remplacé ce lien. Demandez-leur le nouveau.",
     "errors": {
       "name": "Indiquez votre nom complet.",
       "phone": "Ce numéro ne semble pas valide. Écrivez-le avec l'indicatif, par exemple +243 81 234 5678.",
       "email": "Cette adresse e-mail ne semble pas valide.",
-      "duplicate": "Ces coordonnées sont déjà inscrites pour cet événement. Retrouvez votre invitation avec le lien reçu, ou contactez l'organisateur.",
+      "duplicate": "Ces coordonnées sont déjà inscrites pour cet événement. Retrouvez votre invitation avec le lien reçu, ou écrivez à vos hôtes.",
       "full": "Les inscriptions sont complètes.",
       "closed": "Ce lien n'est plus actif.",
       "unknown": "Votre inscription n'a pas pu être enregistrée. Réessayez dans un instant."
@@ -1301,93 +1260,33 @@
     "copy": "Copier le lien",
     "copied": "Lien copié : collez-le où vous voulez.",
     "whatsapp": "WhatsApp",
-    "email": "Email",
+    "email": "E-mail",
     "message": "Découvrez le modèle d'invitation « {name} » sur Invyra :",
     "email_subject": "Le modèle d'invitation « {name} »"
   },
   "public_template": {
-    "meta_title": "{name} · Modèle d'invitation",
-    "meta_description": "Ouvrez le modèle d'invitation « {name} » comme vos invités le verront, puis personnalisez-le sans code sur Invyra.",
-    "eyebrow": "Modèle d'invitation",
     "use": "Utiliser ce modèle",
     "use_short": "Utiliser",
-    "sample_note": "Aperçu avec un invité et des informations fictifs.",
-    "open_page": "Ouvrir la page du modèle"
-  },
-  "template_feedback": {
-    "vote_label": "Votre avis sur ce modèle",
-    "vote_question": "Ce modèle vous plaît ?",
-    "votes": "Avis",
-    "like": "J'aime",
-    "dislike": "Je n'aime pas",
-    "likes_count": "{count} j'aime",
-    "liked_by_one": "Aimé par {name}",
-    "liked_by_more_one": "Aimé par {name} et 1 autre personne",
-    "liked_by_more_other": "Aimé par {name} et {count} autres personnes",
-    "see_likers": "Voir qui aime ce modèle",
-    "see_votes": "Voir les votes",
-    "likers_title": "Qui aime ce modèle",
-    "likers_empty": "Personne n'a encore aimé ce modèle.",
-    "dislikers_empty": "Aucun « je n'aime pas » pour l'instant.",
-    "and_more": "et {count} autres",
-    "public_note": "Votre « j'aime » est visible par tous, avec votre prénom et l'initiale de votre nom.",
-    "admin_note": "Les noms complets, les emails et les « je n'aime pas » ne sont visibles que par les administrateurs.",
-    "login_required": "Connectez-vous pour donner votre avis.",
-    "login": "Se connecter",
-    "you": "Vous",
-    "you_inline": "vous",
-    "anonymous": "Membre Invyra",
-    "unavailable": "Ce modèle n'accepte plus de votes."
-  },
-  "templates_page": {
-    "meta_title": "Modèles d'invitation",
-    "meta_description": "Découvrez notre sélection de modèles d'invitation numérique pour mariage, anniversaire, baptême et plus. Ouvrez chaque modèle en direct, puis personnalisez-le sans code.",
-    "eyebrow": "La collection",
-    "title": "Nos modèles ",
-    "title_highlight": "coups de cœur",
-    "subtitle": "Les modèles choisis par l'équipe Invyra. Ouvrez-en un pour le voir comme vos invités, puis changez textes, photos et couleurs sans code.",
-    "count_one": "{count} modèle",
-    "count_other": "{count} modèles",
-    "empty_title": "La collection arrive bientôt",
-    "empty_desc": "Nous préparons notre sélection de modèles. Revenez bientôt.",
-    "empty_cta_dashboard": "Voir la galerie",
-    "no_results": "Aucun modèle dans cette catégorie pour le moment.",
-    "breadcrumb_label": "Fil d'Ariane",
-    "breadcrumb_home": "Accueil",
-    "breadcrumb_current": "Modèles"
+    "sample_note": "Avec un invité et des informations d'exemple.",
+    "open_page": "Ouvrir la page du modèle",
+    "all": "Tous les modèles",
+    "order": "Demander ce modèle",
+    "order_short": "Demander",
+    "order_message": "Bonjour Invyra, je voudrais le modèle « {name} » pour mon événement : {url}"
   },
   "stationery": {
-    "meta_title": "Invitations papier",
-    "meta_description": "Invitations papier à 2,50 $ l'unité, enveloppe comprise : cartes plates ou pliées, papiers d'exception et dorure, reliées à votre invitation en ligne.",
-    "template_meta_title": "{name} · Invitation papier",
-    "template_meta_description": "Découvrez l'invitation papier « {name} » : maquette, format, papiers et finitions. Fichier prêt pour l'imprimerie.",
-    "breadcrumb": "Papeterie",
-    "eyebrow": "Papeterie",
-    "eyebrow_single": "Invitation papier",
-    "title": "Des invitations à ",
-    "title_highlight": "tenir entre les mains",
-    "subtitle": "Choisissez votre carte, nous l'adaptons à votre événement et préparons un fichier que toute imprimerie accepte.",
-    "count_one": "1 modèle papier",
-    "count_other": "{count} modèles papier",
-    "empty_title": "La papeterie arrive",
-    "empty_desc": "Nos premières invitations papier sont en préparation. Revenez bientôt.",
-    "badge_foil": "Dorure",
-    "open_template": "Voir l'invitation papier",
     "mockup_label": "Maquette de l'invitation papier {name}",
     "open_card": "Ouvrir la carte",
     "close_card": "Fermer la carte",
     "flip_card": "Retourner",
-    "named_toggle": "À un nom d'invité",
-    "named_hint": "Chaque carte peut porter le nom de son invité, imprimé à partir de votre liste.",
     "faces_label": "Faces de la carte",
     "family_desc": {
-      "flat": "Une carte plate, imprimée recto verso : simple, élégante, et économique à imprimer en grande quantité.",
-      "folded": "Une carte pliée en deux : la couverture se découvre d'abord, l'intérieur réunit le texte, les photos et les détails de la journée."
+      "flat": "Une carte plate, imprimée des deux côtés. Au dos, un QR code ouvre l'invitation en ligne : réponse, itinéraire et billet d'entrée.",
+      "folded": "Une carte pliée en deux : la couverture s'ouvre sur le texte, les photos et le programme. Au dos, un QR code ouvre l'invitation en ligne : réponse, itinéraire et billet d'entrée."
     },
     "size_finished": "Format fini",
     "size_closed": "Fermée",
     "size_open": "Ouverte",
-    "size_bleed": "Fonds perdus",
     "paper_label": "Papier",
     "papers": {
       "matte": {
@@ -1396,7 +1295,7 @@
       },
       "cotton": {
         "name": "Coton",
-        "desc": "Épais et doux au toucher, avec un léger grain : le papier des faire-part d'exception."
+        "desc": "Épais et doux au toucher, avec un léger grain. Le plus généreux de nos papiers."
       },
       "laid": {
         "name": "Vergé",
@@ -1408,7 +1307,7 @@
       },
       "kraft": {
         "name": "Kraft",
-        "desc": "Brun naturel, pour une invitation champêtre ou bohème."
+        "desc": "Brun naturel, d'un esprit champêtre ou bohème."
       }
     },
     "finishes_label": "Finitions",
@@ -1419,17 +1318,16 @@
       "foil-copper": "Dorure cuivre",
       "emboss": "Gaufrage",
       "spot-uv": "Vernis sélectif",
-      "letterpress": "Letterpress",
+      "letterpress": "Impression en creux",
       "edge-color": "Tranche colorée",
       "rounded-corners": "Coins arrondis",
       "laser-cut": "Découpe laser"
     },
-    "duo_note": "Au dos, un QR code mène à votre invitation en ligne : vos invités confirment leur présence, trouvent l'itinéraire et reçoivent leur billet d'entrée.",
     "order_cta": "Commander l'impression",
-    "proof_cta": "Télécharger le BAT",
+    "proof_cta": "Télécharger le bon à tirer",
     "create_cta": "Créer un événement",
-    "order_note": "Nous adaptons la carte à votre événement, vous validez le bon à tirer, puis nous imprimons et livrons. {price} par invitation, enveloppe et invitation en ligne comprises, à partir de {min} cartes.",
-    "order_message": "Bonjour, je souhaite commander l'invitation papier « {name} » ({format}), à {price} par invitation. {url}",
+    "order_note": "Enveloppe et invitation en ligne comprises, à partir de {min} cartes. Nous adaptons la carte à votre événement, vous validez le bon à tirer, puis nous imprimons et livrons.",
+    "order_message": "Bonjour Invyra, je souhaite commander l'invitation papier « {name} » ({format}, papier {paper}), à {price} la carte. {url}",
     "watermark": "BON À TIRER",
     "proof_filename": "bat",
     "sides": {
@@ -1452,11 +1350,8 @@
       "layer_cut": "Tracé de découpe"
     },
     "editor": {
-      "back": "Retour à la papeterie",
-      "name_label": "Nom du modèle",
-      "category_label": "Catégorie",
       "css_tab": "CSS commun",
-      "format_hint": "Chaque face se mesure en mm, fonds perdus compris (--trim-w, --trim-h, --bleed, --safe)."
+      "format_hint": "Les faces se mesurent en mm, fonds perdus compris (--trim-w, --trim-h, --bleed, --safe)."
     },
     "formats": {
       "flat-a6": "Carte plate A6",
@@ -1481,397 +1376,49 @@
       "inside-top": "Intérieur haut",
       "inside-bottom": "Intérieur bas"
     },
-    "print_ready": {
-      "eyebrow": "Prêt pour l'imprimerie",
-      "title": "Un fichier que toute imprimerie ",
-      "title_highlight": "accepte",
-      "subtitle": "Chaque invitation papier sort de la plateforme en PDF professionnel. Votre imprimeur l'imprime tel quel, sans retouche.",
-      "badge": "PDF à taille réelle · fonds perdus · traits de coupe",
-      "points": {
-        "formats": {
-          "title": "Formats standards",
-          "desc": "A6, A5, 5×7, carré, carte longue, pliée ou plate : les formats que les imprimeurs ont en stock."
-        },
-        "bleed": {
-          "title": "Fonds perdus et traits de coupe",
-          "desc": "3 mm de fond perdu autour de chaque face, traits de coupe et repères de pli : la coupe tombe juste."
-        },
-        "pdf": {
-          "title": "PDF haute définition",
-          "desc": "Taille réelle, polices intégrées et photos nettes : le fichier s'imprime sans conversion."
-        },
-        "sheets": {
-          "title": "Planches A4, A3, SRA3",
-          "desc": "Plusieurs cartes par feuille, recto et verso déjà calés, pour imprimer vite et moins cher."
-        },
-        "finishes": {
-          "title": "Calques de finition",
-          "desc": "Dorure, gaufrage et vernis sélectif arrivent sur des calques séparés, comme les imprimeurs les demandent."
-        },
-        "qr": {
-          "title": "Relié au digital",
-          "desc": "Un QR code imprimé mène à l'invitation en ligne : réponse, itinéraire et billet d'entrée."
-        }
-      }
-    },
     "steps": {
       "title": "Comment ça se passe",
       "items": [
         {
           "title": "Choisissez votre carte",
-          "desc": "Parcourez la papeterie et retenez le modèle et le papier qui vous ressemblent."
+          "desc": "Retenez le modèle et le papier qui vous plaisent."
         },
         {
           "title": "Nous l'adaptons",
           "desc": "Noms, date, lieu et photos : la carte est préparée pour votre événement."
         },
         {
-          "title": "Vous validez le BAT",
-          "desc": "Vous recevez le bon à tirer en PDF et demandez les retouches avant impression."
+          "title": "Vous validez le bon à tirer",
+          "desc": "Vous le recevez en PDF et demandez vos retouches avant l'impression."
         },
         {
-          "title": "Impression et livraison",
-          "desc": "Nous imprimons chez notre imprimeur partenaire et vous livrons vos cartes."
-        }
-      ]
-    }
-  },
-  "landing": {
-    "meta": {
-      "title": "Invyra · Invitations numériques qui s'ouvrent comme une lettre",
-      "description": "Invitations numériques à envoyer par email ou WhatsApp, avec suivi des réponses et billet à QR code. Aussi en papier, et des cartes de visite imprimées.",
-      "og_alt": "Invyra, invitations numériques"
-    },
-    "hero": {
-      "eyebrow": "Invitations numériques",
-      "title_1": "Des invitations qui s'ouvrent",
-      "title_highlight": "comme une lettre",
-      "subtitle": "Choisissez un modèle, changez textes, photos et couleurs sans écrire de code, puis envoyez à chaque invité son lien personnel par email ou WhatsApp. Vous voyez qui l'a ouvert et qui a répondu.",
-      "cta_primary": "Découvrir les modèles",
-      "cta_secondary": "Voir comment ça marche",
-      "free_note": "1 $ par invitation, sans abonnement",
-      "facts": [
-        {
-          "value": 3,
-          "label": "ouvertures animées"
-        },
-        {
-          "value": 3,
-          "label": "supports : en ligne, papier, carte de visite"
-        },
-        {
-          "value": 0,
-          "label": "ligne de code à écrire"
-        }
-      ],
-      "scene": {
-        "invited": "Vous êtes invitée",
-        "guest": "Sophie",
-        "hint": "Touchez pour ouvrir",
-        "card_eyebrow": "Sophie, vous êtes invitée au mariage de",
-        "bride": "Camille",
-        "groom": "Antoine",
-        "place": "Domaine de la Roseraie",
-        "rsvp": "Je confirme ma présence",
-        "rsvp_done": "Présence confirmée",
-        "chip_sent": "Envoyée par WhatsApp",
-        "chip_opened": "Sophie a ouvert son invitation",
-        "chip_confirmed": "Sophie a confirmé sa présence"
-      }
-    },
-    "marquee": {
-      "label": "Pour chaque occasion"
-    },
-    "how_it_works": {
-      "eyebrow": "En quatre étapes",
-      "title": "Comment ",
-      "title_highlight": "ça marche",
-      "subtitle": "De la création de l'événement à l'accueil de vos invités.",
-      "steps": {
-        "1": {
-          "title": "Créez votre événement",
-          "desc": "Titre, date, heure, lieu, dress code et un mot pour vos invités : ces informations remplissent l'invitation toute seule."
-        },
-        "2": {
-          "title": "Choisissez et personnalisez un modèle",
-          "desc": "Parcourez la galerie par type d'événement, puis changez les textes, les photos, les couleurs, l'écran d'ouverture et la musique. L'aperçu suit chaque modification."
-        },
-        "3": {
-          "title": "Ajoutez vos invités et envoyez",
-          "desc": "Saisissez-les un par un ou importez un fichier CSV. Chacun reçoit son lien personnel par email, ou par WhatsApp avec un message prêt à partir."
-        },
-        "4": {
-          "title": "Suivez les réponses, accueillez vos invités",
-          "desc": "Vous voyez qui a ouvert son invitation et qui vient. Chaque invité qui confirme reçoit son billet, que vous scannez à l'entrée le jour J."
-        }
-      }
-    },
-    "features": {
-      "eyebrow": "Fonctionnalités",
-      "title": "Tout pour inviter, ",
-      "title_highlight": "rien à coder",
-      "subtitle": "Les outils de la plateforme, de l'écran d'ouverture au livre d'or.",
-      "items": {
-        "opening": {
-          "title": "Une ouverture qui fait effet",
-          "desc": "Enveloppe, cachet de cire ou rideau : l'invité découvre d'abord son nom et votre monogramme, puis touche pour ouvrir."
-        },
-        "music": {
-          "title": "Musique à l'ouverture",
-          "desc": "Ajoutez un morceau : il démarre en fondu quand l'invité ouvre l'invitation, et un bouton permet de le couper."
-        },
-        "nocode": {
-          "title": "Personnalisation sans code",
-          "desc": "Textes, photos, liens et couleurs se modifient dans un formulaire, avec l'aperçu de l'invitation juste à côté."
-        },
-        "guests": {
-          "title": "Liste d'invités",
-          "desc": "Ajoutez vos invités un par un ou importez un fichier CSV, réservez des places pour chacun, puis exportez la liste en PDF pour le jour J."
-        },
-        "sending": {
-          "title": "Email et WhatsApp",
-          "desc": "L'email reprend la photo de votre modèle. Pour WhatsApp, un message pré-rempli s'ouvre avec le lien de l'invité : il ne reste qu'à l'envoyer."
-        },
-        "tracking": {
-          "title": "Suivi des réponses",
-          "desc": "Ouverture et réponse de chaque invité, nombre de personnes, allergies et mot laissé pour vous, avec les totaux de l'événement."
-        },
-        "ticket": {
-          "title": "Un billet pour chaque invité",
-          "desc": "Dès qu'un invité confirme, il reçoit par email un billet avec QR code. Il le garde sur son téléphone ou le télécharge en PDF."
-        },
-        "checkin": {
-          "title": "L'accueil le jour J",
-          "desc": "Envoyez un lien d'accueil à la personne à l'entrée. Elle scanne les billets avec son téléphone ou cherche un nom, et suit les arrivées en direct, sans compte."
-        },
-        "directions": {
-          "title": "Itinéraire et carte",
-          "desc": "Cérémonie, réception, soirée : placez chaque étape sur la carte. Vos invités ouvrent l'itinéraire dans Google Maps, Waze ou Plans."
-        },
-        "memories": {
-          "title": "Livre d'or, photos et vidéos",
-          "desc": "Depuis leur invitation, vos invités laissent un mot et partagent leurs photos et vidéos. Vous pouvez masquer, supprimer ou fermer chaque espace."
-        },
-        "privacy": {
-          "title": "Un lien personnel par invité",
-          "desc": "Chaque lien est unique et difficile à deviner. Les invitations ne sont pas référencées par les moteurs de recherche, et l'aperçu du lien montre la photo de l'invitation."
-        },
-        "team": {
-          "title": "Notre équipe vous accompagne",
-          "desc": "Un éditeur Invyra prépare votre événement et suit les réponses avec vous."
-        }
-      },
-      "visual": {
-        "title_label": "Titre",
-        "typed": "Camille & Antoine",
-        "colors_label": "Couleurs",
-        "csv_file": "invites.csv",
-        "opened": "Ouvertes",
-        "confirmed": "Présents",
-        "preview_title": "Invitation de Sophie",
-        "guestbook_note": "Quelle belle soirée, merci !",
-        "team_host": "Vous",
-        "team_editor": "Éditeur Invyra"
-      }
-    },
-    "opening_demo": {
-      "eyebrow": "Essayez",
-      "title": "Une ouverture ",
-      "title_highlight": "à son nom",
-      "subtitle": "Avant l'invitation, votre invité voit un écran d'ouverture : une enveloppe, un cachet de cire ou un rideau, avec son nom et votre monogramme. Choisissez un style, puis touchez l'écran.",
-      "hint": "Touchez l'invitation pour l'ouvrir",
-      "replay": "Rejouer l'ouverture",
-      "model_note": "Rendu réel du modèle « {name} », avec un invité fictif.",
-      "music_note": "Si vous ajoutez une musique, elle démarre à ce moment-là."
-    },
-    "templates": {
-      "eyebrow": "La galerie",
-      "title": "Des modèles pour ",
-      "title_highlight": "chaque occasion",
-      "subtitle": "Choisissez un design de la galerie, ajoutez vos photos et vos textes : votre invitation est prête.",
-      "preview": "Voir en direct",
-      "view_all": "Voir toute la collection"
-    },
-    "availability": {
-      "eyebrow": "Calendrier",
-      "title": "Vérifiez votre ",
-      "title_highlight": "date",
-      "subtitle": "Les dates déjà retenues sur Invyra apparaissent en doré. Le calendrier se met à jour à chaque nouvel événement.",
-      "multiple_note": "Une date déjà retenue reste disponible : plusieurs événements peuvent avoir lieu le même jour.",
-      "legend_free": "Disponible",
-      "legend_booked": "Date retenue, encore disponible",
-      "month_free": "Aucun événement ce mois-ci",
-      "month_booked_one": "date retenue ce mois-ci",
-      "month_booked_many": "dates retenues ce mois-ci",
-      "prev": "Mois précédent",
-      "next": "Mois suivant",
-      "cta": "Réserver ma date",
-      "upcoming": "Prochaines dates retenues",
-      "day_free": "Aucun événement prévu ce jour-là : la date est libre.",
-      "event_one": "événement déjà prévu ce jour-là",
-      "event_many": "événements déjà prévus ce jour-là",
-      "still_possible": "La date reste disponible : plusieurs événements peuvent avoir lieu le même jour.",
-      "book_this_date": "Réserver cette date",
-      "pick_a_date": "Touchez une date pour voir combien d'événements y sont déjà prévus.",
-      "mail_subject": "Demande de réservation",
-      "mail_body": "Bonjour,\n\nJe souhaite réserver la date du {date} pour notre événement.\n\nType d'événement :\nLieu de la réception :\nNombre d'invités (environ) :\nTéléphone :\n\nMerci et à bientôt !",
-      "mail_date_placeholder": "(date à préciser)"
-    },
-    "pricing": {
-      "eyebrow": "Tarifs",
-      "title": "Des tarifs ",
-      "title_highlight": "simples",
-      "subtitle": "Vous payez seulement les invitations que vous envoyez, en ligne ou sur papier.",
-      "badge": "Papier et en ligne",
-      "plans": {
-        "digital": {
-          "name": "Électronique",
-          "desc": "L'invitation en ligne, envoyée à chaque invité",
-          "period": "par invitation",
-          "cta": "Choisir mon modèle",
-          "features": [
-            "Une invitation personnelle pour chaque invité",
-            "Toute la galerie de modèles",
-            "Personnalisation sans code",
-            "Envoi par email et WhatsApp",
-            "Suivi des ouvertures et des réponses",
-            "Billets QR, itinéraire et livre d'or"
-          ]
-        },
-        "print": {
-          "name": "Physique",
-          "desc": "La carte imprimée, avec son invitation en ligne",
-          "period": "par invitation",
-          "cta": "Choisir mon modèle papier",
-          "whatsapp_message": "Bonjour, je souhaite commander des invitations papier sur Invyra.",
-          "features": [
-            "Carte imprimée au nom de chaque invité",
-            "Enveloppe comprise",
-            "Invitation électronique comprise, via le QR code au dos",
-            "Papiers et finitions du modèle choisi",
-            "Bon à tirer à valider avant impression",
-            "Impression et livraison par notre équipe",
-            "À partir de 100 cartes"
-          ]
-        }
-      },
-      "business_cards_note": "Cartes de visite : choisissez un modèle et personnalisez-le en ligne, le tarif vous est envoyé sur WhatsApp.",
-      "business_cards_link": "Voir les cartes"
-    },
-    "faq": {
-      "eyebrow": "FAQ",
-      "title": "Questions ",
-      "title_highlight": "fréquentes",
-      "subtitle": "Ce qu'il faut savoir avant de choisir votre modèle.",
-      "items": [
-        {
-          "q": "Mes invités doivent-ils créer un compte ?",
-          "a": "Non. Chaque invité ouvre son invitation avec son lien personnel et répond directement dedans."
-        },
-        {
-          "q": "Que puis-je modifier dans un modèle ?",
-          "a": "Les textes, les photos, les liens, les couleurs, l'écran d'ouverture (style, titre, monogramme) et la musique. La mise en page reste celle du modèle."
-        },
-        {
-          "q": "Comment fonctionne l'envoi par WhatsApp ?",
-          "a": "Invyra ouvre WhatsApp avec un message prêt à partir, qui contient le lien personnel de l'invité : il ne reste qu'à l'envoyer. Il suffit que le numéro de l'invité soit dans la liste."
-        },
-        {
-          "q": "Que montre le suivi ?",
-          "a": "Pour chaque invité : l'envoi par email ou WhatsApp, l'ouverture de l'invitation et sa réponse (présent, absent ou peut-être). Les totaux de chaque événement sont dans vos statistiques."
-        },
-        {
-          "q": "Un invité peut-il changer sa réponse ?",
-          "a": "Oui. En rouvrant son lien, il peut répondre à nouveau : la nouvelle réponse remplace la précédente."
-        },
-        {
-          "q": "Comment se passe l'accueil le jour J ?",
-          "a": "Chaque invité qui confirme reçoit un billet avec QR code. Le jour J, la personne à l'entrée ouvre le lien d'accueil sur son téléphone : elle scanne les billets ou cherche un invité par son nom, sans créer de compte."
-        },
-        {
-          "q": "Mes invités peuvent-ils partager leurs photos ?",
-          "a": "Oui. Depuis son invitation, chaque invité accède au livre d'or et peut ajouter ses photos et vidéos, visibles par les autres invités. Vous pouvez masquer un contenu ou fermer le partage à tout moment."
-        },
-        {
-          "q": "Combien coûte une invitation ?",
-          "a": "1 $ par invitation électronique. 2,50 $ par invitation papier, à partir de 100 cartes : la carte au nom de l'invité, son enveloppe et son invitation électronique sont comprises."
-        },
-        {
-          "q": "Comment payer ?",
-          "a": "Écrivez-nous sur WhatsApp avec votre nombre d'invitations : nous vous indiquons le montant, puis nous préparons votre événement avec vous."
-        },
-        {
-          "q": "Faites-vous aussi des cartes de visite ?",
-          "a": "Oui. Dans la rubrique Cartes de visite, choisissez un modèle, saisissez vos informations et ajoutez votre logo : la carte se met à jour en direct. Envoyez la commande sur WhatsApp, nous vous transmettons le bon à tirer, puis nous imprimons."
-        },
-        {
-          "q": "Mes invitations sont-elles privées ?",
-          "a": "Chaque lien est unique et difficile à deviner, et les pages d'invitation ne sont pas référencées par les moteurs de recherche."
+          "title": "Nous imprimons et livrons",
+          "desc": "Vos cartes arrivent imprimées, coupées et accompagnées de leurs enveloppes."
         }
       ]
     },
-    "cta": {
-      "title": "Votre invitation peut partir ",
-      "title_highlight": "aujourd'hui",
-      "subtitle": "Choisissez un modèle en ligne ou sur papier : notre équipe prépare votre événement et suit les réponses avec vous.",
-      "button": "Voir les tarifs"
-    },
-    "footer": {
-      "brand": "Invyra",
-      "headline": "Des invitations numériques qui s'ouvrent comme une lettre.",
-      "description": "Choisissez un modèle, personnalisez-le sans code, envoyez-le par email ou WhatsApp, puis accueillez vos invités le jour J. Nous imprimons aussi vos invitations papier et vos cartes de visite.",
-      "rights": "Tous droits réservés.",
-      "product": "Produit",
-      "account": "Compte",
-      "contact": "Contact",
-      "links": {
-        "features": "Fonctionnalités",
-        "opening": "Ouvertures",
-        "templates": "Modèles",
-        "how_it_works": "Comment ça marche",
-        "availability": "Disponibilités",
-        "pricing": "Tarifs",
-        "faq": "Questions fréquentes",
-        "sign_in": "Se connecter",
-        "dashboard": "Tableau de bord",
-        "whatsapp": "WhatsApp",
-        "stationery": "Papeterie",
-        "business_cards": "Cartes de visite"
-      }
-    },
-    "stationery": {
-      "eyebrow": "Papeterie",
-      "title": "Vos invitations, ",
-      "title_highlight": "aussi sur papier",
-      "subtitle": "Cartes plates, cartes pliées, papiers épais et dorure : le même soin que vos invitations en ligne, prêt à passer chez l'imprimeur.",
-      "points": [
-        "Formats standards",
-        "Fichier prêt pour l'imprimerie",
-        "QR code vers l'invitation en ligne"
-      ],
-      "view_all": "Voir toute la papeterie"
-    },
-    "business_cards": {
-      "eyebrow": "Cartes de visite",
-      "title": "Votre carte de visite, ",
-      "title_highlight": "imprimée par nos soins",
-      "subtitle": "Choisissez un modèle, tapez votre nom et vos contacts, ajoutez votre logo : la carte se met à jour sous vos yeux. Nous l'imprimons ensuite sur papier épais.",
-      "points": [
-        "Personnalisation en direct",
-        "QR code qui enregistre votre contact",
-        "Bon à tirer avant impression"
-      ],
-      "view_all": "Voir toutes les cartes de visite"
+    "format_label": "Format",
+    "named_on": "Avec un nom d'invité",
+    "named_off": "Sans nom d'invité",
+    "price_unit": "la carte",
+    "facts": {
+      "title": "Ce que vous recevez",
+      "formats": "Le format",
+      "formats_text": "Plat ou plié, du A6 au A5, carré, long ou en forme de billet.",
+      "papers": "Le papier",
+      "papers_text": "Au choix : {names}, de {min} à {max} g.",
+      "finishes": "Les finitions",
+      "finishes_text": "Selon le modèle : {names}.",
+      "name": "Le nom et le QR code",
+      "name_text": "Chaque carte peut porter le nom de son invité. Au dos, un QR code ouvre l'invitation en ligne : réponse, itinéraire et billet d'entrée."
     }
   },
   "checkin": {
     "meta_title": "Accueil des invités",
-    "eyebrow": "Accueil",
     "invalid_title": "Lien d'accueil invalide",
-    "invalid_desc": "Ce lien n'existe pas ou a été remplacé par l'hôte. Demandez-lui le nouveau lien.",
-    "people_counter": "{arrived} / {expected}",
+    "invalid_desc": "Ce lien n'existe pas, ou il a été remplacé. Demandez le nouveau à la personne qui vous l'a envoyé.",
     "people_label": "personnes arrivées",
-    "guests_counter": "{arrived} invités sur {confirmed} confirmés",
+    "guests_counter": "Billets scannés : {arrived} sur {confirmed}",
     "tabs": {
       "scan": "Scanner",
       "search": "Rechercher"
@@ -1883,10 +1430,9 @@
     "stop": "Arrêter la caméra",
     "camera_denied": "La caméra est bloquée. Autorisez-la dans les réglages du navigateur, ou recherchez les invités par nom.",
     "camera_missing": "Aucune caméra disponible sur cet appareil. Recherchez les invités par nom.",
-    "camera_insecure": "La caméra n'est disponible que sur une connexion sécurisée (https).",
+    "camera_insecure": "Le navigateur bloque la caméra à cette adresse. Ouvrez le lien en https, ou recherchez les invités par nom.",
     "camera_hint": "Placez le QR code dans le cadre",
-    "manual_label": "Saisir un code",
-    "manual_placeholder": "7K3M-Q9PX-2HTA",
+    "manual_label": "Taper le code du billet",
     "manual_submit": "Valider",
     "search_placeholder": "Nom de l'invité ou code du billet",
     "search_hint": "Tapez au moins deux lettres.",
@@ -1894,38 +1440,29 @@
     "let_in": "Faire entrer",
     "result": {
       "ok_title": "Bienvenue",
-      "already_title": "Déjà entré",
+      "already_title": "Déjà à l'intérieur",
       "already_desc": "Entrée enregistrée à {time}.",
       "not_confirmed_title": "Présence non confirmée",
-      "not_confirmed_desc": "{name} n'a pas confirmé sa présence.",
-      "declined_desc": "{name} avait décliné l'invitation.",
+      "declined_desc": "La réponse était non. À vous de décider.",
       "unknown_title": "Billet inconnu",
-      "unknown_desc": "Ce code ne correspond à aucun invité de cet événement.",
-      "people_one": "1 personne",
-      "people_other": "{count} personnes",
+      "unknown_desc": "Ce code ne correspond à aucun invité de cet événement. Cherchez la personne par son nom.",
       "seats": "{count} places réservées",
       "fix_count": "Nombre de personnes entrées",
       "undo": "Annuler l'entrée",
       "undone": "Entrée annulée",
       "admit": "Laisser entrer",
       "refuse": "Ne pas faire entrer",
-      "next": "Suivant"
+      "next": "Suivant",
+      "waiting_desc": "Aucune réponse reçue. À vous de décider.",
+      "maybe_desc": "La réponse était « peut-être ». À vous de décider."
     },
     "recent": "Dernières arrivées",
     "recent_empty": "Personne n'est encore arrivé.",
-    "status": {
-      "confirmed": "Confirmé",
-      "declined": "Absent",
-      "maybe": "Peut-être",
-      "pending": "Sans réponse",
-      "arrived": "Entré à {time}"
-    },
-    "error": "L'action n'a pas abouti. Vérifiez la connexion et réessayez.",
-    "camera_unavailable": "Caméra indisponible"
+    "camera_unavailable": "Caméra indisponible",
+    "camera_busy": "Une autre application utilise la caméra. Fermez-la, puis réessayez."
   },
   "unsubscribe": {
     "meta_title": "Préférences d'e-mails",
-    "eyebrow": "Vos e-mails",
     "invalid_title": "Lien invalide",
     "invalid_desc": "Ce lien de désabonnement n'est pas valide ou a été modifié. Vous pouvez aussi gérer vos e-mails depuis les paramètres de votre compte.",
     "subscribed_title": "Ne plus recevoir nos nouveautés ?",
@@ -1942,24 +1479,8 @@
     "home": "Retour à l'accueil"
   },
   "business_cards": {
-    "meta_title": "Cartes de visite personnalisées",
-    "meta_description": "Cartes de visite à personnaliser en ligne : choisissez un modèle, ajoutez vos contacts et votre logo, voyez le résultat en direct. Impression sur papier épais à Kinshasa.",
-    "og_alt": "Cartes de visite Invyra, à personnaliser en ligne",
-    "template_meta_title": "{name} · Carte de visite",
-    "template_meta_description": "Personnalisez la carte de visite « {name} » : nom, fonction, téléphone, email et logo, avec aperçu recto verso en direct. Commande et bon à tirer sur WhatsApp.",
-    "breadcrumb": "Cartes de visite",
-    "eyebrow": "Cartes de visite",
-    "eyebrow_single": "Carte de visite",
-    "title": "Des cartes de visite ",
-    "title_highlight": "qui marquent les esprits",
-    "subtitle": "Choisissez un modèle et personnalisez-le en ligne : votre nom, vos contacts, votre logo. Nous préparons le fichier, vous validez le bon à tirer, nous imprimons.",
-    "count_one": "1 modèle de carte",
-    "count_other": "{count} modèles de cartes",
-    "empty_title": "Les cartes de visite arrivent",
-    "empty_desc": "Nos premiers modèles de cartes de visite sont en préparation. Revenez bientôt, ou écrivez-nous sur WhatsApp pour une carte sur mesure.",
-    "open_template": "Personnaliser la carte de visite",
     "mockup_label": "Aperçu de la carte de visite {name}",
-    "intro": "Saisissez vos informations : la carte se met à jour en direct, recto et verso. Au dos, un QR code enregistre votre fiche contact dans le téléphone de qui le scanne.",
+    "intro": "Écrivez vos informations : la carte change à mesure, recto et verso. Au dos, un QR code enregistre votre contact dans le téléphone qui le scanne.",
     "details_label": "Vos informations",
     "details_hint": "Laissez vide ce qui ne doit pas figurer sur la carte.",
     "reset": "Revenir à l'exemple",
@@ -1983,10 +1504,10 @@
         "label": "Second téléphone"
       },
       "email": {
-        "label": "Email"
+        "label": "E-mail"
       },
       "email2": {
-        "label": "Second email"
+        "label": "Second e-mail"
       },
       "website": {
         "label": "Site web"
@@ -2007,13 +1528,12 @@
       "error_read": "Cette image n'a pas pu être lue. Essayez un autre fichier."
     },
     "quantity_label": "Quantité",
-    "cards_unit": "cartes",
-    "price_label": "Prix pour {quantity} cartes",
+    "price_label": "pour {quantity} cartes",
     "price_on_request": "Sur devis",
     "price_on_request_note": "Le tarif dépend du papier, de la quantité et des finitions. Nous vous l'envoyons sur WhatsApp dès réception de votre demande.",
     "price_note": "Impression et coupe comprises. Le bon à tirer vous est envoyé avant impression.",
     "order_cta": "Commander sur WhatsApp",
-    "order_note": "Votre demande part sur WhatsApp avec toutes vos informations. Nous vous envoyons le bon à tirer en PDF : l'impression ne commence qu'après votre accord.",
+    "order_note": "Votre demande part sur WhatsApp avec vos informations. Nous vous envoyons le bon à tirer en PDF : l'impression commence après votre accord.",
     "order": {
       "intro": "Bonjour Invyra, je souhaite commander des cartes de visite.",
       "model": "Modèle : {name} ({format})",
@@ -2025,29 +1545,28 @@
       "logo_attached": "Je vous envoie mon logo dans ce message.",
       "photo_attached": "Je vous envoie ma photo dans ce message.",
       "both_attached": "Je vous envoie mon logo et ma photo dans ce message.",
-      "link": "Ma carte : {url}"
+      "link": "Ma carte : {url}",
+      "detail": "{label} : {value}"
     },
     "admin_files_title": "Fichiers d'impression",
     "admin_files_desc": "Réservé à l'équipe : avec les informations, le logo et la photo saisis ici.",
-    "editor_back": "Retour aux cartes de visite",
     "steps": {
-      "eyebrow": "Commande",
       "title": "Comment ça se passe",
       "items": [
         {
           "title": "Choisissez un modèle",
-          "desc": "Parcourez les cartes et retenez le style qui va avec votre métier."
+          "desc": "Retenez celui qui va avec votre métier."
         },
         {
-          "title": "Personnalisez-la",
+          "title": "Écrivez vos informations",
           "desc": "Votre nom, vos contacts, votre logo ou votre photo : la carte change sous vos yeux."
         },
         {
           "title": "Validez le bon à tirer",
-          "desc": "Nous vous envoyons le BAT en PDF sur WhatsApp. Rien n'est imprimé sans votre accord."
+          "desc": "Nous vous l'envoyons en PDF sur WhatsApp. Rien n'est imprimé sans votre accord."
         },
         {
-          "title": "Impression et livraison",
+          "title": "Nous imprimons et livrons",
           "desc": "Vos cartes sont imprimées sur papier épais, coupées au format, puis livrées."
         }
       ]
@@ -2057,37 +1576,261 @@
       "desc": "Envoyez-nous votre logo, vos couleurs ou votre ancienne carte : nous préparons une carte de visite sur mesure.",
       "cta": "Demander une carte sur mesure",
       "message": "Bonjour Invyra, je souhaite une carte de visite sur mesure."
-    }
+    },
+    "single": "Carte de visite",
+    "quantity": "{n} cartes"
   },
   "guest_list": {
     "meta_title": "Liste des invités",
-    "meta_description": "Liste des invités partagée par l'organisateur.",
     "eyebrow": "Liste des invités",
     "invalid_title": "Lien de la liste invalide",
-    "invalid_desc": "Ce lien n'existe pas, ou l'organisateur l'a remplacé ou désactivé. Demandez-lui le nouveau lien.",
-    "summary_title": "Résumé des réponses",
-    "list_title": "Invités",
-    "stats": {
-      "guests": "Invités",
-      "max": "Limite : {max}",
-      "confirmed": "Présences confirmées",
-      "expected": "Personnes attendues",
-      "arrived": "Personnes arrivées"
-    },
+    "invalid_desc": "Ce lien n'existe pas, ou il a été remplacé ou désactivé. Demandez le nouveau à la personne qui vous l'a envoyé.",
     "search_placeholder": "Rechercher un nom",
     "filter_label": "Filtrer par réponse",
-    "filters": {
-      "all": "Tous",
-      "confirmed": "Présents",
-      "pending": "En attente",
-      "maybe": "Peut-être",
-      "declined": "Absents"
-    },
     "empty": "Personne n'est encore inscrit.",
     "no_results": "Aucun invité ne correspond à cette recherche.",
-    "people_one": "1 personne",
-    "people_other": "{count} personnes",
-    "arrived_at": "Arrivé(e) à {time}",
-    "privacy": "Liste en lecture seule, partagée par l'organisateur et mise à jour automatiquement. Les téléphones et e-mails des invités ne sont pas visibles."
+    "privacy": "Liste en lecture seule, mise à jour automatiquement. Les téléphones et les e-mails des invités ne sont pas visibles.",
+    "expected": "Personnes attendues : {count}",
+    "arrived": "Déjà entrées : {count}",
+    "max": "Limite d'inscriptions : {max}"
+  },
+  "errors": {
+    "guest_link_mode": "Cet événement utilise le lien unique : chaque invité s'y inscrit lui-même. Pour revenir à une liste d'invités, mettez le lien en pause et retirez les inscrits.",
+    "guest_name": "Le nom de l'invité est obligatoire.",
+    "guest_email": "Indiquez une adresse e-mail valide.",
+    "guest_contact": "Gardez au moins un e-mail ou un téléphone pour cet invité.",
+    "guest_email_taken": "{email} est déjà sur la liste.",
+    "guest_gone": "Cet invité n'est plus sur la liste.",
+    "guest_no_email": "Cet invité n'a pas d'adresse e-mail.",
+    "mail_failed": "L'e-mail n'est pas parti à {email}. Vérifiez l'adresse, puis réessayez.",
+    "link_list_mode": "Cet événement a déjà une liste d'invités. Retirez d'abord les invités ajoutés à la main pour ouvrir le lien unique.",
+    "link_limit_required": "Indiquez le nombre maximal d'inscriptions avant d'activer le lien unique.",
+    "link_limit_range": "Indiquez un nombre d'inscriptions entre 1 et {max}.",
+    "link_limit_joined": "Inscriptions déjà reçues : {count}. La limite ne peut pas être plus basse.",
+    "event_title": "Donnez un titre à l'événement.",
+    "template_name": "Donnez un nom au modèle.",
+    "template_gone": "Ce modèle n'est plus dans la galerie. Rechargez la page.",
+    "template_too_large": "Ce modèle est trop lourd : 200 000 caractères au plus par fichier. Importez les images au lieu de les coller dans le code.",
+    "template_opening_too_large": "L'écran d'ouverture est trop lourd : 200 000 caractères au plus par fichier.",
+    "template_code_locked": "Votre rôle ne permet pas de modifier le code de ce modèle. Les textes, les images, les liens et les couleurs restent modifiables.",
+    "account_name": "Le nom est obligatoire.",
+    "account_email": "Cette adresse e-mail n'est pas valide.",
+    "account_phone": "Ce numéro de téléphone n'est pas valide.",
+    "account_exists": "Un compte utilise déjà cette adresse. Cherchez-le dans la liste pour lui donner un nouvel accès.",
+    "account_self": "Vous ne pouvez pas modifier votre propre compte ici.",
+    "account_gone": "Ce compte n'existe plus. Rechargez la page.",
+    "account_suspended": "Ce compte est suspendu. Réactivez-le d'abord.",
+    "account_link_expired": "Ce lien a expiré ou a déjà servi. L'administrateur peut en créer un nouveau.",
+    "account_mail": "L'e-mail n'est pas parti. Envoyez le lien par WhatsApp, ou réessayez.",
+    "password_length": "Le mot de passe doit contenir entre 8 et 128 caractères.",
+    "password_wrong": "Le mot de passe actuel n'est pas le bon.",
+    "campaign_incomplete": "Il manque l'objet, le titre ou le message de l'e-mail.",
+    "campaign_too_long": "Un des textes est trop long : {max} caractères au plus.",
+    "campaign_link": "Le lien du bouton doit commencer par https://, ou par / pour une page du site.",
+    "campaign_button": "Le bouton a besoin d'un texte et d'un lien. Remplissez les deux, ou laissez-les vides.",
+    "campaign_person": "Choisissez la personne à qui écrire.",
+    "campaign_template": "Ce modèle n'est plus publié : il ne peut pas être annoncé.",
+    "campaign_opted_out": "Cette personne ne reçoit pas les nouveautés d'Invyra : elle s'est désabonnée, ou son compte est suspendu.",
+    "campaign_nobody": "Personne ne correspond à ce choix. Aucun e-mail n'est parti.",
+    "campaign_gone": "Cet envoi n'existe plus.",
+    "guestbook_closed": "Les hôtes ont fermé le livre d'or.",
+    "guestbook_empty": "Écrivez votre message avant de le publier.",
+    "guestbook_limit": "Vous avez déjà publié {max} messages, le maximum par invité.",
+    "checkin_link": "Ce lien d'accueil a été remplacé. Demandez le nouveau à la personne qui vous l'a envoyé.",
+    "checkin_undone": "Cette entrée vient d'être annulée. Faites entrer l'invité à nouveau."
+  },
+  "site": {
+    "main": "Navigation principale",
+    "footer": "Bas de page",
+    "menu": "Menu",
+    "open_menu": "Ouvrir le menu",
+    "close_menu": "Fermer le menu",
+    "digital": "Modèles",
+    "print": "Papier",
+    "card": "Cartes de visite",
+    "pricing": "Tarifs",
+    "faq": "Questions",
+    "sign_in": "Se connecter",
+    "dashboard": "Tableau de bord",
+    "request": "Préparer mon invitation"
+  },
+  "home": {
+    "meta": {
+      "title": "Invitations en ligne et sur papier, réponses en direct · Invyra",
+      "description": "Nous préparons votre invitation, en ligne ou sur papier. Chaque invité la reçoit à son nom par WhatsApp ou e-mail, répond d'un geste et entre avec son billet.",
+      "og_alt": "Une enveloppe cachetée, à la lumière d'une bougie"
+    },
+    "one_seat": "1 place",
+    "seats": "{n} places",
+    "envelope": {
+      "title": "L'invitation qui remplit la salle",
+      "text": "Vous nous écrivez, nous préparons votre invitation. Vos invités la reçoivent à leur nom, répondent d'un geste, et vous suivez les réponses en direct.",
+      "name_label": "À qui l'adressez-vous ?",
+      "name_placeholder": "Un prénom",
+      "request": "Préparer mon invitation",
+      "open": "Ouvrir l'enveloppe"
+    },
+    "opening": {
+      "title": "Elle s'ouvre à son nom",
+      "text": "{name} voit d'abord son prénom, touche l'écran, et l'invitation s'ouvre en musique. Vos photos, vos textes, vos couleurs : nous les mettons en place avec vous.",
+      "occasion": "Pour quelle occasion ?",
+      "hint": "Touchez l'invitation pour l'ouvrir",
+      "frame": "Exemple d'invitation : {model}",
+      "all": "Voir tous les modèles"
+    },
+    "replies": {
+      "title": "Chaque oui allume une bougie",
+      "text": "Chaque invité reçoit son lien par WhatsApp ou par e-mail. Ou bien vous partagez un seul lien à tout le monde. On répond depuis son téléphone, sans créer de compte.",
+      "present": "présents",
+      "present_one": "présent",
+      "maybe": "peut-être",
+      "declined": "absents",
+      "declined_one": "absent",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "invited": "{n} invités ont répondu. Une soirée fictive, pour l'exemple."
+    },
+    "arrival": {
+      "title": "Le jour venu, la porte s'ouvre",
+      "text": "Chaque oui donne un billet et l'itinéraire. À l'entrée, un téléphone suffit : on lit le code, le nom s'affiche, votre invité passe.",
+      "ticket": "Billet d'entrée",
+      "valid": "Entrée validée",
+      "arrived": "arrivés sur {n}",
+      "arrived_one": "arrivé sur {n}"
+    },
+    "paper": {
+      "title": "Sur papier aussi",
+      "text": "Cartons pliés, papier épais, dorure : la carte porte le nom de l'invité, et le QR code au dos ouvre son invitation en ligne. Vous validez le bon à tirer, nous imprimons et nous livrons.",
+      "stationery": "Les invitations papier",
+      "business_cards": "Les cartes de visite"
+    },
+    "memories": {
+      "title": "Ce qui reste après la fête",
+      "text": "Depuis leur invitation, vos invités déposent leurs photos, leurs vidéos et un mot. Vous pouvez masquer, supprimer ou fermer l'espace quand vous voulez.",
+      "notes": [
+        {
+          "text": "Quelle belle soirée, merci !",
+          "from": "{name}"
+        },
+        {
+          "text": "On a dansé jusqu'au bout.",
+          "from": "Merveille Luzolo"
+        }
+      ]
+    },
+    "request": {
+      "title": "Et vous, quelle date ?",
+      "text": "Remplissez ce carton. Votre demande s'ouvre dans WhatsApp, prête à envoyer, et nous préparons la suite avec vous.",
+      "occasion": "Occasion",
+      "date": "Date",
+      "date_hint": "Pas encore fixée ? Laissez vide.",
+      "date_free": "Aucun événement ce jour-là.",
+      "date_taken_one": "Nous avons déjà un événement ce jour-là. La date reste possible.",
+      "date_taken_many": "Nous avons déjà {n} événements ce jour-là. La date reste possible.",
+      "date_open": "pas encore fixée",
+      "guests": "Nombre d'invités",
+      "format": "Format",
+      "digital": "Invitation en ligne",
+      "digital_text": "Envoyée à chaque invité par WhatsApp ou par e-mail. Réponses, billets, itinéraire et souvenirs compris.",
+      "print": "Invitation papier",
+      "print_text": "Imprimée au nom de chaque invité et livrée. Enveloppe et invitation en ligne comprises.",
+      "estimate": "Montant estimé",
+      "digital_total": "{n} invitations en ligne à {price}",
+      "print_total": "{n} invitations papier à {price}",
+      "minimum": "Le papier se commande à partir de {n} cartes.",
+      "submit": "Envoyer sur WhatsApp",
+      "message": "Bonjour Invyra,\n\nJe prépare un événement et j'aimerais une invitation.\n\nOccasion : {occasion}\nDate : {date}\nInvités : {guests}\nFormat : {format}\nMontant estimé : {total}\n\nMerci !"
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "items": [
+        {
+          "q": "Comment ça se passe après ma demande ?",
+          "a": "Nous vous répondons sur WhatsApp, nous confirmons le montant, puis nous préparons l'invitation avec vos textes et vos photos. Vous suivez ensuite les réponses avec nous."
+        },
+        {
+          "q": "Combien coûte une invitation ?",
+          "a": "{digital} par invitation en ligne. {print} par invitation papier, à partir de {min} cartes : la carte au nom de l'invité, son enveloppe et son invitation en ligne sont comprises."
+        },
+        {
+          "q": "Mes invités doivent-ils créer un compte ?",
+          "a": "Non. Chaque invité ouvre son invitation avec son lien personnel et répond directement dedans."
+        },
+        {
+          "q": "Un invité peut-il changer sa réponse ?",
+          "a": "Oui. En rouvrant son lien, il peut répondre à nouveau : la nouvelle réponse remplace la précédente."
+        },
+        {
+          "q": "Que peut-on personnaliser dans un modèle ?",
+          "a": "Les textes, les photos, les liens, les couleurs, l'écran d'ouverture et la musique. La mise en page reste celle du modèle."
+        },
+        {
+          "q": "Comment se passe l'accueil le jour J ?",
+          "a": "Chaque invité qui dit oui reçoit un billet avec un QR code. La personne à l'entrée ouvre le lien d'accueil sur son téléphone : elle lit les billets ou cherche un invité par son nom, sans créer de compte."
+        },
+        {
+          "q": "Faites-vous aussi des cartes de visite ?",
+          "a": "Oui. Choisissez un modèle, saisissez vos informations, ajoutez votre logo : la carte se met à jour sous vos yeux. Vous envoyez la commande sur WhatsApp, nous vous donnons le tarif et le bon à tirer, puis nous imprimons."
+        },
+        {
+          "q": "Mes invitations sont-elles privées ?",
+          "a": "Oui. Chaque lien est unique et difficile à deviner, et les moteurs de recherche ne référencent pas les pages d'invitation."
+        }
+      ]
+    },
+    "lotus": {
+      "title": "Vues d'en haut, les bougies dessinent un lotus",
+      "text": "C'est le nôtre. À vous de dire qui prendra place.",
+      "cta": "Préparer mon invitation"
+    },
+    "level": {
+      "label": "Affichage de cette page",
+      "full": "3D",
+      "light": "Images fixes"
+    }
+  },
+  "catalog": {
+    "home": "Accueil",
+    "label": "Nos modèles",
+    "none": "Aucun modèle pour cette occasion.",
+    "see_all": "Voir tous les modèles",
+    "digital": {
+      "tab": "En ligne",
+      "title": "Modèles d'invitation en ligne",
+      "text": "Ouvrez-en un : vous verrez ce que verra votre invité. Les textes, les photos, les couleurs et la musique deviennent les vôtres.",
+      "meta_title": "Modèles d'invitation en ligne",
+      "meta_description": "Mariage, anniversaire, baptême, soirée : ouvrez nos modèles d'invitation en ligne comme vos invités les recevront, puis demandez le vôtre.",
+      "empty": "Nos modèles arrivent bientôt. Écrivez-nous : nous pouvons déjà préparer votre invitation.",
+      "next": "Un modèle vous plaît ?",
+      "next_text": "Dites-nous votre date et le nombre d'invités. Nous préparons l'invitation, vous la validez, puis elle part chez vos invités.",
+      "template_title": "{name}, modèle d'invitation en ligne",
+      "template_description": "Ouvrez l'invitation « {name} » comme vos invités la recevront : son ouverture, ses textes, sa réponse. Invyra la prépare à vos noms et à votre date.",
+      "og_alt": "Une invitation au nom de Sophie, sortie de son enveloppe"
+    },
+    "print": {
+      "tab": "Papier",
+      "title": "Invitations papier",
+      "text": "Des cartes plates ou pliées, du papier épais, de la dorure. {price} la carte, enveloppe comprise, à partir de {min} cartes.",
+      "meta_title": "Invitations papier",
+      "meta_description": "Invitations papier à {price} la carte, enveloppe comprise : cartes plates ou pliées, papiers épais et dorure. Un QR code au dos ouvre l'invitation en ligne.",
+      "empty": "Nos premières invitations papier arrivent bientôt. Écrivez-nous si vous avez déjà une idée.",
+      "next": "Vous avez choisi votre carte ?",
+      "next_text": "Dites-nous votre date et le nombre de cartes. Vous recevez un bon à tirer, et nous imprimons après votre accord.",
+      "template_title": "{name}, invitation papier",
+      "template_description": "L'invitation papier « {name} » : ouvrez la carte, essayez les papiers, téléchargez le bon à tirer. {price} la carte, enveloppe comprise.",
+      "og_alt": "Des invitations en papier sur une table, à la lumière d'une bougie"
+    },
+    "card": {
+      "tab": "Cartes de visite",
+      "title": "Cartes de visite",
+      "text": "Choisissez un modèle, écrivez vos informations, ajoutez votre logo : la carte change sous vos yeux. Nous imprimons après votre accord.",
+      "meta_title": "Cartes de visite personnalisées",
+      "meta_description": "Cartes de visite à personnaliser en ligne : vos contacts, votre logo, et le résultat sous vos yeux. Impression sur papier épais à Kinshasa.",
+      "og_alt": "Trois cartes de visite posées sur une table en bois",
+      "empty": "Nos premiers modèles arrivent bientôt. Écrivez-nous pour une carte sur mesure.",
+      "template_title": "{name}, carte de visite",
+      "template_description": "Personnalisez la carte de visite « {name} » : nom, fonction, téléphone, e-mail et logo, avec un aperçu du recto et du verso. Commande sur WhatsApp."
+    },
+    "failed": "Les modèles n'ont pas pu s'afficher : la connexion n'a pas répondu. Attendez un instant, puis réessayez."
   }
 }

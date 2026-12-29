@@ -29,7 +29,7 @@
  *   --publish    statut « terminé » : visible de tous les utilisateurs.
  *                Sans lui, le modèle est un brouillon que seuls les admins
  *                voient, à relire avant de le publier depuis le tableau de bord ;
- *   --featured   le met en vitrine sur la page d'accueil (publique) ;
+ *   --featured   l'ajoute au catalogue public ;
  *   --update     remplace la config du modèle de même nom s'il existe déjà.
  *
  * Idempotent : sans --update, un modèle de la galerie qui porte déjà ce nom

@@ -2408,6 +2408,9 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
      * sur chaque invitation (voir lib/invitation/document.js).
      */
     contactPhone: string | null
+    /**
+     * Plus lu, comme `emailTemplate` et `autoSend`.
+     */
     animationConfig: runtime.JsonValue | null
     /**
      * Déprécié : le design vit dans Template (relation templateCopy).

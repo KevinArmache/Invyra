@@ -6,102 +6,83 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { updateProfile } from "@/app/actions/auth";
+import Field from "@/components/common/Field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { useAction } from "@/hooks/useAction";
 import { useTranslation } from "@/lib/i18n/Context";
 
 export default function ProfileForm({ user }) {
   const { t } = useTranslation();
+  const s = (key) => t(`settings.${key}`);
   const router = useRouter();
+  const act = useAction();
   const [isPending, setIsPending] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget));
     setIsPending(true);
-
-    const formData = new FormData(event.currentTarget);
-
-    try {
-      await updateProfile(
-        formData.get("name"),
-        formData.get("company"),
-        formData.get("phone"),
-      );
-      toast.success(t("settings.profile_success"));
-      // Le nom est repris dans le panneau latéral : on refait le rendu serveur
-      // pour qu'il ne reste pas sur l'ancienne valeur.
+    if (await act(() => updateProfile(data))) {
+      toast.success(s("profile_success"));
+      // Le nom est repris dans le menu : il suit.
       router.refresh();
-    } catch (caught) {
-      toast.error(caught.message || t("common.error"));
-    } finally {
-      setIsPending(false);
     }
+    setIsPending(false);
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 p-5">
-      <div className="space-y-2">
-        <Label htmlFor="settings-email">{t("settings.email")}</Label>
-        <Input
-          id="settings-email"
-          type="email"
-          value={user.email}
-          disabled
-          readOnly
-        />
-        <p className="text-xs text-ink-400">{t("settings.email_desc")}</p>
+    <form onSubmit={handleSubmit} className="grid gap-6">
+      <div className="grid gap-6 sm:grid-cols-2">
+        <Field label={s("name")} htmlFor="settings-name">
+          <Input
+            id="settings-name"
+            name="name"
+            defaultValue={user.name ?? ""}
+            autoComplete="name"
+            maxLength={120}
+            required
+          />
+        </Field>
+        <Field label={s("email")} htmlFor="settings-email" hint={s("email_desc")}>
+          <Input
+            id="settings-email"
+            type="email"
+            value={user.email}
+            aria-describedby="settings-email-hint"
+            readOnly
+            className="text-ink-300"
+          />
+        </Field>
+        <Field label={s("company")} htmlFor="settings-company">
+          <Input
+            id="settings-company"
+            name="company"
+            defaultValue={user.company ?? ""}
+            autoComplete="organization"
+            maxLength={120}
+          />
+        </Field>
+        <Field label={s("phone")} htmlFor="settings-phone" hint={s("phone_hint")}>
+          <Input
+            id="settings-phone"
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            defaultValue={user.phone ?? ""}
+            placeholder={s("phone_placeholder")}
+            autoComplete="tel"
+            maxLength={30}
+            aria-describedby="settings-phone-hint"
+          />
+        </Field>
       </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="settings-name">{t("settings.name")}</Label>
-        <Input
-          id="settings-name"
-          name="name"
-          defaultValue={user.name ?? ""}
-          placeholder={t("settings.name_placeholder")}
-          autoComplete="name"
-        />
+      <div>
+        <Button type="submit" disabled={isPending}>
+          {isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {s("save")}
+        </Button>
       </div>
-
-      <div className="space-y-2">
-        <div className="grid items-end gap-5 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="settings-company">{t("settings.company")}</Label>
-            <Input
-              id="settings-company"
-              name="company"
-              defaultValue={user.company ?? ""}
-              placeholder={t("settings.company_placeholder")}
-              autoComplete="organization"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="settings-phone">{t("settings.phone")}</Label>
-            <Input
-              id="settings-phone"
-              name="phone"
-              type="tel"
-              defaultValue={user.phone ?? ""}
-              placeholder={t("settings.phone_placeholder")}
-              autoComplete="tel"
-              aria-describedby="settings-phone-hint"
-            />
-          </div>
-        </div>
-        <p
-          id="settings-phone-hint"
-          className="text-xs leading-snug text-ink-400 sm:text-right"
-        >
-          {t("settings.phone_hint")}
-        </p>
-      </div>
-
-      <Button type="submit" disabled={isPending}>
-        {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-        {isPending ? t("settings.saving") : t("settings.save")}
-      </Button>
     </form>
   );
 }

@@ -75,9 +75,8 @@ export type Verification = Prisma.VerificationModel
 export type Template = Prisma.TemplateModel
 /**
  * Model TemplateVote
- * Vote d'un utilisateur sur un modèle public : un seul par personne (voir
- * app/actions/feedback.js). Les « j'aime » sont publics, avec le nom de
- * leur auteur ; les « je n'aime pas » ne sont nominatifs que pour un admin.
+ * Vote d'un utilisateur sur un modèle public. L'interface ne propose plus de
+ * voter et rien ne lit cette table : elle reste pour garder ses données.
  */
 export type TemplateVote = Prisma.TemplateVoteModel
 /**
@@ -107,7 +106,8 @@ export type EmailOptout = Prisma.EmailOptoutModel
 export type Event = Prisma.EventModel
 /**
  * Model EventCollaborator
- * 
+ * Plus lue ni écrite : toute l'équipe voit tous les événements, avec les
+ * droits de lib/auth/permissions.js. Gardée pour ses données.
  */
 export type EventCollaborator = Prisma.EventCollaboratorModel
 /**

@@ -1817,7 +1817,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      * Hash bcrypt hérité de l'authentification maison. Plus jamais écrit : le
      * mot de passe vit désormais dans Account.password (providerId
      * "credential"). Conservé le temps que tous les comptes soient migrés par
-     * prisma/migrate-passwords.mjs, puis supprimable.
+     * prisma/scripts/migrate-passwords.mjs, puis supprimable.
      */
     legacyPassword: string | null
     createdAt: Date

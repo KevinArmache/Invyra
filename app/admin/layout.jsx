@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { getCurrentUser, logout, requireAuth } from "@/app/actions/auth";
+import Texts from "@/components/common/Texts";
 import DashboardShell from "@/components/shell/DashboardShell";
 import { ADMIN_AREA } from "@/lib/auth/permissions";
 import { getTranslations } from "@/lib/i18n/server";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const { t } = await getTranslations();
   return {
-    title: { default: t("portal.sidebar.admin"), template: "%s · Admin" },
+    title: { default: t("portal.sidebar.admin"), template: "%s · Invyra" },
     robots: { index: false, follow: false },
   };
 }
@@ -23,18 +24,12 @@ export default async function AdminLayout({ children }) {
   if (!ADMIN_AREA.some((permission) => permissions[permission])) redirect("/dashboard");
   const user = await getCurrentUser();
 
-  // Même coquille que l'espace principal, avec le menu d'administration. Le
-  // menu est désigné par son nom : ses icônes sont des fonctions, qu'un
-  // composant serveur ne peut pas transmettre à DashboardShell (client).
+  // Même cadre et même menu que l'espace principal.
   return (
-    <DashboardShell
-      user={user}
-      permissions={permissions}
-      section="admin"
-      homeHref={permissions["team.manage"] ? "/admin" : "/dashboard"}
-      logoutAction={logout}
-    >
-      {children}
-    </DashboardShell>
+    <Texts names={["portal", "stationery"]}>
+      <DashboardShell user={user} permissions={permissions} logoutAction={logout}>
+        {children}
+      </DashboardShell>
+    </Texts>
   );
 }

@@ -82,7 +82,8 @@ export default function PaperFace({
   return (
     <div
       ref={ref}
-      className={`relative overflow-hidden ${className}`}
+      // Avant que la face ne soit dessinée, un carton vierge.
+      className={`relative paper overflow-hidden ${className}`}
       style={{ aspectRatio: `${format.trim.width} / ${format.trim.height}` }}
     >
       {html && scale > 0 && (

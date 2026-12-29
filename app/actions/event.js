@@ -5,9 +5,12 @@ import { Prisma } from "@/prisma/generated/prisma/client";
 import { getSession, canAccessEvent } from "@/app/actions/auth";
 import { validateTemplateConfig } from "@/lib/templates/validation";
 import { deriveLocation, parseItineraryField } from "@/lib/itinerary";
+import { EVENT_STATUSES } from "@/lib/events/summary";
+import { parseDay } from "@/lib/invitation/dates";
+import { Refusal, refusable } from "@/lib/refusal";
 
-/** Événements par page dans la liste (/dashboard/events). */
-const EVENTS_PAGE_SIZE = 9;
+/** Événements par page dans la liste (/dashboard/events), selon l'affichage. */
+const EVENTS_PAGE_SIZE = { cards: 9, table: 25 };
 
 /** Compte qui a créé l'événement, montré à toute l'équipe. */
 const CREATOR_SELECT = { select: { id: true, name: true, email: true } };
@@ -92,8 +95,8 @@ function itineraryData(raw) {
 }
 
 /**
- * Tous les événements de la plateforme avec leurs compteurs, pour le tableau
- * de bord et les statistiques. Sans les modèles : un seul peut peser
+ * Tous les événements de la plateforme avec leurs compteurs, pour l'accueil
+ * de l'espace connecté. Sans les modèles : un seul peut peser
  * plusieurs centaines de Ko, `hasTemplate` dit seulement s'il y en a un.
  */
 export async function getEvents() {
@@ -111,6 +114,7 @@ export async function getEvents() {
           time: true,
           location: true,
           status: true,
+          publicLinkEnabled: true,
           templateCopy: { select: { id: true } },
         },
       }),
@@ -129,22 +133,28 @@ export async function getEvents() {
 }
 
 /**
- * Une page de la liste des événements, les plus récents d'abord, avec leur
- * modèle pour la vignette. La recherche porte sur le titre, le lieu et la
- * personne qui a créé l'événement. Une page hors limites ramène à la dernière.
+ * Une page de la liste des événements, les plus récents d'abord. La recherche
+ * porte sur le titre, le lieu et la personne qui a créé l'événement. Une page
+ * hors limites ramène à la dernière.
  *
- * @returns {Promise<{ events, total, totalAll, page, pageCount, query }>}
+ * Le modèle n'est joint que pour les vignettes des cartes : un seul peut peser
+ * plusieurs centaines de Ko, et le tableau ne le montre pas.
+ *
+ * @param {string} [options.status]  "draft", "active", "archived", sinon tous
+ * @param {string} [options.view]    "table" ou "cards"
+ * @returns {Promise<{ events, totalAll, statusCounts, page, pageCount, query, status, view }>}
  *   `totalAll` : événements sans filtre, pour distinguer « aucun événement »
- *   de « aucun résultat »
+ *   de « aucun résultat » ; `statusCounts` : résultats de la recherche par
+ *   état, et `all` pour leur somme
  */
-export async function getEventsPage({ query, page } = {}) {
+export async function getEventsPage({ query, status, view, page } = {}) {
   const user = await getSession();
   if (!user) throw new Error("Unauthorized");
 
   const search =
     typeof query === "string" ? query.replace(/\s+/g, " ").trim().slice(0, 100) : "";
   const contains = { contains: search, mode: "insensitive" };
-  const where = search
+  const matching = search
     ? {
         OR: [
           { title: contains },
@@ -155,11 +165,23 @@ export async function getEventsPage({ query, page } = {}) {
       }
     : {};
 
-  const [total, totalAll] = await Promise.all([
-    prisma.event.count({ where }),
+  const filter = EVENT_STATUSES.includes(status) ? status : "all";
+  const layout = view === "table" ? "table" : "cards";
+  const pageSize = EVENTS_PAGE_SIZE[layout];
+
+  const [byStatus, totalAll] = await Promise.all([
+    prisma.event.groupBy({ by: ["status"], where: matching, _count: { _all: true } }),
     prisma.event.count(),
   ]);
-  const pageCount = Math.max(1, Math.ceil(total / EVENTS_PAGE_SIZE));
+  const statusCounts = { all: 0 };
+  for (const value of EVENT_STATUSES) statusCounts[value] = 0;
+  for (const row of byStatus) {
+    statusCounts[row.status] = row._count._all;
+    statusCounts.all += row._count._all;
+  }
+
+  const where = filter === "all" ? matching : { ...matching, status: filter };
+  const pageCount = Math.max(1, Math.ceil(statusCounts[filter] / pageSize));
   const current = Math.min(Math.max(1, Math.trunc(Number(page)) || 1), pageCount);
 
   const rows = await prisma.event.findMany({
@@ -167,21 +189,24 @@ export async function getEventsPage({ query, page } = {}) {
     // `id` départage deux événements créés au même instant : sans lui, l'un
     // d'eux pourrait apparaître sur deux pages.
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    skip: (current - 1) * EVENTS_PAGE_SIZE,
-    take: EVENTS_PAGE_SIZE,
+    skip: (current - 1) * pageSize,
+    take: pageSize,
     select: {
       id: true,
       title: true,
       eventDate: true,
       time: true,
       location: true,
-      dressCode: true,
-      contactPhone: true,
-      customMessage: true,
       status: true,
-      invitationTemplate: true,
-      templateCopy: { select: { config: true } },
+      createdAt: true,
       user: CREATOR_SELECT,
+      ...(layout === "cards" && {
+        dressCode: true,
+        contactPhone: true,
+        customMessage: true,
+        invitationTemplate: true,
+        templateCopy: { select: { config: true } },
+      }),
     },
   });
   const countsOf = await guestCounter(rows.map((event) => event.id));
@@ -193,105 +218,96 @@ export async function getEventsPage({ query, page } = {}) {
       creator,
       ...countsOf(event.id),
     })),
-    total,
     totalAll,
+    statusCounts,
     page: current,
     pageCount,
     query: search,
+    status: filter,
+    view: layout,
   };
 }
 
+/**
+ * Un événement, ou null s'il n'existe pas ou si la personne n'est pas de
+ * l'équipe. Une panne remonte : l'écran propose alors de réessayer, au lieu de
+ * dire que l'événement n'existe pas.
+ */
 export async function getEventById(id) {
-  try {
-    const user = await getSession();
-    if (!user) throw new Error("Unauthorized");
+  if (!(await canAccessEvent(id))) return null;
 
-    const hasAccess = await canAccessEvent(id);
-    if (!hasAccess) throw new Error("Accès refusé");
-
-    const [found, countsOf] = await Promise.all([
-      prisma.event.findUnique({
-        where: { id },
-        include: {
-          templateCopy: {
-            select: { id: true, config: true, sourceTemplateId: true },
-          },
-          user: CREATOR_SELECT,
+  const [found, countsOf] = await Promise.all([
+    prisma.event.findUnique({
+      where: { id },
+      include: {
+        templateCopy: {
+          select: { id: true, config: true, sourceTemplateId: true },
         },
-      }),
-      guestCounter([id]),
-    ]);
+        user: CREATOR_SELECT,
+      },
+    }),
+    guestCounter([id]),
+  ]);
+  if (!found) return null;
+  const { user: creator, templateCopy, ...event } = found;
 
-    if (!found) throw new Error("Event not found");
-    const { user: creator, templateCopy, ...event } = found;
-
-    return {
-      ...event,
-      creator,
-      invitationTemplate: templateCopy?.config || event.invitationTemplate,
-      templateSourceId: templateCopy?.sourceTemplateId ?? null,
-      // Ces liens ne se lisent que par getCheckInLink et getPublicLink, selon
-      // les droits de la personne.
-      checkInToken: undefined,
-      publicToken: undefined,
-      guestListToken: undefined,
-      ...countsOf(id),
-    };
-  } catch (error) {
-    console.error("Error fetching event:", error);
-    throw new Error("Failed to fetch event");
-  }
+  return {
+    ...event,
+    creator,
+    invitationTemplate: templateCopy?.config || event.invitationTemplate,
+    templateSourceId: templateCopy?.sourceTemplateId ?? null,
+    // Ces liens ne se lisent que par getCheckInLink et getPublicLink, selon
+    // les droits de la personne.
+    checkInToken: undefined,
+    publicToken: undefined,
+    guestListToken: undefined,
+    ...countsOf(id),
+  };
 }
 
+/** Titre saisi, ou un refus s'il est vide. */
+function requireTitle(value) {
+  const title = String(value ?? "").trim();
+  if (!title) throw new Refusal("event_title");
+  return title;
+}
+
+/**
+ * Crée un événement, en brouillon.
+ *
+ * Le jour s'enregistre à minuit UTC et l'heure reste un texte (`time`) : tout
+ * le reste de l'application lit ces dates en UTC. Une heure locale convertie
+ * ici décalerait le jour à chaque enregistrement.
+ */
 export async function createEvent(data) {
-  try {
+  return refusable(async () => {
     const user = await getSession();
     if (!user) throw new Error("Unauthorized");
     if (!user.permissions["event.create"]) throw new Error("Accès refusé");
 
-    const {
-      title,
-      description,
-      event_date,
-      location,
-      time,
-      dress_code,
-      contact_phone,
-      custom_message,
-    } = data;
-    if (!title) throw new Error("Title is required");
-    const itinerary = itineraryData(data.itinerary);
-
-    // `datetime-local` renvoie une heure locale ; `new Date()` la lit comme
-    // telle et Prisma la stocke correctement. Le +1 h appliqué ici décalait
-    // chaque événement d'une heure à la création — les dates enregistrées
-    // avant ce correctif sont donc en avance d'une heure en base.
-    const eventDate = event_date ? new Date(event_date) : null;
     const event = await prisma.event.create({
       data: {
         userId: user.userId,
-        title,
-        description: description || null,
-        eventDate,
-        location: location || null,
-        ...itinerary,
-        time: time || null,
-        dressCode: dress_code || null,
-        contactPhone: cleanContactPhone(contact_phone),
-        customMessage: custom_message || null,
+        title: requireTitle(data.title),
+        description: data.description || null,
+        eventDate: parseDay(data.event_date),
+        location: data.location || null,
+        ...itineraryData(data.itinerary),
+        time: data.time || null,
+        dressCode: data.dress_code || null,
+        contactPhone: cleanContactPhone(data.contact_phone),
+        customMessage: data.custom_message || null,
         status: "draft",
       },
+      select: { id: true },
     });
-
     return event;
-  } catch (error) {
-    console.error("Error creating event:", error);
-    throw Error("Failed to create event");
-  }
+  });
 }
 
+/** Enregistre un événement. Un champ absent de `data` reste tel quel. */
 export async function updateEvent(id, data) {
-  try {
+  return refusable(async () => {
     const user = await getSession();
     if (!user) throw new Error("Unauthorized");
 
@@ -308,10 +324,6 @@ export async function updateEvent(id, data) {
       include: { templateCopy: { select: { id: true } } },
     });
     if (!existing) throw new Error("Event not found");
-
-    // Voir createEvent : aucun décalage ne doit être appliqué ici non plus.
-    const eventDate = data.event_date ? new Date(data.event_date) : undefined;
-    const itinerary = itineraryData(data.itinerary);
 
     if (data.invitation_template !== undefined) {
       const config = validateTemplateConfig(data.invitation_template, {
@@ -334,46 +346,26 @@ export async function updateEvent(id, data) {
       }
     }
 
-    const updated = await prisma.event.update({
+    // Prisma ignore une valeur `undefined` : le champ n'est pas modifié.
+    await prisma.event.update({
       where: { id },
       data: {
-        title: data.title !== undefined ? data.title : undefined,
-        description:
-          data.description !== undefined ? data.description : undefined,
-        eventDate,
-        location: data.location !== undefined ? data.location : undefined,
+        title: data.title === undefined ? undefined : requireTitle(data.title),
+        description: data.description,
+        eventDate: data.event_date === undefined ? undefined : parseDay(data.event_date),
+        location: data.location,
         // L'itinéraire, quand il est envoyé, fixe aussi le lieu.
-        ...itinerary,
-        time: data.time !== undefined ? data.time : undefined,
-        dressCode: data.dress_code !== undefined ? data.dress_code : undefined,
+        ...itineraryData(data.itinerary),
+        time: data.time,
+        dressCode: data.dress_code,
         contactPhone:
-          data.contact_phone !== undefined
-            ? cleanContactPhone(data.contact_phone)
-            : undefined,
-        customMessage:
-          data.custom_message !== undefined ? data.custom_message : undefined,
-        animationConfig:
-          data.animation_config !== undefined
-            ? data.animation_config
-            : undefined,
-        invitationTemplate: undefined,
-        emailTemplate:
-          data.email_template !== undefined ? data.email_template : undefined,
-        status: data.status !== undefined ? data.status : undefined,
+          data.contact_phone === undefined ? undefined : cleanContactPhone(data.contact_phone),
+        customMessage: data.custom_message,
+        status: EVENT_STATUSES.includes(data.status) ? data.status : undefined,
       },
     });
-
-    return {
-      ...updated,
-      invitationTemplate:
-        data.invitation_template !== undefined
-          ? data.invitation_template
-          : updated.invitationTemplate,
-    };
-  } catch (error) {
-    console.error("Error updating event:", error);
-    throw new Error("Failed to update event");
-  }
+    return { id };
+  });
 }
 
 export async function deleteEvent(id) {

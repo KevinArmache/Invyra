@@ -1,88 +1,46 @@
-import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
 import BrandMark from "@/components/common/BrandMark";
-import HeroScene from "@/components/landing/HeroScene";
-import Particles from "@/components/landing/Particles";
+import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
+import WrittenName from "@/components/site/WrittenName";
 
 /**
- * Cadre commun aux pages de connexion et d'activation d'un accès.
+ * Cadre des pages de connexion et d'activation d'un accès : le formulaire, et
+ * l'enveloppe sur sa table. Sur téléphone, la photo devient un bandeau
+ * au-dessus du titre ; elle s'efface sur un écran trop bas, pour laisser les
+ * champs en vue.
  *
- * Deux colonnes : le formulaire à gauche, à droite la scène de l'accueil
- * (l'invitation qui s'ouvre et ses réponses) avec l'accroche de la page. Le
- * panneau disparaît sous `lg` : sur mobile, un panneau décoratif empilé
- * repousserait les champs sous la ligne de flottaison ; seul un halo reste
- * derrière le titre.
+ * @param {string} [props.guest]  prénom écrit sur l'enveloppe
  */
-export default function AuthShell({ title, subtitle, tagline, children }) {
-  const taglineWords = String(tagline ?? "").split(" ").filter(Boolean);
-
+export default function AuthShell({ title, subtitle, guest, children }) {
   return (
-    <div className="grid min-h-[100dvh] lg:grid-cols-2">
-      {/* ── Formulaire ──────────────────────────────────────────────── */}
-      <div className="relative flex flex-col overflow-hidden px-4 py-6 sm:px-8">
-        <div
-          aria-hidden="true"
-          className="animate-drift pointer-events-none absolute -top-40 left-1/2 h-[28rem] w-[36rem] -translate-x-1/2 rounded-full opacity-60 lg:hidden"
-          style={{
-            background:
-              "radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in oklch, var(--gold) 12%, transparent), transparent 70%)",
-          }}
-        />
-
-        <div className="animate-fade-in relative flex items-center justify-between">
-          <BrandMark href="/" size="sm" priority />
-          <LanguageSwitcher />
-        </div>
-
-        <main id="main" className="relative flex flex-1 items-center justify-center py-10">
-          <div className="w-full max-w-sm">
-            <h1 className="animate-rise text-3xl text-ink-50 sm:text-4xl">{title}</h1>
-            <hr
-              className="rule-gold-left animate-draw-x mt-4 w-16"
-              style={{ "--rise-delay": "200ms" }}
-            />
-            <p
-              className="animate-rise mt-5 text-sm leading-relaxed text-ink-300"
-              style={{ "--rise-delay": "120ms" }}
-            >
-              {subtitle}
-            </p>
-
-            <div className="mt-9">{children}</div>
-          </div>
-        </main>
+    <div className="relative grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:grid-rows-1">
+      <div className="absolute inset-x-0 top-0 z-10 flex h-16 items-center justify-between px-5 sm:px-8 lg:px-14">
+        <BrandMark href="/" size="sm" />
+        <LanguageSwitcher className="-mr-2" />
       </div>
 
-      {/* ── Panneau ─────────────────────────────────────────────────── */}
-      <aside className="grain relative hidden flex-col items-center justify-center gap-14 overflow-hidden border-l border-border/60 bg-ink-850 px-12 py-16 lg:flex">
-        <div
-          aria-hidden="true"
-          className="glow-gold animate-breathe pointer-events-none absolute inset-0"
-        />
-        <Particles count={14} />
-
-        <div className="relative w-full max-w-[19rem] xl:max-w-[22rem]">
-          <HeroScene />
+      <div className="relative h-56 overflow-clip max-lg:[mask-image:linear-gradient(black_60%,transparent)] md:h-96 lg:order-last lg:h-auto lg:[mask-image:linear-gradient(to_right,transparent,black_16%)] [@media(max-height:719px)]:max-lg:h-16">
+        {/* Le cadre garde les proportions de la photo : le prénom reste à sa
+            place, quelle que soit la largeur du panneau. */}
+        <div className="absolute inset-y-0 right-0 aspect-16/10 min-w-full [@media(max-height:719px)]:max-lg:hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element -- déjà à la bonne taille, 19 Ko */}
+          <img
+            src="/home/envelope-wide.webp"
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+            className="size-full object-cover"
+          />
+          {guest && <WrittenName name={guest} />}
         </div>
+      </div>
 
-        <figure className="relative max-w-md text-center">
-          <blockquote className="font-display text-3xl leading-snug text-balance text-ink-50">
-            {taglineWords.map((word, index) => (
-              <span key={`${word}-${index}`}>
-                {index > 0 && " "}
-                <span className="word-mask">
-                  <span style={{ "--i": index, "--word-delay": "500ms" }}>
-                    {word}
-                  </span>
-                </span>
-              </span>
-            ))}
-          </blockquote>
-          <div className="mx-auto mt-8 w-16">
-            <div className="animate-draw-x h-px bg-gold/60" style={{ "--rise-delay": "900ms" }} />
-            <div className="animate-draw-x mt-1 h-px bg-gold/25" style={{ "--rise-delay": "1000ms" }} />
-          </div>
-        </figure>
-      </aside>
+      <main id="main" className="flex px-5 pb-12 sm:px-8 lg:items-center lg:px-14 lg:pt-20">
+        <div className="mx-auto w-full max-w-sm lg:mx-0">
+          <h1 className="display-3 text-ink-50">{title}</h1>
+          <p className="mt-4 leading-relaxed text-pretty text-ink-300">{subtitle}</p>
+          <div className="mt-8">{children}</div>
+        </div>
+      </main>
     </div>
   );
 }

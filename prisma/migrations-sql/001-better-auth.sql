@@ -9,7 +9,7 @@
 --     désormais le mot de passe dans `accounts`, et une création d'utilisateur
 --     échouerait tant que la colonne est NOT NULL. Les valeurs existantes sont
 --     conservées telles quelles, et migrées ensuite par
---     prisma/migrate-passwords.mjs.
+--     prisma/scripts/migrate-passwords.mjs.
 --   · La clé étrangère `events_userId_fkey` est recréée avec ON DELETE CASCADE.
 --     Supprimer un utilisateur supprime donc maintenant ses événements — c'est
 --     le comportement que `deleteMyAccount` suppose déjà.

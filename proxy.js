@@ -9,7 +9,7 @@ import { getSessionCookie } from "better-auth/cookies";
  * forgé ne donne donc accès à rien.
  */
 export async function proxy(request) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
 
   const isProtected =
     pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
@@ -20,7 +20,8 @@ export async function proxy(request) {
 
   if (!sessionCookie) {
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("redirect", pathname);
+    // Avec ses paramètres : l'onglet d'un événement en fait partie.
+    loginUrl.searchParams.set("redirect", pathname + search);
     return NextResponse.redirect(loginUrl);
   }
 

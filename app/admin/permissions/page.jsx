@@ -1,7 +1,9 @@
 import { getEditorPermissions } from "@/app/actions/admin";
-import { getTranslations } from "@/lib/i18n/server";
+import { requireAdmin } from "@/app/actions/auth";
+import EditorPermissions from "@/components/admin/team/EditorPermissions";
+import AreaTabs from "@/components/shell/AreaTabs";
 import { PageHeader } from "@/components/shell/primitives";
-import PermissionsMatrix from "@/components/admin/PermissionsMatrix";
+import { getTranslations } from "@/lib/i18n/server";
 
 export async function generateMetadata() {
   const { t } = await getTranslations();
@@ -9,22 +11,21 @@ export async function generateMetadata() {
 }
 
 /**
- * Tous les droits de chaque rôle, réunis au même endroit. L'administrateur y
- * règle ceux des éditeurs ; le serveur les vérifie à chaque action.
+ * Ce que les éditeurs peuvent faire, réglé par l'administrateur ; le serveur
+ * vérifie chaque droit à chaque action.
  */
-export default async function AdminPermissionsPage() {
-  const [permissions, { t }] = await Promise.all([
-    getEditorPermissions(),
-    getTranslations(),
-  ]);
+export default async function PermissionsPage() {
+  const { permissions } = await requireAdmin();
+  const [allowed, { t }] = await Promise.all([getEditorPermissions(), getTranslations()]);
 
   return (
-    <>
+    <div className="max-w-5xl">
       <PageHeader
+        back={<AreaTabs area="portal.sidebar.team" permissions={permissions} />}
         title={t("portal.admin.permissions.title")}
         subtitle={t("portal.admin.permissions.subtitle")}
       />
-      <PermissionsMatrix permissions={permissions} />
-    </>
+      <EditorPermissions allowed={allowed} />
+    </div>
   );
 }

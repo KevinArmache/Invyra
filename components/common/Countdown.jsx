@@ -35,7 +35,7 @@ const pad = (value) => String(value).padStart(2, "0");
  * @param {number} props.now     horodatage serveur du premier rendu
  * @param {"full"|"compact"} [props.variant]
  */
-export default function Countdown({ target, now, variant = "full" }) {
+export default function Countdown({ target, now, variant = "full", className = "" }) {
   const { t } = useTranslation();
   const [current, setCurrent] = useState(now);
 
@@ -48,9 +48,7 @@ export default function Countdown({ target, now, variant = "full" }) {
   const time = remaining(target, current);
 
   if (time.done) {
-    return (
-      <p className="text-sm text-gold">{t("common.countdown.today")}</p>
-    );
+    return <p className={`text-sm text-flame ${className}`}>{t("common.countdown.today")}</p>;
   }
 
   const units = [
@@ -63,7 +61,7 @@ export default function Countdown({ target, now, variant = "full" }) {
   if (variant === "compact") {
     return (
       <span
-        className="inline-flex items-baseline gap-1 text-sm text-ink-300"
+        className={`inline-flex items-baseline gap-1 text-sm text-ink-300 ${className}`}
         suppressHydrationWarning
       >
         {units.slice(0, 3).map((unit) => (
@@ -79,26 +77,16 @@ export default function Countdown({ target, now, variant = "full" }) {
   }
 
   return (
-    <div
-      role="timer"
-      aria-live="off"
-      className="grid grid-cols-4 gap-2 sm:gap-3"
-    >
+    <div role="timer" aria-live="off" className={`flex ${className}`}>
       {units.map((unit) => (
         <div
           key={unit.key}
-          className="rounded-md border border-border/70 bg-ink-900/60 px-2 py-2.5 text-center"
+          className="flex-1 border-l border-ink-700 px-3 first:border-l-0 first:pl-0 sm:px-4"
         >
-          <p
-            data-numeric
-            className="font-display text-2xl leading-none text-ink-50 sm:text-3xl"
-            suppressHydrationWarning
-          >
+          <p data-numeric className="numeral text-4xl text-ink-50 sm:text-5xl" suppressHydrationWarning>
             {unit.value}
           </p>
-          <p className="mt-1.5 text-[10px] tracking-[0.14em] text-ink-400 uppercase">
-            {t(`common.countdown.${unit.key}`)}
-          </p>
+          <p className="mt-2 text-xs text-ink-400">{t(`common.countdown.${unit.key}`)}</p>
         </div>
       ))}
     </div>

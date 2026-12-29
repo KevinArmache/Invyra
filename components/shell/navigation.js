@@ -1,102 +1,99 @@
 import {
-  ArrowLeft,
-  BarChart3,
-  Calendar,
+  CalendarDays,
   ContactRound,
-  LayoutDashboard,
+  House,
   LayoutTemplate,
-  ListChecks,
-  Mail,
-  Settings,
-  Shield,
-  Users,
+  UsersRound,
 } from "lucide-react";
 
 /**
- * Menus de l'espace connecté. Ils sont lus par DashboardShell, côté client :
- * leurs icônes sont des composants, donc des fonctions, qu'un layout serveur
- * ne peut pas lui passer en propriété. Un layout choisit son menu par son nom
- * (`section`).
+ * Le menu de l'espace connecté, en un seul endroit. Il est lu par
+ * DashboardShell, côté client : ses icônes sont des composants, donc des
+ * fonctions, qu'un layout serveur ne peut pas passer en propriété.
  *
- * `permission` : le droit qu'il faut pour voir l'entrée (voir
- * lib/auth/permissions.js). La page le vérifie elle-même.
+ * Une entrée regroupe une ou plusieurs pages, reliées par des onglets (voir
+ * AreaTabs). Chaque page a son droit (`permission`, voir
+ * lib/auth/permissions.js) : l'entrée mène à la première page permise, et
+ * disparaît si aucune ne l'est. La page vérifie elle-même son droit.
  */
-
 export const NAVIGATION = [
   {
-    href: "/dashboard",
-    icon: LayoutDashboard,
-    key: "portal.sidebar.dashboard",
-    exact: true,
+    key: "main",
+    items: [
+      {
+        key: "portal.sidebar.home",
+        icon: House,
+        pages: [{ href: "/dashboard", exact: true }],
+      },
+      {
+        key: "portal.sidebar.events",
+        icon: CalendarDays,
+        pages: [{ href: "/dashboard/events" }],
+      },
+      {
+        key: "portal.sidebar.templates",
+        icon: LayoutTemplate,
+        pages: [{ href: "/dashboard/templates" }],
+      },
+    ],
   },
-  { href: "/dashboard/events", icon: Calendar, key: "portal.sidebar.events" },
   {
-    href: "/dashboard/templates",
-    icon: LayoutTemplate,
-    key: "portal.sidebar.templates",
-  },
-  {
-    href: "/dashboard/analytics",
-    icon: BarChart3,
-    key: "portal.sidebar.analytics",
-    permission: "stats.view",
-  },
-  {
-    href: "/dashboard/settings",
-    icon: Settings,
-    key: "portal.sidebar.settings",
+    key: "admin",
+    label: "portal.sidebar.admin",
+    items: [
+      {
+        key: "portal.sidebar.team",
+        icon: UsersRound,
+        pages: [
+          {
+            href: "/admin/users",
+            label: "portal.admin.tabs.access",
+            permission: "team.manage",
+          },
+          {
+            href: "/admin/permissions",
+            label: "portal.admin.tabs.permissions",
+            permission: "team.manage",
+          },
+        ],
+      },
+      {
+        key: "portal.sidebar.contacts",
+        icon: ContactRound,
+        pages: [
+          {
+            href: "/admin/contacts",
+            label: "portal.admin.tabs.contacts",
+            permission: "contact.manage",
+          },
+          {
+            href: "/admin/emails",
+            label: "portal.admin.tabs.emails",
+            permission: "campaign.send",
+          },
+        ],
+      },
+    ],
   },
 ];
 
-/** Vers l'administration : `href` est la première page permise. */
-export const ADMIN_LINK = {
-  icon: Shield,
-  key: "portal.sidebar.admin",
-};
+/** Une page est ouverte sur son adresse et sur celles qu'elle contient. */
+export function isPageActive(pathname, { href, exact }) {
+  return pathname === href || (!exact && pathname.startsWith(`${href}/`));
+}
 
-export const ADMIN_NAVIGATION = [
-  {
-    href: "/admin",
-    icon: LayoutDashboard,
-    key: "portal.admin.overview",
-    exact: true,
-    permission: "team.manage",
-  },
-  {
-    href: "/admin/users",
-    icon: Users,
-    key: "portal.admin.users",
-    permission: "team.manage",
-  },
-  {
-    href: "/admin/permissions",
-    icon: ListChecks,
-    key: "portal.admin.permissions.title",
-    permission: "team.manage",
-  },
-  {
-    href: "/admin/events",
-    icon: Calendar,
-    key: "portal.admin.events",
-    permission: "team.manage",
-  },
-  {
-    href: "/admin/contacts",
-    icon: ContactRound,
-    key: "portal.admin.contacts",
-    permission: "contact.manage",
-  },
-  {
-    href: "/admin/emails",
-    icon: Mail,
-    key: "portal.admin.emails",
-    permission: "campaign.send",
-  },
-];
-
-/** Retour à l'espace principal, en pied du panneau d'administration. */
-export const DASHBOARD_LINK = {
-  href: "/dashboard",
-  icon: ArrowLeft,
-  key: "portal.sidebar.dashboard",
-};
+/**
+ * Le menu d'une personne : les pages permises, les entrées et les groupes qui
+ * en ont encore au moins une.
+ *
+ * @param {Record<string, boolean>} permissions
+ */
+export function navigationFor(permissions) {
+  const isAllowed = ({ permission }) => !permission || permissions[permission];
+  return NAVIGATION.map((group) => ({
+    ...group,
+    items: group.items
+      .map((item) => ({ ...item, pages: item.pages.filter(isAllowed) }))
+      .filter((item) => item.pages.length > 0),
+  })).filter((group) => group.items.length > 0);
+}

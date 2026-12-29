@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   Accordion,
@@ -8,16 +8,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Input } from "@/components/ui/input";
-import {
-  ColorField,
-  Field,
-  ImageField,
-  TextField,
-  TextareaField,
-} from "@/components/editor/fields";
+import { ColorField, LinkField, TextField, TextareaField } from "@/components/editor/fields";
+import { ImageField } from "@/components/editor/MediaFields";
 import OpeningFields from "@/components/editor/OpeningFields";
-import { safeUrl } from "@/lib/invitation/html";
 import {
   VISUAL_SOURCES,
   applyEdits,
@@ -30,6 +23,7 @@ import {
   withSources,
 } from "@/lib/templates/visual-edit";
 import { useTranslation } from "@/lib/i18n/Context";
+import { dotted } from "@/lib/i18n/typography";
 
 /** Au-delà, un texte s'édite dans une zone multi-ligne. */
 const LONG_TEXT = 70;
@@ -51,6 +45,22 @@ function slotLabel(slot, t) {
   return t("portal.editor.visual.text");
 }
 
+/**
+ * Ce que remplacera chaque jeton d'un texte : « {{GUEST_NAME}} : Nom de
+ * l'invité ». Un jeton inconnu reste sans explication.
+ */
+function tokenHint(text, t) {
+  const names = new Set([...text.matchAll(/\{\{([A-Z_]+)\}\}/g)].map(([, name]) => name));
+  const lines = [...names].flatMap((name) => {
+    const key = `portal.editor.code.variables.${name}`;
+    const meaning = t(key);
+    if (meaning === key) return [];
+    const line = t("portal.editor.visual.token");
+    return line.replace("{token}", `{{${name}}}`).replace("{meaning}", meaning);
+  });
+  return dotted(lines) || undefined;
+}
+
 /** « HERO IMAGE » → « Hero image » ; un titre en casse normale reste tel quel. */
 function groupTitle(title) {
   return title === title.toUpperCase()
@@ -67,32 +77,6 @@ function isImage(slot, url) {
     slot.attribute !== "href" ||
     IMAGE_EXTENSION.test(url) ||
     url.includes("images.unsplash.com")
-  );
-}
-
-/**
- * Lien (https) : la saisie reste locale tant que l'adresse n'est pas valide,
- * comme pour les images.
- */
-function LinkField({ label, value, onChange }) {
-  const id = useId();
-  const [draft, setDraft] = useState(value);
-  const invalid = draft && !safeUrl(draft);
-  return (
-    <Field label={label} htmlFor={id}>
-      <Input
-        id={id}
-        value={draft}
-        maxLength={500}
-        aria-invalid={invalid || undefined}
-        onChange={(event) => {
-          const next = event.target.value;
-          setDraft(next);
-          if (!next || safeUrl(next)) onChange(next.trim());
-        }}
-        className="text-xs"
-      />
-    </Field>
   );
 }
 
@@ -242,7 +226,7 @@ export default function VisualCodeEditor({ template, onChange }) {
         return (
           <ImageField
             key={key}
-            label={slot.selector ? `${label} · ${slot.selector}` : label}
+            label={label}
             value={value}
             onChange={(next) => setValue(key, next)}
           />
@@ -258,10 +242,11 @@ export default function VisualCodeEditor({ template, onChange }) {
       );
     }
 
-    const hint = slot.className ? `.${slot.className}` : undefined;
+    const original = decodeText(slot.value);
+    const hint = tokenHint(original, t);
     // D'après le texte d'origine : basculer en cours de frappe ferait perdre
     // le focus.
-    if (decodeText(slot.value).length > LONG_TEXT) {
+    if (original.length > LONG_TEXT) {
       return (
         <TextareaField
           key={key}
@@ -286,15 +271,13 @@ export default function VisualCodeEditor({ template, onChange }) {
   const hasOpeningCode = Boolean(template.openingCode?.html);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pr-1">
-      <p className="surface p-4 text-xs leading-relaxed text-ink-400">
-        {t("portal.editor.visual.intro")}
-      </p>
+    <div className="min-h-0 flex-1 overflow-y-auto lg:pr-2">
+      <p className="text-sm leading-relaxed text-ink-300">{t("portal.editor.visual.intro")}</p>
 
       <Accordion
         type="multiple"
-        defaultValue={["opening", "colors"]}
-        className="surface px-4"
+        defaultValue={["opening"]}
+        className="mt-3 border-t border-ink-700"
       >
         {/* Ouverture standard : ses réglages. Écrite en code : ses textes
             sont dans le groupe « opening » ci-dessous, seul le monogramme
@@ -303,7 +286,7 @@ export default function VisualCodeEditor({ template, onChange }) {
           <AccordionTrigger>
             {t("portal.editor.sections.opening")}
           </AccordionTrigger>
-          <AccordionContent className="space-y-4">
+          <AccordionContent className="max-w-none space-y-5 pr-1">
             <OpeningFields
               value={template.opening}
               only={hasOpeningCode ? ["monogram"] : undefined}
@@ -322,15 +305,15 @@ export default function VisualCodeEditor({ template, onChange }) {
             <AccordionTrigger>
               {t("portal.editor.visual.colors")}
             </AccordionTrigger>
-            <AccordionContent>
-              <p className="mb-4 text-xs leading-relaxed text-ink-400">
+            <AccordionContent className="max-w-none pr-1">
+              <p className="mb-5 text-xs leading-relaxed text-ink-400">
                 {t("portal.editor.visual.colors_hint")}
               </p>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-5 sm:grid-cols-2">
                 {palette.map(({ hex, count }) => (
                   <ColorField
                     key={hex}
-                    label={`${t("portal.editor.visual.color")} · ${count}×`}
+                    label={dotted([t("portal.editor.visual.color"), `${count}×`])}
                     value={colors[hex] ?? hex}
                     onChange={(next) =>
                       setColors((previous) => ({ ...previous, [hex]: next }))
@@ -347,9 +330,9 @@ export default function VisualCodeEditor({ template, onChange }) {
           .map((group) => (
             <AccordionItem key={group.id} value={group.id}>
               <AccordionTrigger>
-                <span className="truncate">{groupTitle(group.title)}</span>
+                <span className="min-w-0 wrap-break-word">{groupTitle(group.title)}</span>
               </AccordionTrigger>
-              <AccordionContent className="space-y-4">
+              <AccordionContent className="max-w-none space-y-5 pr-1">
                 {group.items.map(renderItem)}
               </AccordionContent>
             </AccordionItem>

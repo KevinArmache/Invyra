@@ -8,10 +8,10 @@ import { LOCALE_COOKIE, normalizeLocale, translate } from "./config";
 const I18nContext = createContext(null);
 
 /**
- * Le dictionnaire arrive déjà résolu depuis le layout racine (Server
- * Component). Le contexte ne charge donc rien : il ne fait que distribuer aux
- * composants clients ce que le serveur a déjà calculé, ce qui supprime
- * l'affichage transitoire des clés brutes au montage.
+ * Les textes arrivent déjà résolus depuis le layout racine (Server Component).
+ * Le contexte ne charge rien : il distribue aux composants clients ce que le
+ * serveur a déjà calculé, ce qui supprime l'affichage transitoire des clés
+ * brutes au montage.
  */
 export function I18nProvider({ locale, dictionary, children }) {
   const router = useRouter();
@@ -30,13 +30,26 @@ export function I18nProvider({ locale, dictionary, children }) {
   );
 
   const value = useMemo(
-    () => ({
-      locale,
-      changeLocale,
-      t: (key) => translate(dictionary, key),
-      isReady: true,
-    }),
+    () => ({ locale, changeLocale, t: (key) => translate(dictionary, key) }),
     [locale, dictionary, changeLocale],
+  );
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+/** Ajoute les textes d'une zone à ceux qui l'entourent. Se pose avec <Texts>. */
+export function ZoneProvider({ dictionary, children }) {
+  const around = useContext(I18nContext);
+
+  const value = useMemo(
+    () => ({
+      ...around,
+      t(key) {
+        const text = translate(dictionary, key);
+        return text === key ? around.t(key) : text;
+      },
+    }),
+    [around, dictionary],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

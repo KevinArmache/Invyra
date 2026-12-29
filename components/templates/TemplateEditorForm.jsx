@@ -1,240 +1,65 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import EditorShell, { PreviewSheet } from "@/components/editor/EditorShell";
 import InvitationEditor from "@/components/editor/InvitationEditor";
 import LivePreview from "@/components/editor/LivePreview";
-import { emptyCodeConfig } from "@/lib/templates/config";
-import { TEMPLATE_CATEGORIES } from "@/lib/templates/categories";
+import TemplateSettings from "@/components/templates/TemplateSettings";
+import { useAction } from "@/hooks/useAction";
 import { useLeaveAfterAction } from "@/hooks/useLeaveAfterAction";
 import { useTranslation } from "@/lib/i18n/Context";
+import { emptyCodeConfig } from "@/lib/templates/config";
+import { SAMPLE_EVENT } from "@/lib/templates/sample-event";
 
-/** Valeur du Select pour « sans catégorie » (un Select n'accepte pas ""). */
-const NO_CATEGORY = "none";
-
-/** Événement fictif servant à peupler l'aperçu pendant l'édition. */
-const SAMPLE_EVENT = {
-  title: "Gala de bienfaisance",
-  eventDate: "2027-06-12T00:00:00.000Z",
-  location: "Château de Fontainebleau",
-  time: "19h30",
-  dressCode: "Tenue de gala",
-  contactPhone: "+243 81 000 0000",
-};
-
-const STATUSES = [
-  { value: "draft", labelKey: "portal.templates.editor.status_draft_option" },
-  {
-    value: "in_progress",
-    labelKey: "portal.templates.editor.status_in_progress_option",
-  },
-  {
-    value: "completed",
-    labelKey: "portal.templates.editor.status_completed_option",
-  },
-];
-
-export default function TemplateEditorForm({
-  initialName = "",
-  initialStatus = "draft",
-  initialCategory = null,
-  initialConfig,
-  isEditing = false,
-  allowCode = false,
-  onSave,
-}) {
+/**
+ * Édition d'un modèle en ligne de la galerie, réservée à qui gère les modèles.
+ *
+ * @param {object} [props.template]  modèle à modifier, `{ name, status,
+ *   category, config }` ; absent pour en créer un
+ * @param {(name, config, status, category) => Promise} props.onSave
+ */
+export default function TemplateEditorForm({ template, onSave }) {
   const { t } = useTranslation();
+  const act = useAction();
   const leaveTo = useLeaveAfterAction();
-
-  const [name, setName] = useState(initialName);
-  const [status, setStatus] = useState(initialStatus || "draft");
-  const [category, setCategory] = useState(initialCategory || NO_CATEGORY);
+  const [settings, setSettings] = useState({
+    name: template?.name ?? "",
+    status: template?.status ?? "draft",
+    category: template?.category ?? null,
+  });
   // Un nouveau modèle part du code de départ (voir CodeTemplateEditor).
-  const [config, setConfig] = useState(initialConfig ?? emptyCodeConfig());
+  const [config, setConfig] = useState(template?.config ?? emptyCodeConfig());
   const [isSaving, setIsSaving] = useState(false);
-  // En dessous de `lg`, code et aperçu ne tiennent pas côte à côte : on bascule
-  // de l'un à l'autre plutôt que de réduire les deux à l'illisible.
-  const [mobilePane, setMobilePane] = useState("edit");
 
   async function handleSave() {
-    const trimmed = name.trim();
-    if (!trimmed) {
-      toast.warning(t("portal.templates.editor.name_required"));
+    setIsSaving(true);
+    const { name, status, category } = settings;
+    if (!(await act(() => onSave(name.trim(), config, status, category)))) {
+      setIsSaving(false);
       return;
     }
-
-    setIsSaving(true);
-    try {
-      await onSave(
-        trimmed,
-        config,
-        status,
-        category === NO_CATEGORY ? null : category,
-      );
-      toast.success(t("portal.templates.editor.success"));
-      leaveTo("/dashboard/templates");
-    } catch (caught) {
-      toast.error(caught.message || t("common.error"));
-      setIsSaving(false);
-    }
+    toast.success(t("portal.templates.editor.success"));
+    leaveTo("/dashboard/templates");
   }
 
+  const preview = <LivePreview template={config} event={SAMPLE_EVENT} />;
+
   return (
-    // Sur grand écran, la page occupe exactement la hauteur visible (100dvh
-    // moins les marges verticales du <main>, 2 × 2,5rem) : éditeur et aperçu
-    // ont ainsi une hauteur définie à remplir.
-    <div className="flex min-h-[calc(100dvh-8rem)] flex-col lg:h-[calc(100dvh-5rem)]">
-      <header className="mb-5 flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-        <div className="min-w-0">
-          <Link
-            href="/dashboard/templates"
-            className="animate-fade-in group inline-flex items-center gap-1.5 text-sm text-ink-400 transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
-            {t("portal.templates.list.title")}
-          </Link>
-          <h1 className="animate-rise mt-2 text-2xl leading-tight text-ink-50 sm:text-3xl">
-            {isEditing
-              ? t("portal.templates.editor.title_edit")
-              : t("portal.templates.editor.title_new")}
-          </h1>
-          <hr
-            className="rule-gold-left animate-draw-x mt-3 w-14"
-            style={{ "--rise-delay": "150ms" }}
-          />
-        </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end xl:flex-nowrap">
-          <div className="space-y-1.5">
-            <Label htmlFor="template-name" className="text-xs text-ink-400">
-              {t("portal.templates.editor.name_placeholder")}
-            </Label>
-            <Input
-              id="template-name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder={t("portal.templates.editor.name_placeholder")}
-              className="sm:w-52"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="template-category" className="text-xs text-ink-400">
-              {t("portal.templates.categories.label")}
-            </Label>
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger id="template-category" className="sm:w-48">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NO_CATEGORY}>
-                  {t("portal.templates.categories.none")}
-                </SelectItem>
-                {TEMPLATE_CATEGORIES.map((key) => (
-                  <SelectItem key={key} value={key}>
-                    {t(`portal.templates.categories.${key}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="template-status" className="text-xs text-ink-400">
-              {t("portal.templates.editor.status_label")}
-            </Label>
-            <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger id="template-status" className="sm:w-48">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {STATUSES.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {t(option.labelKey)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Button
-            size="lg"
-            onClick={handleSave}
-            disabled={isSaving || !name.trim()}
-          >
-            {isSaving ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Save className="mr-2 h-4 w-4" />
-            )}
-            {isSaving
-              ? t("portal.templates.editor.saving")
-              : t("portal.templates.editor.save_btn")}
-          </Button>
-        </div>
-      </header>
-
-      <div className="mb-4 lg:hidden">
-        <Tabs value={mobilePane} onValueChange={setMobilePane}>
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="edit">
-              {t("portal.editor.general.mode_edit")}
-            </TabsTrigger>
-            <TabsTrigger value="preview">
-              {t("portal.templates.editor.mode_preview")}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
-
-      <div className="grid min-h-0 flex-1 gap-5 lg:grid-cols-[minmax(0,440px)_1fr]">
-        <div
-          className={`min-h-[32rem] flex-col lg:flex lg:min-h-0 ${
-            mobilePane === "edit" ? "flex" : "hidden"
-          }`}
-        >
-          <InvitationEditor
-            value={config}
-            onChange={setConfig}
-            allowCode={allowCode}
-            preview={
-              <LivePreview
-                template={config}
-                event={SAMPLE_EVENT}
-                guestName="Marie Dupont"
-              />
-            }
-          />
-        </div>
-
-        <div
-          className={`surface relative min-h-[32rem] items-center justify-center overflow-hidden rounded-xl p-4 sm:p-6 lg:flex lg:min-h-0 ${
-            mobilePane === "preview" ? "flex" : "hidden"
-          }`}
-        >
-          <div className="animate-scale-in relative aspect-3/4 h-full max-h-full w-full max-w-[560px] overflow-hidden rounded-[1.4rem] border border-ink-600 bg-ink-900 shadow-elevation-3 ring-1 ring-gold/10">
-            <LivePreview
-              template={config}
-              event={SAMPLE_EVENT}
-              guestName="Marie Dupont"
-            />
-          </div>
-        </div>
-      </div>
-    </div>
+    <EditorShell
+      back={{ href: "/dashboard/templates", label: t("portal.templates.list.title") }}
+      title={t(template ? "portal.templates.editor.title_edit" : "portal.templates.editor.title_new")}
+      fields={<TemplateSettings value={settings} onChange={setSettings} />}
+      panes={[{ key: "edit", label: t("portal.editor.general.mode_edit") }]}
+      pane="edit"
+      preview={<PreviewSheet>{preview}</PreviewSheet>}
+      saveLabel={t("portal.templates.editor.save_btn")}
+      saving={isSaving}
+      canSave={Boolean(settings.name.trim())}
+      onSave={handleSave}
+    >
+      <InvitationEditor value={config} onChange={setConfig} allowCode preview={preview} />
+    </EditorShell>
   );
 }

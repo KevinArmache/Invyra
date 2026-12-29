@@ -1,10 +1,10 @@
-import { ScanLine } from "lucide-react";
-
 import { getCheckInState } from "@/app/actions/checkin";
 import CheckInStation from "@/components/checkin/CheckInStation";
-import InvalidLink from "@/components/invitation/InvalidLink";
-import InvitationUnavailable from "@/components/invitation/InvitationUnavailable";
+import Texts from "@/components/common/Texts";
+import ClosedDoor from "@/components/site/ClosedDoor";
+import Unavailable from "@/components/site/Unavailable";
 import { getTranslations } from "@/lib/i18n/server";
+import { linkReader, privateMetadata } from "@/lib/invitation/private-link";
 
 /**
  * Accueil des invités le jour J, ouvert par l'équipe d'accueil avec le lien
@@ -12,38 +12,33 @@ import { getTranslations } from "@/lib/i18n/server";
  * compte : le jeton du lien suffit, et l'hôte peut le régénérer.
  */
 
-export async function generateMetadata() {
-  const { t } = await getTranslations();
-  return {
-    title: t("checkin.meta_title"),
-    // Page de travail privée : jamais indexée (voir aussi robots.js).
-    robots: { index: false, follow: false },
-  };
+const readState = linkReader("check-in", getCheckInState);
+
+export async function generateMetadata({ params }) {
+  const { token } = await params;
+  const [{ found }, { t }] = await Promise.all([readState(token), getTranslations()]);
+  const kind = t("checkin.meta_title");
+  if (!found) return privateMetadata(null, { title: kind });
+
+  return privateMetadata(found.event, {
+    title: `${kind} · ${found.event.title}`,
+    description: t("checkin.start_desc"),
+  });
 }
 
 export default async function CheckInPage({ params }) {
   const { token } = await params;
+  const { found, failed } = await readState(token);
 
-  let state;
-  try {
-    state = await getCheckInState(token);
-  } catch (error) {
-    // La base n'a pas répondu : surtout pas « lien invalide », l'agent doit
-    // pouvoir réessayer.
-    console.error("[check-in] Chargement impossible :", error.message);
-    return <InvitationUnavailable />;
-  }
-
-  if (!state) {
+  if (failed) return <Unavailable />;
+  if (!found) {
     const { t } = await getTranslations();
-    return (
-      <InvalidLink
-        title={t("checkin.invalid_title")}
-        description={t("checkin.invalid_desc")}
-        icon={ScanLine}
-      />
-    );
+    return <ClosedDoor title={t("checkin.invalid_title")} text={t("checkin.invalid_desc")} />;
   }
 
-  return <CheckInStation token={token} initialState={state} />;
+  return (
+    <Texts names={["checkin"]}>
+      <CheckInStation token={token} initialState={found} />
+    </Texts>
+  );
 }

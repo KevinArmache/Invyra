@@ -1,145 +1,113 @@
-'use server'
+"use server";
 
-import { prisma } from '@/lib/prisma'
-import { canAccessEvent } from '@/app/actions/auth'
-import { sendMail } from '@/lib/email/transport'
+import { canAccessEvent } from "@/app/actions/auth";
 import {
   EVENT_FOR_EMAIL,
-  appUrl as baseAppUrl,
+  appUrl,
   deliverInvitationEmail,
   emailFor,
-} from '@/lib/email/guest-invitation'
+} from "@/lib/email/guest-invitation";
+import { sendMail } from "@/lib/email/transport";
+import { prisma } from "@/lib/prisma";
+import { Refusal, refusable } from "@/lib/refusal";
 
-// ──────────────────────────────────────────────
-// Droits : envoyer une invitation, ou récupérer son lien, demande le droit
-// « guest.send ». Ces fonctions sont des server actions, appelables depuis le
-// navigateur : sans ce contrôle, n'importe qui pourrait envoyer des e-mails
-// ou lire le lien personnel d'un invité.
-// ──────────────────────────────────────────────
-async function assertCanSendForEvent(eventId) {
-  if (!(await canAccessEvent(eventId, 'guest.send'))) throw new Error('Accès refusé')
+/** Invitations envoyées par appel (voir sendPendingInvitations). */
+const SEND_BATCH = 20;
+
+/** Pause entre deux e-mails, pour ne pas dépasser le débit du serveur SMTP. */
+const SEND_PAUSE = 300;
+
+/**
+ * Envoyer une invitation demande le droit « guest.send ». Ces fonctions sont
+ * des server actions, appelables depuis le navigateur : sans ce contrôle,
+ * n'importe qui pourrait envoyer des e-mails.
+ */
+async function assertCanSend(eventId) {
+  if (!(await canAccessEvent(eventId, "guest.send"))) throw new Error("Accès refusé");
 }
 
-// ──────────────────────────────────────────────
-// Envoi individuel (1 invité)
-// ──────────────────────────────────────────────
+/** Envoie l'invitation d'un invité par e-mail. */
 export async function sendInvitationEmail(guestId) {
-  const guest = await prisma.guest.findUnique({
-    where: { id: guestId },
-    select: { eventId: true, email: true }
-  })
-
-  if (!guest || !guest.email) throw new Error('Invité introuvable ou adresse email manquante')
-  await assertCanSendForEvent(guest.eventId)
-
-  return deliverInvitationEmail(guestId)
-}
-
-// ──────────────────────────────────────────────
-// Envoi en masse (bulk) pour un événement
-// ──────────────────────────────────────────────
-export async function sendBulkInvitationEmails(eventId) {
-  await assertCanSendForEvent(eventId)
-
-  const event = await prisma.event.findFirst({
-    where: { id: eventId },
-    ...EVENT_FOR_EMAIL,
-  })
-  if (!event) throw new Error('Événement introuvable')
-
-  const guests = await prisma.guest.findMany({
-    where: {
-      eventId,
-      // Un invité inscrit par le lien unique peut ne pas avoir d'e-mail :
-      // `not: ""` écarte aussi les NULL (en SQL, NULL <> '' n'est pas vrai).
-      email: { not: "" },
-      emailSentAt: null, // seulement ceux qui n'ont pas encore reçu l'email
-    }
-  })
-
-  if (guests.length === 0) {
-    return { success: true, sent: 0, message: 'Aucun invité en attente d\'email' }
-  }
-
-  const appUrl = baseAppUrl()
-
-  let sent = 0
-  const errors = []
-
-  for (const guest of guests) {
-    const { subject, text, html } = emailFor(guest, event, appUrl)
+  return refusable(async () => {
+    const guest = await prisma.guest.findUnique({
+      where: { id: guestId },
+      select: { eventId: true, email: true },
+    });
+    if (!guest) throw new Refusal("guest_gone");
+    await assertCanSend(guest.eventId);
+    if (!guest.email) throw new Refusal("guest_no_email");
 
     try {
-      await sendMail({ to: guest.email, subject, text, html })
+      return await deliverInvitationEmail(guestId);
+    } catch {
+      // La cause est déjà dans les journaux (voir deliverInvitationEmail).
+      throw new Refusal("mail_failed", { email: guest.email });
+    }
+  });
+}
 
+/**
+ * Envoie l'invitation aux invités qui ne l'ont pas encore reçue par e-mail,
+ * par petits lots : l'écran rappelle l'action tant qu'il en reste et montre
+ * l'avancée. Une longue liste ne dépend donc pas de la durée d'un seul appel.
+ *
+ * @param {string[]} [skip]  invités dont l'envoi vient d'échouer : ils restent
+ *   à envoyer, mais pas dans cette série
+ * @returns {Promise<{ sent: number, failed: string[], remaining: number }>}
+ */
+export async function sendPendingInvitations(eventId, skip = []) {
+  await assertCanSend(eventId);
+
+  const event = await prisma.event.findFirst({ where: { id: eventId }, ...EVENT_FOR_EMAIL });
+  if (!event) throw new Error("Événement introuvable");
+
+  const pending = {
+    eventId,
+    // Un invité inscrit par le lien unique peut ne pas avoir d'e-mail :
+    // `not: ""` écarte aussi les NULL (en SQL, NULL <> '' n'est pas vrai).
+    email: { not: "" },
+    emailSentAt: null,
+    id: { notIn: Array.isArray(skip) ? skip.map(String).slice(0, 5000) : [] },
+  };
+  const guests = await prisma.guest.findMany({
+    where: pending,
+    orderBy: { createdAt: "asc" },
+    take: SEND_BATCH,
+  });
+
+  let sent = 0;
+  const failed = [];
+  for (const guest of guests) {
+    const { subject, text, html } = emailFor(guest, event, appUrl());
+    try {
+      await sendMail({ to: guest.email, subject, text, html });
       await prisma.guest.update({
         where: { id: guest.id },
-        data: {
-          emailSentAt: new Date(),
-          invitationSentAt: new Date()
-        }
-      })
-
-      sent++
-
-      // Petit délai pour éviter de surcharger SMTP (rate limiting Gmail)
-      await new Promise(r => setTimeout(r, 300))
-    } catch (err) {
-      console.error(`[Bulk Email] Erreur pour ${guest.email}:`, err.message)
-      errors.push({ email: guest.email, error: err.message })
+        data: { emailSentAt: new Date(), invitationSentAt: new Date() },
+      });
+      sent += 1;
+    } catch (error) {
+      console.error(`[Email] Échec de l'envoi à ${guest.email} :`, error.message);
+      failed.push(guest.id);
     }
+    await new Promise((resolve) => setTimeout(resolve, SEND_PAUSE));
   }
 
-  return {
-    success: true,
-    sent,
-    failed: errors.length,
-    errors: errors.length > 0 ? errors : undefined,
-    message: `${sent} email(s) envoyé(s) sur ${guests.length} invité(s).`
-  }
+  const remaining = (await prisma.guest.count({ where: pending })) - failed.length;
+  return { sent, failed, remaining: Math.max(0, remaining) };
 }
 
-// ──────────────────────────────────────────────
-// WhatsApp — Génération du lien
-// ──────────────────────────────────────────────
-export async function generateWhatsAppLink(guestId) {
+/** Note l'envoi par WhatsApp (le lien se compose à l'écran, voir lib/share.js). */
+export async function markWhatsAppSent(guestId) {
   const guest = await prisma.guest.findUnique({
     where: { id: guestId },
-    include: { event: true }
-  })
+    select: { eventId: true },
+  });
+  if (!guest) throw new Error("Invité introuvable");
+  await assertCanSend(guest.eventId);
 
-  if (!guest) throw new Error('Invité introuvable')
-  await assertCanSendForEvent(guest.eventId)
-
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-  const inviteLink = `${appUrl}/invite/${guest.invitationToken}`
-
-  const text = `Bonjour ${guest.name} ! 🎉\n\nTu es invité(e) à *${guest.event.title}*.\n\nClique sur ce lien pour découvrir ton invitation officielle et me confirmer ta présence :\n${inviteLink}`
-  const encodedText = encodeURIComponent(text)
-
-  let phone = guest.phone ? guest.phone.replace(/[^\d+]/g, '') : ''
-  const link = `https://wa.me/${phone}?text=${encodedText}`
-
-  return { link, guestId }
-}
-
-// ──────────────────────────────────────────────
-// WhatsApp — Marquer comme envoyé
-// ──────────────────────────────────────────────
-export async function markWhatsAppSent(guestId) {
-  const target = await prisma.guest.findUnique({
+  await prisma.guest.update({
     where: { id: guestId },
-    select: { eventId: true }
-  })
-  if (!target) throw new Error('Invité introuvable')
-  await assertCanSendForEvent(target.eventId)
-
-  const guest = await prisma.guest.update({
-    where: { id: guestId },
-    data: {
-      whatsappSentAt: new Date(),
-      invitationSentAt: new Date()
-    }
-  })
-  return guest
+    data: { whatsappSentAt: new Date(), invitationSentAt: new Date() },
+  });
 }

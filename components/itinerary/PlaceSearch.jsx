@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Loader2, MapPin, Search } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
-import { Input } from "@/components/ui/input";
+import SearchField from "@/components/common/SearchField";
 import { MIN_QUERY_LENGTH, searchPlaces } from "@/lib/geocoding";
 import { useTranslation } from "@/lib/i18n/Context";
 
@@ -123,16 +123,9 @@ export default function PlaceSearch({ onSelect, getNear }) {
 
   return (
     <div className="relative">
-      <label htmlFor={inputId} className="sr-only">
-        {k("search_label")}
-      </label>
-      <Search
-        className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-400"
-        aria-hidden="true"
-      />
-      <Input
+      <SearchField
+        label={k("search_placeholder")}
         id={inputId}
-        type="search"
         role="combobox"
         aria-expanded={expanded}
         aria-controls={listId}
@@ -147,12 +140,12 @@ export default function PlaceSearch({ onSelect, getNear }) {
         onKeyDown={handleKeyDown}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        placeholder={k("search_placeholder")}
-        className="pr-9 pl-9"
+        aria-label={k("search_label")}
+        inputClassName="pr-10"
       />
       {status === "searching" && (
         <Loader2
-          className="absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin text-ink-400"
+          className="absolute top-5 right-3.5 size-4 -translate-y-1/2 animate-spin text-ink-400"
           aria-hidden="true"
         />
       )}
@@ -162,7 +155,8 @@ export default function PlaceSearch({ onSelect, getNear }) {
         role="listbox"
         aria-label={k("search_label")}
         hidden={!expanded}
-        className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-elevation-2"
+        // Au-dessus des boutons de Leaflet (z-index 1000), quand la carte suit.
+        className="absolute inset-x-0 top-full z-[1100] mt-1.5 max-h-72 overflow-y-auto rounded-md border border-ink-600 bg-popover p-1.5 shadow-elevation-2"
       >
         {results.map((place, index) => (
           <li
@@ -174,17 +168,14 @@ export default function PlaceSearch({ onSelect, getNear }) {
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => choose(place)}
             onMouseEnter={() => setHighlighted(index)}
-            className={`flex cursor-pointer items-start gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
-              index === highlighted ? "bg-ink-800" : ""
+            className={`cursor-pointer rounded-sm px-3 py-2.5 text-sm ${
+              index === highlighted ? "bg-ink-700" : ""
             }`}
           >
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold/80" aria-hidden="true" />
-            <span className="min-w-0">
-              <span className="block truncate text-ink-50">{place.place}</span>
-              {place.address && (
-                <span className="block truncate text-xs text-ink-400">{place.address}</span>
-              )}
-            </span>
+            <span className="block truncate text-ink-50">{place.place}</span>
+            {place.address && (
+              <span className="mt-0.5 block truncate text-xs text-ink-300">{place.address}</span>
+            )}
           </li>
         ))}
       </ul>

@@ -4,7 +4,9 @@ import { del } from "@vercel/blob";
 
 import { prisma } from "@/lib/prisma";
 import { canAccessEvent } from "@/app/actions/auth";
+import { SPACE_FIELDS, guestSpace } from "@/lib/invitation/guest-space";
 import { memoryPathKind } from "@/lib/media/memories";
+import { Refusal, refusable } from "@/lib/refusal";
 import {
   MAX_MESSAGES_PER_GUEST,
   MAX_PHOTOS_PER_GUEST,
@@ -83,12 +85,12 @@ async function findGuest(token) {
       id: true,
       name: true,
       eventId: true,
+      rsvpStatus: true,
       event: {
         select: {
           title: true,
           eventDate: true,
-          guestbookEnabled: true,
-          photosEnabled: true,
+          ...SPACE_FIELDS,
           invitationTemplate: true,
           templateCopy: { select: { config: true } },
         },
@@ -134,6 +136,7 @@ export async function getMemories(token) {
 
   return {
     guest: { name: guest.name, photoCount: myPhotos, videoCount: myVideos },
+    space: guestSpace(guest),
     event: {
       id: guest.eventId,
       title: event.title,
@@ -147,27 +150,30 @@ export async function getMemories(token) {
   };
 }
 
+/** Publie un mot dans le livre d'or. Un refus revient en `{ error }`. */
 export async function postGuestbookMessage(token, text) {
-  const guest = await requireGuest(token);
-  if (!guest.event.guestbookEnabled) throw new Error("Le livre d'or est fermé.");
+  return refusable(async () => {
+    const guest = await requireGuest(token);
+    if (!guest.event.guestbookEnabled) throw new Refusal("guestbook_closed");
 
-  const message = String(text ?? "")
-    .replace(/\r\n?/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim()
-    .slice(0, MESSAGE_MAX);
-  if (!message) throw new Error("Message vide");
+    const message = String(text ?? "")
+      .replace(/\r\n?/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim()
+      .slice(0, MESSAGE_MAX);
+    if (!message) throw new Refusal("guestbook_empty");
 
-  const count = await prisma.guestbookMessage.count({ where: { guestId: guest.id } });
-  if (count >= MAX_MESSAGES_PER_GUEST) {
-    throw new Error("Vous avez déjà laissé beaucoup de messages.");
-  }
+    const count = await prisma.guestbookMessage.count({ where: { guestId: guest.id } });
+    if (count >= MAX_MESSAGES_PER_GUEST) {
+      throw new Refusal("guestbook_limit", { max: MAX_MESSAGES_PER_GUEST });
+    }
 
-  const created = await prisma.guestbookMessage.create({
-    data: { eventId: guest.eventId, guestId: guest.id, message },
-    include: AUTHOR,
+    const created = await prisma.guestbookMessage.create({
+      data: { eventId: guest.eventId, guestId: guest.id, message },
+      include: AUTHOR,
+    });
+    return messageView(created, guest.id);
   });
-  return messageView(created, guest.id);
 }
 
 export async function deleteMyMessage(token, messageId) {

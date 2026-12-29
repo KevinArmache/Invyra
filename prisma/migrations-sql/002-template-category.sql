@@ -8,7 +8,7 @@
 -- Rejouable : IF NOT EXISTS, et les UPDATE ne visent que les modèles encore
 -- sans catégorie.
 --
--- Appliquée avec :  node --env-file=.env prisma/apply-sql.mjs prisma/migrations-sql/002-template-category.sql
+-- Appliquée avec :  node --env-file=.env prisma/scripts/apply-sql.mjs prisma/migrations-sql/002-template-category.sql
 -- ─────────────────────────────────────────────────────────────────────────────
 
 ALTER TABLE "templates" ADD COLUMN IF NOT EXISTS "category" TEXT;
