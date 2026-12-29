@@ -13,6 +13,7 @@ import {
 import {
   GROUP_AUDIENCES,
   TECHNICAL_EMAIL_DOMAIN,
+  blanksIn,
   normalizeCampaignInput,
   normalizeContactFilter,
   recipientsWhere,
@@ -313,6 +314,8 @@ export async function launchCampaign(input) {
     const {
       campaign: { recipientId, contactFilter, ...campaign },
     } = await prepare(input);
+    const blanks = blanksIn(campaign);
+    if (blanks.length > 0) throw new Refusal("campaign_blanks", { blanks: blanks.join(", ") });
 
     const recipients = await findRecipients(campaign.audience, { recipientId, contactFilter });
     if (recipients.length === 0) {

@@ -20,7 +20,7 @@ import ConfirmDialog from "@/components/common/ConfirmDialog";
 import FormSection from "@/components/common/FormSection";
 import { Button } from "@/components/ui/button";
 import { useAction } from "@/hooks/useAction";
-import { templateAnnouncement } from "@/lib/email/campaign";
+import { READY_EMAILS, blanksIn, templateAnnouncement } from "@/lib/email/campaign";
 import { formatCount } from "@/lib/i18n/config";
 import { useTranslation } from "@/lib/i18n/Context";
 
@@ -35,9 +35,11 @@ const EMPTY_FIELDS = {
 
 /**
  * Rédaction d'un e-mail d'annonce, dans l'ordre d'un courrier : à qui, puis
- * quoi (un modèle à annoncer, dont le texte se préremplit, ou un message
- * libre), puis l'aperçu, le test et l'envoi. L'envoi lui-même se déroule sur
- * sa page (CampaignSender).
+ * quoi (un type d'e-mail, dont le texte se préremplit, ou un message libre),
+ * puis l'aperçu, le test et l'envoi. L'envoi lui-même se déroule sur sa page
+ * (CampaignSender).
+ *
+ * Aux contacts des invités, le remerciement est proposé d'abord.
  *
  * @param {Array<{id: string, name: string, category: string|null}>} props.templates  modèles publics
  * @param {{all: number}} props.audienceCounts
@@ -63,9 +65,18 @@ export default function CampaignComposer({
 
   const initialTemplate = templates.find((item) => item.id === initialTemplateId);
   const [templateId, setTemplateId] = useState(initialTemplate?.id ?? "");
-  const [fields, setFields] = useState(() =>
-    initialTemplate ? templateAnnouncement(initialTemplate) : EMPTY_FIELDS,
-  );
+  const [kind, setKind] = useState(() => {
+    if (initialTemplate) return "template";
+    return initialAudience === "contacts" ? "thanks" : "free";
+  });
+  // Un brouillon par type d'e-mail : passer de l'un à l'autre n'efface rien.
+  const [drafts, setDrafts] = useState(() => ({
+    ...READY_EMAILS,
+    template: initialTemplate ? templateAnnouncement(initialTemplate) : EMPTY_FIELDS,
+    free: EMPTY_FIELDS,
+  }));
+  const fields = drafts[kind];
+  const blanks = blanksIn(fields);
 
   const [audience, setAudience] = useState(initialRecipient ? "user" : initialAudience);
   // Un compte désabonné n'est pas retenu : le sélecteur le montre, avec la
@@ -87,7 +98,12 @@ export default function CampaignComposer({
     user: recipient ? 1 : 0,
     contacts: contactCount,
   }[audience];
-  const ready = Boolean(fields.subject.trim() && fields.heading.trim() && fields.message.trim());
+  const ready = Boolean(
+    fields.subject.trim() &&
+      fields.heading.trim() &&
+      fields.message.trim() &&
+      (kind !== "template" || templateId),
+  );
   const people = (key) =>
     toPerson && recipient
       ? c(`${key}_person`).replace("{name}", recipient.name || recipient.email)
@@ -95,7 +111,7 @@ export default function CampaignComposer({
 
   const input = {
     ...fields,
-    templateId,
+    templateId: kind === "template" ? templateId : "",
     audience,
     recipientId: toPerson ? (recipient?.id ?? "") : "",
     contactFilter: audience === "contacts" ? contactFilter : null,
@@ -114,7 +130,9 @@ export default function CampaignComposer({
   function chooseTemplate(id) {
     setTemplateId(id);
     const template = templates.find((item) => item.id === id);
-    if (template) setFields(templateAnnouncement(template));
+    if (template) {
+      setDrafts((current) => ({ ...current, template: templateAnnouncement(template) }));
+    }
   }
 
   async function run(name, action) {
@@ -159,11 +177,16 @@ export default function CampaignComposer({
       </FormSection>
       <FormSection title={c("content_title")} hint={c("content_desc")}>
         <CampaignContent
+          kind={kind}
+          onKindChange={setKind}
           templates={templates}
           templateId={templateId}
           onTemplateChange={chooseTemplate}
           fields={fields}
-          onFieldChange={(name, value) => setFields((current) => ({ ...current, [name]: value }))}
+          onFieldChange={(name, value) =>
+            setDrafts((current) => ({ ...current, [kind]: { ...current[kind], [name]: value } }))
+          }
+          blanks={blanks}
         />
       </FormSection>
 
@@ -189,7 +212,7 @@ export default function CampaignComposer({
         <Button
           size="lg"
           onClick={() => setConfirming(true)}
-          disabled={!ready || pending !== null || !count}
+          disabled={!ready || blanks.length > 0 || pending !== null || !count}
         >
           {count === null ? spinner : <Send aria-hidden="true" />}
           {count === null ? c("counting") : people("send")}

@@ -61,6 +61,21 @@ function SelectContent({ className, children, position = "popper", ...props }) {
   );
 }
 
+function SelectGroup({ ...props }) {
+  return <SelectPrimitive.Group data-slot="select-group" {...props} />;
+}
+
+/** Nom d'un groupe d'options ; il ne se choisit pas. */
+function SelectLabel({ className, ...props }) {
+  return (
+    <SelectPrimitive.Label
+      data-slot="select-label"
+      className={cn("px-2.5 pt-3 pb-1.5 text-xs text-ink-400", className)}
+      {...props}
+    />
+  );
+}
+
 function SelectItem({ className, children, ...props }) {
   return (
     <SelectPrimitive.Item
@@ -114,7 +129,9 @@ function SelectScrollDownButton({ className, ...props }) {
 export {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 };

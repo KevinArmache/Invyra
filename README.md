@@ -79,7 +79,9 @@ JavaScript par les administrateurs.
 - *Contacts* : e-mail et téléphone de chaque invité, avec l'événement où ils
   ont été obtenus ; recherche, export CSV, suppression d'une fiche. L'onglet
   *E-mails d'annonce* écrit à l'équipe, à une personne, ou aux contacts des
-  invités choisis selon leur origine.
+  invités choisis selon leur origine. Chaque type d'e-mail (remerciement,
+  nouveau modèle, nouveauté, maintenance, vœux) a son texte déjà écrit
+  (`READY_EMAILS`, `lib/email/campaign.js`).
 - *Tarifs* : le prix d'une invitation en ligne, celui d'une invitation papier
   avec sa commande minimum, et celui de chaque quantité de cartes de visite. Le
   site affiche aussitôt ce qui est enregistré ; un prix laissé vide devient

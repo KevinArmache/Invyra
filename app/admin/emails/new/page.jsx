@@ -19,7 +19,8 @@ export async function generateMetadata() {
  * invités.
  * `?template=<id>` arrive de la galerie (« Annoncer par e-mail ») : le modèle
  * est déjà choisi. `?user=<id>` arrive de la page de l'équipe, et
- * `?audience=contacts` du répertoire des contacts.
+ * `?audience=contacts` du répertoire des contacts, avec le remerciement déjà
+ * écrit.
  */
 export default async function NewCampaignPage({ searchParams }) {
   await requirePermission("campaign.send");

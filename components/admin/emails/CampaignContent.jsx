@@ -1,34 +1,53 @@
 "use client";
 
+import Choices from "@/components/common/Choices";
 import Field from "@/components/common/Field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { CAMPAIGN_LIMITS } from "@/lib/email/campaign";
+import { CAMPAIGN_LIMITS, EMAIL_KINDS } from "@/lib/email/campaign";
 import { useTranslation } from "@/lib/i18n/Context";
+import { TEMPLATE_CATEGORIES, normalizeCategory } from "@/lib/templates/categories";
 
-/** Valeur du menu pour un message sans modèle : Radix refuse la chaîne vide. */
-const FREE = "free";
+/** Les modèles rangés par occasion, dans l'ordre de la galerie. */
+function byCategory(templates) {
+  return [...TEMPLATE_CATEGORIES, null]
+    .map((category) => ({
+      category,
+      items: templates.filter((template) => normalizeCategory(template.category) === category),
+    }))
+    .filter(({ items }) => items.length > 0);
+}
 
 /**
- * Ce que dit l'e-mail. Annoncer un modèle remplit les champs d'un texte
- * proposé et illustre l'e-mail de sa photo ; le texte reste modifiable.
+ * Ce que dit l'e-mail. Son type (remerciement, maintenance…) propose un texte,
+ * qui reste modifiable ; l'annonce d'un modèle de la galerie demande lequel, et
+ * sa photo illustre l'e-mail.
+ *
+ * @param {string} props.kind       un des EMAIL_KINDS
+ * @param {string[]} props.blanks   ce qui reste à écrire dans le texte proposé
  */
 export default function CampaignContent({
+  kind,
+  onKindChange,
   templates,
   templateId,
   onTemplateChange,
   fields,
   onFieldChange,
+  blanks,
 }) {
   const { t } = useTranslation();
   const c = (key) => t(`portal.campaigns.${key}`);
+  const kinds = EMAIL_KINDS.filter((value) => value !== "template" || templates.length > 0);
   const bind = (name, id) => ({
     id,
     value: fields[name],
@@ -38,35 +57,42 @@ export default function CampaignContent({
 
   return (
     <>
-      {templates.length > 0 && (
-        <Field label={c("template_label")} htmlFor="campaign-template" hint={c("template_hint")}>
-          <Select
-            value={templateId || FREE}
-            onValueChange={(value) => onTemplateChange(value === FREE ? "" : value)}
-          >
-            <SelectTrigger
-              id="campaign-template"
-              aria-describedby="campaign-template-hint"
-              className="w-full"
-            >
-              <SelectValue />
+      <Field label={c("kind")} hint={c(`kind_${kind}_desc`)}>
+        <Choices
+          label={c("kind")}
+          value={kind}
+          onChange={onKindChange}
+          options={kinds.map((value) => ({ value, label: c(`kind_${value}`) }))}
+        />
+      </Field>
+      {kind === "template" && (
+        <Field label={c("template_label")} htmlFor="campaign-template">
+          <Select value={templateId} onValueChange={onTemplateChange}>
+            <SelectTrigger id="campaign-template" className="w-full">
+              <SelectValue placeholder={c("template_choose")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={FREE}>{c("template_none")}</SelectItem>
-              {templates.map((template) => (
-                <SelectItem key={template.id} value={template.id}>
-                  {template.name}
-                  {template.category && (
-                    <span className="text-ink-400">
-                      {t(`common.categories.${template.category}`)}
-                    </span>
-                  )}
-                </SelectItem>
+              {byCategory(templates).map(({ category, items }) => (
+                <SelectGroup key={category ?? "none"}>
+                  <SelectLabel>{t(`common.categories.${category ?? "none"}`)}</SelectLabel>
+                  {items.map((template) => (
+                    <SelectItem key={template.id} value={template.id}>
+                      {template.name}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               ))}
             </SelectContent>
           </Select>
         </Field>
       )}
+      <div role="status" className="empty:hidden">
+        {blanks.length > 0 && (
+          <p className="border-l-2 border-caution pl-4 text-sm leading-relaxed text-ink-100">
+            {c("blanks").replace("{blanks}", blanks.join(", "))}
+          </p>
+        )}
+      </div>
       <Field label={c("subject")} htmlFor="campaign-subject">
         <Input {...bind("subject", "campaign-subject")} required />
       </Field>
