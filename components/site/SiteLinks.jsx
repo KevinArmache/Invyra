@@ -8,8 +8,11 @@ import { SITE_NAME, WHATSAPP_URL } from "@/lib/site";
 
 const LINK = "py-1 text-sm text-ink-100 transition-colors hover:text-flame";
 
-/** Les liens du bas de page, communs à l'accueil et aux autres pages publiques. */
-export default async function SiteLinks({ className = "" }) {
+/**
+ * Les liens du bas de page, communs à l'accueil et aux autres pages publiques.
+ * L'accueil retire WhatsApp, déjà parmi ses contacts (SiteContacts).
+ */
+export default async function SiteLinks({ className = "", whatsapp = true }) {
   const [session, catalogs, { t }] = await Promise.all([
     getSession(),
     getOpenCatalogs(),
@@ -25,11 +28,13 @@ export default async function SiteLinks({ className = "" }) {
             </Link>
           </li>
         ))}
-        <li>
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
-            WhatsApp
-          </a>
-        </li>
+        {whatsapp && (
+          <li>
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
+              WhatsApp
+            </a>
+          </li>
+        )}
         <li>
           <Link href={session ? "/dashboard" : "/login"} className={LINK}>
             {session ? t("site.dashboard") : t("site.sign_in")}

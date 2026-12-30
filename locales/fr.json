@@ -1703,6 +1703,7 @@
   "site": {
     "main": "Navigation principale",
     "footer": "Bas de page",
+    "contact": "Nous contacter",
     "menu": "Menu",
     "open_menu": "Ouvrir le menu",
     "close_menu": "Fermer le menu",

@@ -18,7 +18,15 @@ import { LOCALES } from "@/lib/i18n/config";
 import { getTranslations } from "@/lib/i18n/server";
 import { getPricedTranslations } from "@/lib/pricing/data";
 import { invitationOffer, pageMetadata } from "@/lib/seo";
-import { SITE_NAME, SITE_URL, WHATSAPP_URL } from "@/lib/site";
+import {
+  CONTACT_EMAIL,
+  SITE_NAME,
+  SITE_URL,
+  SNAPCHAT_URL,
+  TIKTOK_URL,
+  WHATSAPP_NUMBER,
+  WHATSAPP_URL,
+} from "@/lib/site";
 
 export async function generateMetadata() {
   const i18n = await getTranslations();
@@ -53,10 +61,14 @@ function graph({ t, prices }, questions) {
       name: SITE_NAME,
       url: SITE_URL,
       logo: `${SITE_URL}/logo.png`,
+      email: CONTACT_EMAIL,
+      sameAs: [TIKTOK_URL, SNAPCHAT_URL],
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer service",
         url: WHATSAPP_URL,
+        telephone: `+${WHATSAPP_NUMBER}`,
+        email: CONTACT_EMAIL,
         availableLanguage: LOCALES,
       },
     },
